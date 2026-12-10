@@ -257,11 +257,8 @@ export function initStats(api) {
       const line = ratings.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
       const dots = est.map((v, i) => v == null ? '' : `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" class="edot"/>`).join('');
       const pts = est.map((v, i) => v == null ? null : [i, v]).filter(Boolean);
-      let trend = '';
-      if (pts.length >= 3) { // gleitender Mittelwert über 5 Partien
-        const sm = pts.map((p, k) => { const s = pts.slice(Math.max(0, k - 2), k + 3); return [p[0], s.reduce((a, q) => a + q[1], 0) / s.length]; });
-        trend = `<path class="etrend" d="${sm.map((p, k) => `${k ? 'L' : 'M'}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(' ')}"/>`;
-      }
+      // Spielstärke-Punkte als Linie verbunden (noch nicht analysierte Partien werden übersprungen)
+      const trend = pts.length >= 2 ? `<path class="eline" d="${pts.map((p, k) => `${k ? 'L' : 'M'}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(' ')}"/>` : '';
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svg.innerHTML = ticks.map(v => `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 8}" y="${y(v) + 4}" class="tick" text-anchor="end">${v}</text>`).join('')
         + `<text x="${L}" y="${H - 4}" class="tick">ältere</text><text x="${W - Rr}" y="${H - 4}" class="tick" text-anchor="end">neueste Partie</text>`

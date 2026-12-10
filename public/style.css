@@ -555,13 +555,13 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(255,
 .chead { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
 .legend2 { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink2); }
 .legend2 i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-left: 8px; }
-.legend2 .l1 { background: #c3c2c1; } .legend2 .l2 { background: var(--c-S); height: 8px; width: 8px; border-radius: 50%; }
+.legend2 .l1 { background: #c3c2c1; } .legend2 .l2 { background: var(--c-S); }
 .chartbox { position: relative; min-height: 260px; }
 .chartbox > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .grid { stroke: #ffffff12; } .tick { fill: var(--ink3); font-size: 11px; }
 .rline { fill: none; stroke: #c3c2c1; stroke-width: 2; }
 .edot { fill: var(--c-S); stroke: var(--bg2); stroke-width: 1.5; }
-.etrend { fill: none; stroke: var(--c-S); stroke-width: 2; stroke-dasharray: 5 4; opacity: .8; }
+.eline { fill: none; stroke: var(--c-S); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .dist { display: flex; flex-direction: column; gap: 6px; }
 .drow { display: grid; grid-template-columns: 22px minmax(0, 130px) minmax(0, 1fr) 58px; align-items: center; gap: 10px; font-size: 14px; }
 .dname { color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
