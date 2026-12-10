@@ -62,18 +62,21 @@ function terminal(fen) {
 }
 
 // Rechnet alle noch fehlenden Stellungen durch. evals wird direkt befüllt.
+// Zeitlimit je Stellung (ms) passend zur Tiefe – wie bei chess.com wird nicht ewig gerechnet
+export const TIME_FOR = { 12: 250, 14: 400, 16: 700, 18: 1000, 20: 1800, 22: 2500, 26: 6000 };
+
 export async function analyzeGame(engine, game, evals, { depth, onStep, cancelled }) {
   const F = fens(game);
-  const todo = F.map((_, i) => i).filter(i => !evals[i] || (evals[i].depth || 99) < depth && !evals[i].terminal);
+  const todo = F.map((_, i) => i).filter(i => !evals[i] || (evals[i].want || evals[i].depth || 99) < depth && !evals[i].terminal);
   let done = F.length - todo.length;
   for (const i of todo) {
     if (cancelled()) return false;
     const t = terminal(F[i]);
     if (t) evals[i] = { terminal: t, lines: [], depth: 99 };
     else {
-      const r = await engine.analyze(F[i], { depth, multipv: 3 });
+      const r = await engine.analyze(F[i], { depth, multipv: 2, movetime: TIME_FOR[depth] || 1000 });
       if (cancelled()) return false;
-      evals[i] = { depth: r.depth, lines: r.lines.map(l => ({ cp: l.cp, mate: l.mate, pv: l.pv.slice(0, 12), depth: l.depth })) };
+      evals[i] = { depth: r.depth, want: depth, lines: r.lines.map(l => ({ cp: l.cp, mate: l.mate, pv: l.pv.slice(0, 12), depth: l.depth })) };
     }
     done++;
     onStep?.(i, done, F.length);

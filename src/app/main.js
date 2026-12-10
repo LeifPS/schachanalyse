@@ -10,10 +10,10 @@ import { initStats } from './stats.js';
 import { SAMPLE } from './sample.js';
 
 const DEPTHS = [
-  { d: 14, name: 'Schnell', note: 'für schwächere Geräte' },
-  { d: 18, name: 'Standard', note: 'gute Balance' },
-  { d: 22, name: 'Gründlich', note: 'genauer, dauert länger' },
-  { d: 26, name: 'Maximum', note: 'sehr genau, sehr langsam' },
+  { d: 14, name: 'Schnell', note: 'max. 0,4 s pro Stellung' },
+  { d: 18, name: 'Standard', note: 'max. 1 s pro Stellung' },
+  { d: 22, name: 'Gründlich', note: 'max. 2,5 s pro Stellung' },
+  { d: 26, name: 'Maximum', note: 'max. 6 s pro Stellung' },
 ];
 
 const S = {
@@ -536,7 +536,7 @@ async function runAnalysis() {
       onStep: (i, done, all) => {
         $('#pfill').style.width = Math.round(done / all * 100) + '%';
         const left = (performance.now() - t0) / Math.max(1, done - (all - total)) * (all - done) / 1000;
-        $('#ptext').textContent = `Analysiere Stellung ${done} von ${all}` + (all - done > 3 && left > 3 ? ` · noch ca. ${left < 60 ? Math.round(left) + ' s' : Math.round(left / 60) + ' min'}` : '');
+        $('#ptext').textContent = `Analysiere Stellung ${done} von ${all} · ${eng.threads} Thread${eng.threads > 1 ? 's' : ''}` + (all - done > 3 && left > 3 ? ` · noch ca. ${left < 60 ? Math.round(left) + ' s' : Math.round(left / 60) + ' min'}` : '');
         S.rv = review(game, S.evals, S.openings);
         renderGraph(); if (i === S.cur || i === S.cur + 1) { renderLines(); renderEval(); renderCoach(); }
       },

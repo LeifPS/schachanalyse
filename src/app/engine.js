@@ -77,6 +77,7 @@ export class Engine {
       this.send(`setoption name MultiPV value ${multipv}`);
       this.send(`position fen ${fen}`);
       if (infinite) this.send('go infinite');
+      else if (movetime && depth) this.send(`go depth ${depth} movetime ${movetime}`); // was zuerst erreicht wird
       else if (movetime) this.send(`go movetime ${movetime}`);
       else this.send(`go depth ${depth}`);
     }));
