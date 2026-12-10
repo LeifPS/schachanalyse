@@ -47,3 +47,16 @@ export async function findAnalysis(id, minDepth = 0) {
   }
   return null;
 }
+
+// Einmaliges Zurücksetzen nach Änderungen an der Bewertung: alte Analysen löschen,
+// die Partien bleiben in „Zuletzt analysiert“, aber ohne alte Werte
+export const DATA_VERSION = 2;
+export async function migrate() {
+  if (lsGet('dataVersion', 1) >= DATA_VERSION) return;
+  try {
+    const d = await db();
+    await new Promise((res, rej) => { const t = d.transaction('analyses', 'readwrite'); t.objectStore('analyses').clear(); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  } catch {}
+  lsSet('recent', lsGet('recent', []).map(r => ({ ...r, acc: null })));
+  lsSet('dataVersion', DATA_VERSION);
+}

@@ -5,7 +5,7 @@ import { CLASSES, ORDER, fmtScore, winProb, flip } from './classify.js';
 import { gameFromPgn, gameFromFen, addMove, analyzeGame, review, fens, whiteScore } from './game.js';
 import { badge, esc, fig, $, $$, drawGraph, timeAgo } from './ui.js';
 import * as cc from './chesscom.js';
-import { lsGet, lsSet, idbGet, idbSet, findAnalysis } from './store.js';
+import { lsGet, lsSet, idbGet, idbSet, findAnalysis, migrate } from './store.js';
 import { initStats } from './stats.js';
 import { SAMPLE } from './sample.js';
 
@@ -692,7 +692,7 @@ new MutationObserver(() => {
 // ---------- Start ----------
 fetch('/openings.json').then(r => r.json()).then(o => { S.openings = o; if (S.game) { S.rv = review(S.game, S.evals, o); refresh(); renderSummary(); } }).catch(() => {});
 setChip('idle');
-renderRecent();
+migrate().then(renderRecent);
 const statsApi = initStats({ getEngine, settings, loadPgn: (pgn, meta) => loadGame(gameFromPgn(pgn, meta)), openings: () => S.openings, isBusy: () => S.analyzing });
 show('start');
 // Engine schon im Hintergrund starten, damit sie bereit ist, wenn eine Partie geladen wird
