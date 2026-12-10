@@ -4,7 +4,7 @@ import * as cc from './chesscom.js';
 import { gameFromPgn, analyzeGame, review, fens } from './game.js';
 import { ORDER, CLASSES } from './classify.js';
 import { badge, esc, $, $$ } from './ui.js';
-import { lsGet, lsSet, idbGet, idbSet } from './store.js';
+import { lsGet, lsSet, idbSet, findAnalysis } from './store.js';
 
 const TC = [['all', 'Alle'], ['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Schnellschach'], ['daily', 'Täglich']];
 const COUNTS = [10, 25, 50, 100];
@@ -50,7 +50,7 @@ export function initStats(api) {
       // Bereits analysierte Partien aus dem Speicher holen
       for (const g of st.games) {
         if (st.results.has(g.key)) continue;
-        const ev = await idbGet(g.cacheKey);
+        const ev = await findAnalysis(g.key);
         if (ev?.evals) computeResult(g, ev.evals);
       }
     } catch (e) {
@@ -210,7 +210,7 @@ export function initStats(api) {
   }
 
   async function reloadCached() {
-    for (const g of st.games) { const ev = await idbGet(g.cacheKey); if (ev?.evals) computeResult(g, ev.evals); }
+    for (const g of st.games) { const ev = await findAnalysis(g.key, st.depth); if (ev?.evals) computeResult(g, ev.evals); }
     body();
   }
 
@@ -275,7 +275,9 @@ export function initStats(api) {
   let built = false;
   return {
     open() {
-      if (!built) { built = true; shell(); if (st.user) load(st.user); }
+      if (!built) { built = true; shell(); if (st.user) load(st.user); return; }
+      // Inzwischen einzeln analysierte Partien übernehmen
+      if (st.games && !st.running) reloadCached();
     },
   };
 }

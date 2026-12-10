@@ -5,7 +5,7 @@ import { CLASSES, ORDER, fmtScore, winProb, flip } from './classify.js';
 import { gameFromPgn, gameFromFen, addMove, analyzeGame, review, fens, whiteScore } from './game.js';
 import { badge, esc, fig, $, $$, drawGraph, timeAgo } from './ui.js';
 import * as cc from './chesscom.js';
-import { lsGet, lsSet, idbGet, idbSet } from './store.js';
+import { lsGet, lsSet, idbGet, idbSet, findAnalysis } from './store.js';
 import { initStats } from './stats.js';
 import { SAMPLE } from './sample.js';
 
@@ -499,10 +499,8 @@ async function loadGame(game) {
   setPtab(game.free ? 'moves' : 'sum');
   // Vorhandene Analyse nutzen (auch flachere aus der Statistik, wird dann vertieft)
   if (!game.free) {
-    for (const d of [S.depth, 26, 22, 20, 18, 16, 14, 12]) {
-      const c = await idbGet(`${game.id}|${S.engineKind}|${d}`);
-      if (c?.evals?.length) { S.evals = c.evals; break; }
-    }
+    const c = (await idbGet(cacheKey(game))) || (await findAnalysis(game.id));
+    if (c?.evals?.length) { S.evals = c.evals; S.evals.forEach(e => { if (e && !e.terminal) e.want = S.depth; }); }
   }
   S.rv = review(game, S.evals, S.openings);
   refresh(); renderSummary();

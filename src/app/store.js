@@ -34,3 +34,16 @@ export function hash(s) {
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
+
+// Beste vorhandene Analyse einer Partie finden – egal ob aus der Einzelanalyse
+// oder der Statistik, egal welche Tiefe oder Engine (tiefste zuerst)
+export async function findAnalysis(id, minDepth = 0) {
+  for (const d of [26, 22, 20, 18, 16, 14, 12]) {
+    if (d < minDepth) break;
+    for (const k of ['full', 'lite']) {
+      const c = await idbGet(`${id}|${k}|${d}`);
+      if (c?.evals?.length) return c;
+    }
+  }
+  return null;
+}
