@@ -82,7 +82,7 @@ export function initStats(api) {
     if (st.running) { st.cancel = true; return; }
     st.running = true; st.cancel = false; st.prog = 'Engine wird geladen …';
     body();
-    const eng = await api.getEngine(p => { if (p >= 0) { st.prog = `Engine wird geladen … ${Math.round(p * 100)} %`; progress(); } });
+    const eng = await api.getEngine((p, phase) => { st.prog = phase === 'download' ? `Engine wird einmalig heruntergeladen … ${Math.round(p * 100)} %` : 'Engine wird gestartet …'; progress(); });
     const todo = st.games.filter(g => !st.results.has(g.key));
     let k = 0;
     for (const g of todo) {

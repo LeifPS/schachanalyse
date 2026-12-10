@@ -35,7 +35,7 @@ export function getEngine(onProgress) {
     S.engine = new Engine(S.engineKind);
     setChip('loading');
   }
-  return S.engine.start(p => { onProgress?.(p); }).then(() => { setChip('ready'); return S.engine; })
+  return S.engine.start(onProgress).then(() => { setChip('ready'); return S.engine; })
     .catch(e => { setChip('error'); throw e; });
 }
 function setChip(state) {
@@ -523,9 +523,11 @@ async function runAnalysis() {
   try {
     $('#ptext').textContent = 'Engine wird geladen …';
     $('#pfill').style.width = '0%';
-    const eng = await getEngine(p => {
+    const eng = await getEngine((p, phase) => {
       $('#pfill').style.width = Math.round(p * 100) + '%';
-      $('#ptext').textContent = `${ENGINES[S.engineKind].name} wird geladen … ${Math.round(p * 100)} %`;
+      $('#ptext').textContent = phase === 'download'
+        ? `${ENGINES[S.engineKind].name} wird einmalig heruntergeladen … ${Math.round(p * 100)} %`
+        : `${ENGINES[S.engineKind].name} wird gestartet …`;
     });
     if (gen !== S.gen) return;
     if (!game.free) eng.newGame();
@@ -695,3 +697,5 @@ setChip('idle');
 renderRecent();
 const statsApi = initStats({ getEngine, settings, loadPgn: (pgn, meta) => loadGame(gameFromPgn(pgn, meta)), openings: () => S.openings, isBusy: () => S.analyzing });
 show('start');
+// Engine schon im Hintergrund starten, damit sie bereit ist, wenn eine Partie geladen wird
+(window.requestIdleCallback || setTimeout)(() => getEngine().catch(() => {}), { timeout: 1500 });

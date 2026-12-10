@@ -19,19 +19,20 @@ export class Engine {
     this.listeners = new Set();
   }
 
+  // Fortschritt: p = 0..1 beim Download, phase = 'download' | 'start'
   start(onProgress) {
+    if (onProgress) this.listeners.add(onProgress);
     if (this.ready) return this.ready;
-    this.ready = new Promise((resolve, reject) => {
+    const emit = (p, phase) => this.listeners.forEach(f => f(p, phase));
+    this.ready = (this.kind === 'full' ? cachedWasm(emit).catch(() => null) : Promise.resolve(null)).then(blobUrl => new Promise((resolve, reject) => {
+      emit(1, 'start');
       const def = ENGINES[this.kind];
-      const w = new Worker(def.url);
+      const w = new Worker(def.url + (blobUrl ? '#' + encodeURIComponent(blobUrl) : ''));
       this.w = w;
       let uciOk = false;
       w.onmessage = e => {
         const d = e.data;
-        if (typeof d === 'object' && d) { // Ladefortschritt der WASM-Datei
-          if (d.percent != null && onProgress) onProgress(d.percent);
-          return;
-        }
+        if (typeof d === 'object' && d) return; // interne Lader-Meldungen
         const line = String(d);
         if (!uciOk && line === 'uciok') {
           uciOk = true;
@@ -45,12 +46,12 @@ export class Engine {
           this.send('isready');
           return;
         }
-        if (line === 'readyok' && uciOk && !this.started) { this.started = true; resolve(); return; }
+        if (line === 'readyok' && uciOk && !this.started) { this.started = true; this.listeners.clear(); resolve(); return; }
         this.onLine(line);
       };
       w.onerror = err => reject(err);
       this.send('uci');
-    });
+    }));
     return this.ready;
   }
 
@@ -114,4 +115,36 @@ function parseInfo(line) {
   }
   if (o.bound || !o.pv) return null;
   return o;
+}
+
+// Die große Engine wird einmal heruntergeladen und dauerhaft im Browser
+// gespeichert (Cache Storage). Danach kommt sie in Sekundenbruchteilen von der Festplatte.
+const WASM = '/engine/stockfish-19.wasm';
+const CACHE = 'schachanalyse-engine-v19';
+async function cachedWasm(emit) {
+  if (!self.caches) return null;
+  const cache = await caches.open(CACHE);
+  let res = await cache.match(WASM);
+  if (!res) {
+    navigator.storage?.persist?.().catch(() => {});
+    const r = await fetch(WASM);
+    if (!r.ok || !r.body) throw new Error('Engine-Download fehlgeschlagen');
+    const total = +r.headers.get('Content-Length') || 99076105;
+    const reader = r.body.getReader();
+    const chunks = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      emit(Math.min(1, got / total), 'download');
+    }
+    const blob = new Blob(chunks, { type: 'application/wasm' });
+    await cache.put(WASM, new Response(blob, { headers: { 'Content-Type': 'application/wasm', 'Content-Length': String(blob.size) } })).catch(() => {});
+    // alte Engine-Versionen aufräumen
+    for (const k of await caches.keys()) if (k.startsWith('schachanalyse-engine-') && k !== CACHE) caches.delete(k);
+    return URL.createObjectURL(blob);
+  }
+  const blob = await res.blob();
+  return URL.createObjectURL(new Blob([blob], { type: 'application/wasm' }));
 }
