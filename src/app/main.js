@@ -516,10 +516,15 @@ async function runAnalysis() {
   if (!missing) { S.rv = review(game, S.evals, S.openings); refresh(); renderSummary(); if (game.free) live(); return; }
   if (S.analyzing) { S.pending = true; return; }
   S.analyzing = true;
+  // Laufende Live-Analyse sofort abbrechen, statt auf sie zu warten
+  S.live.token++;
+  if (S.engine?.started) S.engine.stop();
+  const ready = !!S.engine?.started;
   const prog = $('#progress');
-  prog.hidden = false;
+  // Beim freien Brett keinen Balken für einzelne Züge – der Coach zeigt „wird bewertet …“
+  prog.hidden = game.free && ready;
   try {
-    $('#ptext').textContent = 'Engine wird geladen …';
+    if (!ready) $('#ptext').textContent = 'Engine wird gestartet …';
     $('#pfill').style.width = '0%';
     const eng = await getEngine((p, phase) => {
       $('#pfill').style.width = Math.round(p * 100) + '%';
