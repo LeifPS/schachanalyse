@@ -497,8 +497,13 @@ async function loadGame(game) {
   $('#navReview').disabled = false;
   show('review');
   setPtab(game.free ? 'moves' : 'sum');
-  const cached = !game.free && await idbGet(cacheKey(game));
-  if (cached?.evals) S.evals = cached.evals;
+  // Vorhandene Analyse nutzen (auch flachere aus der Statistik, wird dann vertieft)
+  if (!game.free) {
+    for (const d of [S.depth, 26, 22, 20, 18, 16, 14, 12]) {
+      const c = await idbGet(`${game.id}|${S.engineKind}|${d}`);
+      if (c?.evals?.length) { S.evals = c.evals; break; }
+    }
+  }
   S.rv = review(game, S.evals, S.openings);
   refresh(); renderSummary();
   saveRecent(game);
@@ -675,6 +680,14 @@ function renderSettings() {
     if (S.game && !S.analyzing) { S.gen++; runAnalysis(); }
   });
 }
+
+// Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben
+new MutationObserver(() => {
+  for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
+    let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan;
+    c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
+  }
+}).observe(document.body, { childList: true, subtree: true });
 
 // ---------- Start ----------
 fetch('/openings.json').then(r => r.json()).then(o => { S.openings = o; if (S.game) { S.rv = review(S.game, S.evals, o); refresh(); renderSummary(); } }).catch(() => {});

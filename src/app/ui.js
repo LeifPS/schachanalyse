@@ -13,7 +13,7 @@ export function badge(cls, extra = '') {
 // Züge mit Figurensymbolen statt Buchstaben (wie bei chess.com)
 const PN = { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight' };
 export function fig(san, color) {
-  const c = color === 'b' ? 'black' : 'white';
+  const c = 'white'; // helle Symbole sind auf dunklem Grund besser lesbar
   const ic = l => `<i class="pc ${PN[l]} ${c}"></i>`;
   let s = esc(san);
   s = s.replace(/^([KQRBN])/, (_, l) => ic(l));
