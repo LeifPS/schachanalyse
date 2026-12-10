@@ -96,9 +96,10 @@ export function review(game, evals, openings) {
   const F = fens(game);
   const winsWhite = F.map((f, i) => { const s = whiteScore(f, evals[i]); return s ? winProb(s) : null; });
   if (!game.plies.length || evals.length < F.length || evals.some(e => !e)) return { winsWhite, classes: null, summary: null };
-  const classes = classifyGame(game.plies, evals, openings);
+  const ratings = { w: game.white.elo, b: game.black.elo };
+  const classes = classifyGame(game.plies, evals, openings, ratings);
   const phases = game.plies.map((p, i) => phaseOf(p.fen, +p.fen.split(' ')[5], classes[i].cls === 'book'));
-  const summary = summarize(game.plies, classes, winsWhite.map(v => v * 100), phases);
+  const summary = summarize(game.plies, classes, winsWhite.map(v => v * 100), phases, ratings);
   let opening = null;
   for (const c of classes) if (c.book) opening = c.book;
   return { winsWhite, classes, summary, phases, opening };

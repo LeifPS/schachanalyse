@@ -19,18 +19,19 @@ export const ORDER = ['SSS', 'SS', 'S', 'A', 'B', 'book', 'C', 'D', 'E', 'V', 'F
 
 // Grenzen für verlorene Gewinnchance (0..1). An chess.com angelehnt:
 // Excellent ≤ 2 %, Good ≤ 5 %, Inaccuracy ≤ 10 %, Mistake ≤ 20 % (hier D/E geteilt), Blunder > 20 %.
-const LIMITS = [['S', 0.002], ['A', 0.02], ['B', 0.05], ['C', 0.10], ['D', 0.15], ['E', 0.20]];
+const LIMITS = [['A', 0.02], ['B', 0.05], ['C', 0.10], ['D', 0.15], ['E', 0.20]];
+
 
 const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
 // Gewinnchance (Expected Points) aus Sicht der Seite, für die der Score gilt.
-export function winProb(s) {
+export function winProb(s, k = 0.00368208) {
   if (s.mate != null) {
     if (s.mate > 0) return 1;
     if (s.mate < 0) return 0;
     return 0; // mate 0 = man ist matt
   }
-  return 1 / (1 + Math.exp(-0.00368208 * s.cp));
+  return 1 / (1 + Math.exp(-k * s.cp));
 }
 // Zentibauern für Durchschnittsverlust (Matt = ±1000)
 export function cpOf(s) {
@@ -88,7 +89,7 @@ function isSacrifice(fenBefore, uci, replyPv) {
 // Hauptfunktion: klassifiziert alle Züge einer Partie.
 // plies[i] = { fen (vorher), uci, san, fenAfter, color }
 // evals[i] = Engine-Ergebnis für Stellung i (vor Zug i), evals[n] = Endstellung
-export function classifyGame(plies, evals, openings) {
+export function classifyGame(plies, evals, openings, ratings = {}) {
   const out = [];
   let inBook = !!openings;
   for (let i = 0; i < plies.length; i++) {
@@ -119,14 +120,15 @@ export function classifyGame(plies, evals, openings) {
     }
 
     let cls;
-    const isBest = best.pv[0] === p.uci || loss <= LIMITS[0][1];
+    // S nur für den besten Zug (oder einen Zug, den die Engine exakt gleich bewertet)
+    const sameAsBest = sameLine && sameLine.mate === best.mate && (best.mate != null || Math.abs(sameLine.cp - best.cp) <= 2);
+    const isBest = best.pv[0] === p.uci || (sameAsBest && sameLine.depth >= best.depth - 1);
     const legal = new Chess(p.fen).moves().length;
     if (book) cls = 'book';
     else if (legal === 1) cls = 'S';
     else {
-      for (const [k, lim] of LIMITS) if (loss <= lim) { cls = k; break; }
-      cls ??= 'F';
-      if (isBest && best.pv[0] !== p.uci) cls = 'S';
+      if (isBest) cls = 'S';
+      else { for (const [k, lim] of LIMITS) if (loss <= lim) { cls = k; break; } cls ??= 'F'; }
       const Wsecond = second ? W({ cp: second.cp, mate: second.mate }) : null;
       // SSS: gutes Opfer, danach nicht schlecht, Alternativen nicht ebenfalls klar gewonnen
       if ((cls === 'S' || cls === 'A') && Wplayed >= 0.5 && (Wsecond == null || Wsecond < 0.95)
@@ -138,7 +140,10 @@ export function classifyGame(plies, evals, openings) {
       const prev = out[i - 1];
       if (['C', 'D', 'E', 'F'].includes(cls) && loss >= 0.10 && prev && ['D', 'E', 'F', 'V'].includes(prev.cls) && Wbest >= 0.62) cls = 'V';
     }
-    const acc = moveAccuracy(Wbest * 100, Wplayed * 100);
+    // Genauigkeit: Gewinnchance (Lichess) und reiner Bauernverlust zusammen, damit
+    // auch Ungenauigkeiten in schon entschiedenen Stellungen zählen
+    const cpAcc = Math.max(0, Math.min(100, 103 * Math.exp(-0.0045 * Math.min(cpLoss, 1000)) - 3));
+    const acc = cls === 'book' ? 100 : 0.5 * moveAccuracy(Wbest * 100, Wplayed * 100) + 0.5 * cpAcc;
     out.push({
       i, cls, loss, cpLoss, acc, book,
       Wbefore: Wbest, Wafter: Wplayed,
@@ -189,7 +194,7 @@ export function gameAccuracy(classes, plies, winsWhite) {
 
 // Geschätzte Elo für eine Partie aus Genauigkeit und Durchschnittsverlust
 const ACC_ELO = [[0, 100], [40, 250], [50, 450], [60, 750], [70, 1150], [75, 1400], [80, 1700], [85, 2000], [90, 2350], [94, 2700], [97, 2950], [100, 3200]];
-export function estimateElo(acc, acpl, moves) {
+export function estimateElo(acc, acpl, moves, rating) {
   if (acc == null || moves < 8) return null;
   let e1 = 100;
   for (let i = 1; i < ACC_ELO.length; i++) {
@@ -197,7 +202,12 @@ export function estimateElo(acc, acpl, moves) {
     if (acc <= a1) { e1 = e0 + (eNext - e0) * (acc - a0) / (a1 - a0); break; }
   }
   const e2 = 3100 * Math.exp(-0.013 * acpl);
-  let e = 0.6 * e1 + 0.4 * e2;
+  let e = 0.4 * e1 + 0.6 * e2;
+  // chess.com bezieht die Wertung der Spieler mit ein; eine einzelne Partie sagt wenig
+  // Wie bei chess.com: Die Wertung des Spielers ist der Ausgangspunkt, die Partie
+  // verschiebt die Schätzung nur um höchstens ±300
+  const r = Number(rating);
+  if (r > 0) e = r + Math.max(-300, Math.min(300, (e - r) * 0.3));
   // Kurze Partien sind unzuverlässig: zur Mitte ziehen
   const conf = Math.min(1, moves / 25);
   e = 1200 + (e - 1200) * (0.6 + 0.4 * conf);
@@ -214,7 +224,7 @@ export function phaseOf(fen, fullmove, inBook) {
 }
 
 // Zusammenfassung für die Übersicht
-export function summarize(plies, classes, winsWhite, phases) {
+export function summarize(plies, classes, winsWhite, phases, ratings = {}) {
   const acc = gameAccuracy(classes, plies, winsWhite);
   const sum = {};
   for (const color of ['w', 'b']) {
@@ -235,7 +245,7 @@ export function summarize(plies, classes, winsWhite, phases) {
       const mean = a.reduce((s, c) => s + c.acc, 0) / a.length;
       phase[k] = { acc: mean, cls: phaseClass(mean) };
     }
-    sum[color] = { acc: acc[color], acpl, counts, moves: idx.length, elo: estimateElo(acc[color], acpl, idx.length), phase };
+    sum[color] = { acc: acc[color], acpl, counts, moves: idx.length, elo: estimateElo(acc[color], acpl, idx.length, ratings[color]), phase };
   }
   return sum;
 }

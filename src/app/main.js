@@ -165,7 +165,7 @@ function renderEval() {
   const label = Math.abs(s.cp) >= 10000 ? (s.cp > 0 ? '1-0' : '0-1') : fmtScore(s).replace('+', '');
   txt.textContent = label;
   const whiteAhead = p >= 0.5;
-  txt.className = 'evaltxt ' + ((whiteAhead === whiteBottom) ? 'bottom' : 'top') + (whiteAhead ? ' onwhite' : ' onblack');
+  txt.className = 'evaltxt ' + ((whiteAhead === whiteBottom) ? 'et-bottom' : 'et-top') + (whiteAhead ? ' onwhite' : ' onblack');
 }
 
 // ---------- Spieler ----------
@@ -480,7 +480,7 @@ function classifyVar() {
     const Wb = winProb(best);
     const Wp = tAfter ? 1 : (best.pv[0] === m.uci ? Wb : winProb(flip(after.lines[0])));
     const loss = Math.max(0, Wb - Wp);
-    m.cls = best.pv[0] === m.uci || loss <= 0.002 ? 'S' : loss <= 0.02 ? 'A' : loss <= 0.05 ? 'B' : loss <= 0.10 ? 'C' : loss <= 0.15 ? 'D' : loss <= 0.20 ? 'E' : 'F';
+    m.cls = best.pv[0] === m.uci ? 'S' : loss <= 0.02 ? 'A' : loss <= 0.05 ? 'B' : loss <= 0.10 ? 'C' : loss <= 0.15 ? 'D' : loss <= 0.20 ? 'E' : 'F';
     m.bestSan = toSan(m.before, best.pv[0]);
   });
   renderVariation(); renderCoach(); renderOverlay();
