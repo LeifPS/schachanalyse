@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schachanalyse</title>
+<meta name="description" content="Schachpartien mit Stockfish 19 analysieren: Zugbewertung, Genauigkeit, geschätzte Elo und Statistiken, auch direkt von chess.com.">
+<meta name="theme-color" content="#21201d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#" id="homeLink" aria-label="Startseite">
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><use href="#logo"/></svg>
+    <span>Schachanalyse</span>
+  </a>
+  <nav class="nav">
+    <button class="navbtn" data-view="start" id="navStart">Partie laden</button>
+    <button class="navbtn" data-view="review" id="navReview" disabled>Analyse</button>
+    <button class="navbtn" data-view="stats" id="navStats">Statistik</button>
+  </nav>
+  <button class="engine-chip" id="engineChip" title="Engine-Einstellungen">
+    <i class="dot"></i><span id="engineName">Stockfish 19</span>
+  </button>
+</header>
+
+<main>
+  <!-- START -->
+  <section class="view" id="view-start">
+    <div class="start">
+      <div class="start-hero">
+        <h1>Partie analysieren</h1>
+        <p>Lade eine Partie von chess.com oder füge eine PGN ein. Stockfish 19 bewertet jeden Zug und schätzt deine Spielstärke in dieser Partie.</p>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="card import">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="cc" role="tab">chess.com</button>
+          <button class="tab" data-tab="pgn" role="tab">PGN</button>
+          <button class="tab" data-tab="free" role="tab">Freies Brett</button>
+        </div>
+        <div class="tabpane" data-pane="cc">
+          <form id="ccForm" class="row">
+            <input id="ccUser" placeholder="chess.com-Benutzername" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            <button class="btn primary" type="submit">Partien laden</button>
+          </form>
+          <div id="ccStatus" class="muted small"></div>
+          <div id="ccList" class="gamelist"></div>
+        </div>
+        <div class="tabpane" data-pane="pgn" hidden>
+          <textarea id="pgnInput" rows="9" placeholder="[Event &quot;…&quot;]&#10;1. e4 e5 2. Nf3 Nc6 3. Bb5 …" spellcheck="false"></textarea>
+          <div class="row">
+            <button class="btn primary" id="pgnGo">Analysieren</button>
+            <label class="btn ghost file">PGN-Datei öffnen<input type="file" id="pgnFile" accept=".pgn,.txt" hidden></label>
+            <button class="btn ghost" id="pgnSample">Beispielpartie</button>
+          </div>
+          <div id="pgnError" class="error small"></div>
+        </div>
+        <div class="tabpane" data-pane="free" hidden>
+          <p class="muted">Startet mit der Grundstellung oder einer FEN. Ziehe selbst, die Engine analysiert live.</p>
+          <div class="row">
+            <input id="fenInput" placeholder="FEN (optional)" spellcheck="false">
+            <button class="btn primary" id="freeGo">Brett öffnen</button>
+          </div>
+          <div id="fenError" class="error small"></div>
+        </div>
+      </div>
+      <div class="card recent" id="recentCard" hidden>
+        <h3>Zuletzt analysiert</h3>
+        <div id="recentList" class="gamelist"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section class="view" id="view-review" hidden>
+    <div class="review">
+      <div class="boardcol">
+        <div class="player" id="pTop"></div>
+        <div class="boardwrap">
+          <div class="evalbar" id="evalbar"><div class="evalfill" id="evalfill"></div><span class="evaltxt" id="evaltxt">0.0</span></div>
+          <div class="boardbox"><div id="board" class="cg-wrap-host"></div><div id="overlay" class="overlay"></div></div>
+        </div>
+        <div class="player" id="pBottom"></div>
+        <div class="controls">
+          <button class="ctl" id="cFirst" title="Anfang (Pos1)"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-10-7z"/></svg></button>
+          <button class="ctl" id="cPrev" title="Zurück (←)"><svg viewBox="0 0 24 24"><path d="M17 5v14L6 12z"/></svg></button>
+          <button class="ctl" id="cNext" title="Vor (→)"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></button>
+          <button class="ctl" id="cLast" title="Ende (Ende)"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10-7z"/></svg></button>
+          <button class="ctl" id="cFlip" title="Brett drehen (F)"><svg viewBox="0 0 24 24"><path d="M7 4l-4 4 4 4V9h10V7H7zM17 12v3H7v2h10v3l4-4z"/></svg></button>
+          <button class="ctl" id="cArrow" title="Bester-Zug-Pfeil ein/aus (B)"><svg viewBox="0 0 24 24"><path d="M4 18L16 6h-5V4h9v9h-2V8L6 20z"/></svg></button>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="ptabs">
+          <button class="ptab active" data-ptab="sum">Bewertung</button>
+          <button class="ptab" data-ptab="moves">Analyse</button>
+        </div>
+        <div class="progress" id="progress" hidden><div class="pbar"><i id="pfill"></i></div><span id="ptext">Engine wird geladen …</span></div>
+        <div class="graph" id="graph"><svg id="graphSvg"></svg></div>
+        <div class="ppane" data-ppane="sum" id="summary"></div>
+        <div class="ppane" data-ppane="moves" hidden>
+          <div class="coach" id="coach"></div>
+          <div class="lines" id="lines"></div>
+          <div class="variation" id="variation" hidden></div>
+          <div class="movelist" id="movelist"></div>
+          <div class="opening muted small" id="openingName"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="view" id="view-stats" hidden>
+    <div class="stats" id="stats"></div>
+  </section>
+</main>
+
+<dialog id="settings" class="dialog">
+  <form method="dialog">
+    <h2>Engine</h2>
+    <div id="engineOptions" class="optlist"></div>
+    <h2>Analysetiefe</h2>
+    <div id="depthOptions" class="optlist"></div>
+    <p class="muted small" id="engineInfo"></p>
+    <div class="row end"><button class="btn primary" value="ok">Fertig</button></div>
+  </form>
+</dialog>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="logo" viewBox="0 0 32 32">
+    <rect x="1" y="1" width="30" height="30" rx="7" fill="#81b64c"/>
+    <path fill="#fff" d="M11 25h11v-2.2c0-2.6-1.3-4-2.2-5.3l1.5-1.2-1-2.4c1.4-.4 2.6-1.6 2.6-3.5 0-2.4-2.4-4.4-6-4.4h-.8l-1 1.8-2.3 1.6-2.3 3.8.9 1.5 2.5-.8 1-1.3.2 2c-1.6 1.6-3.1 3.6-3.1 6.4z"/>
+    <rect x="9" y="25" width="15" height="2.6" rx="1.2" fill="#fff"/>
+  </symbol>
+</svg>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

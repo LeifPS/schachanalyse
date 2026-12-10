@@ -1,0 +1,36 @@
+// Speicher: kleine Metadaten in localStorage, Analysen in IndexedDB
+const LS = 'schachanalyse:';
+export function lsGet(k, def) { try { const v = localStorage.getItem(LS + k); return v == null ? def : JSON.parse(v); } catch { return def; } }
+export function lsSet(k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch {} }
+
+let dbp;
+function db() {
+  if (!dbp) dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('schachanalyse', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('analyses');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+export async function idbGet(key) {
+  try {
+    const d = await db();
+    return await new Promise((res, rej) => { const q = d.transaction('analyses').objectStore('analyses').get(key); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  } catch { return undefined; }
+}
+export async function idbSet(key, val) {
+  try {
+    const d = await db();
+    await new Promise((res, rej) => { const t = d.transaction('analyses', 'readwrite'); t.objectStore('analyses').put(val, key); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  } catch {}
+}
+
+// Kurzer Hash für Partie-IDs
+export function hash(s) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
