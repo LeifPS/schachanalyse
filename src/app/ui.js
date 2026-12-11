@@ -67,7 +67,7 @@ export function timeAgo(ts) {
 // Spieler-Feld: Farbfeld, bei chess.com-Spielern mit echtem Profilbild darüber
 export function avatar(color, name, isCC, cls = '') {
   const img = isCC && name && /^[A-Za-z0-9_-]{1,40}$/.test(name)
-    ? `<img src="/api/avatar/${encodeURIComponent(name.toLowerCase())}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
+    ? `<img src="/api/avatar/${encodeURIComponent(name.toLowerCase())}?v=2" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
   return `<span class="avatar ${color} ${cls}">${img}</span>`;
 }
 export const isCCGame = g => String(g.id || '').startsWith('cc-') || /chess\.com/i.test(g.headers?.Site || '');

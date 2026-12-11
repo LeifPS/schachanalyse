@@ -68,17 +68,19 @@ async function chesscom(req, url, ctx) {
 
 // Profilbild eines chess.com-Spielers über die eigene Seite ausliefern (wegen COEP
 // dürfen fremde Bilder nicht direkt geladen werden). Einen Tag zwischengespeichert.
+const NO_AVATAR = 'https://www.chess.com/bundles/web/images/noavatar_l.84a92436.gif';
+
 async function avatar(url, ctx) {
   const name = url.pathname.slice('/api/avatar/'.length).toLowerCase();
   if (!/^[a-z0-9_-]{1,40}$/.test(name)) return new Response('Ungültig', { status: 400 });
   const cache = caches.default;
-  const key = new Request(`https://avatar.cache/${name}`);
+  const key = new Request(`https://avatar.cache/v2/${name}`);
   let res = await cache.match(key);
   if (!res) {
     const ua = { 'User-Agent': 'Schachanalyse/1.0 (leifps.de; contact: leifps@icloud.com)' };
     const prof = await fetch(`https://api.chess.com/pub/player/${name}`, { headers: { ...ua, Accept: 'application/json' } });
-    if (!prof.ok) return new Response('Kein Profil', { status: prof.status === 404 ? 404 : 503, headers: { 'Cache-Control': 'no-store', ...ISO } });
-    const { avatar: src } = await prof.json();
+    if (!prof.ok && prof.status !== 404) return new Response('chess.com nicht erreichbar', { status: 503, headers: { 'Cache-Control': 'no-store', ...ISO } });
+    const src = prof.ok ? (await prof.json()).avatar : null;
     let ok = false;
     if (src && /^https:\/\/images\.chesscomfiles\.com\//.test(src)) {
       const img = await fetch(src, { headers: ua });
@@ -87,8 +89,12 @@ async function avatar(url, ctx) {
         ok = true;
       }
     }
-    // Ohne Bild: 404 merken (eine Stunde), dann zeigt die Seite das normale Farbfeld
-    if (!ok) res = new Response('Kein Bild', { status: 404, headers: { 'Cache-Control': 'public, max-age=3600' } });
+    // Ohne Bild: das Standard-Profilbild von chess.com
+    if (!ok) {
+      const def = await fetch(NO_AVATAR, { headers: ua });
+      if (!def.ok) return new Response('Kein Bild', { status: 404, headers: { 'Cache-Control': 'no-store', ...ISO } });
+      res = new Response(await def.arrayBuffer(), { headers: { 'Content-Type': def.headers.get('Content-Type') || 'image/gif', 'Cache-Control': 'public, max-age=86400' } });
+    }
     ctx.waitUntil(cache.put(key, res.clone()));
   }
   const out = new Response(res.body, res);

@@ -150,7 +150,7 @@ export function initStats(api) {
     el.innerHTML = `
       <div class="sgrid">
         <div class="card sprofile">
-          <div class="sav">${esc((p?.username || st.user)[0].toUpperCase())}<img src="/api/avatar/${encodeURIComponent((p?.username || st.user).toLowerCase())}" alt="" onerror="this.remove()"></div>
+          <div class="sav">${esc((p?.username || st.user)[0].toUpperCase())}<img src="/api/avatar/${encodeURIComponent((p?.username || st.user).toLowerCase())}?v=2" alt="" onerror="this.remove()"></div>
           <div><div class="sname">${p?.title ? `<span class="title">${esc(p.title)}</span>` : ''}${esc(p?.username || st.user)}</div>
           <div class="muted small">${p?.name ? esc(p.name) + ' · ' : ''}${G.length} Partien${st.tc !== 'all' ? ' · ' + TC.find(t => t[0] === st.tc)[1] : ''}</div></div>
           <div class="sratings">${['rapid', 'blitz', 'bullet', 'daily'].map(k => st.pstats?.['chess_' + k]?.last ? `<span><b>${st.pstats['chess_' + k].last.rating}</b><i>${TC.find(t => t[0] === k)[1]}</i></span>` : '').join('')}</div>
