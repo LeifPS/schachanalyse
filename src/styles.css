@@ -10,7 +10,7 @@
   --light: #ebecd0; --dark: #739552;
   --c-SSS1: #ffd96a; --c-SSS2: #c99312; --c-SS1: #6fd0ff; --c-SS2: #2fa6ea; --c-S: #2f7cf6;
   --c-A: #3fae2a; --c-B: #9cc42a; --c-C: #f2c419; --c-D: #f08a24; --c-E: #e23b3b; --c-F: #9b30d9;
-  --c-book: #a88865; --c-V: #ff4f9a;
+  --c-book: #a88865; --c-V: #f59a9a;
   color-scheme: dark;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -330,3 +330,5 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(255,
 .sav { position: relative; overflow: hidden; }
 .sav img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .gpl .avatar { width: 24px; height: 24px; border-radius: 5px; }
+
+.bd-V svg { width: 56%; height: 56%; }

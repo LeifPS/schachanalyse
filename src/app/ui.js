@@ -3,10 +3,12 @@ import { CLASSES } from './classify.js';
 
 const BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4.5C5 3.7 5.7 3 6.5 3H19v15H6.6c-.5 0-.9.3-.9.8s.4.7.9.7H19V21H6.5C5.7 21 5 20.3 5 19.5z"/></svg>';
 
+const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>';
+
 export function badge(cls, extra = '') {
   const c = CLASSES[cls];
   if (!c) return '';
-  const inner = cls === 'book' ? BOOK : c.label;
+  const inner = cls === 'book' ? BOOK : cls === 'V' ? CROSS : c.label;
   return `<span class="bd bd-${cls} ${extra}" title="${c.name}">${inner}</span>`;
 }
 
