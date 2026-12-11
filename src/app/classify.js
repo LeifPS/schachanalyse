@@ -178,54 +178,40 @@ export function moveAccuracy(before, after) {
   return Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * d) - 3.1669 + 1));
 }
 
-// Partie-Genauigkeit je Farbe: Mittel aus volatilitätsgewichtetem und harmonischem Mittel (wie Lichess)
-export function gameAccuracy(classes, plies, winsWhite) {
-  const n = winsWhite.length;
-  const win = Math.max(2, Math.min(8, Math.floor(plies.length / 10)));
-  const weights = [];
-  for (let i = 0; i < plies.length; i++) {
-    const s = Math.max(0, i - win + 1);
-    const part = winsWhite.slice(s, Math.min(n, i + 2));
-    const mean = part.reduce((a, b) => a + b, 0) / part.length;
-    const sd = Math.sqrt(part.reduce((a, b) => a + (b - mean) ** 2, 0) / part.length);
-    weights.push(Math.max(0.5, Math.min(12, sd)));
-  }
+// Partie-Genauigkeit je Farbe: Durchschnitt der Zuggenauigkeiten, umgerechnet auf die
+// chess.com-Skala. Kurve angepasst an 16 Partien mit echter chess.com-Genauigkeit
+// (Wertung 230 bis 3440); 100 % bleibt 100 %.
+export function gameAccuracy(classes, plies) {
   const res = {};
   for (const color of ['w', 'b']) {
-    const idx = plies.map((p, i) => i).filter(i => plies[i].color === color);
-    if (!idx.length) { res[color] = null; continue; }
-    let ws = 0, wsum = 0, hs = 0;
-    for (const i of idx) {
-      const a = classes[i].acc;
-      ws += a * weights[i]; wsum += weights[i];
-      hs += 1 / Math.max(a, 1);
-    }
-    const wm = ws / wsum, hm = idx.length / hs;
-    res[color] = (wm + hm) / 2;
+    const accs = plies.map((p, i) => (p.color === color ? classes[i].acc : null)).filter(v => v != null);
+    if (!accs.length) { res[color] = null; continue; }
+    const mean = accs.reduce((a, b) => a + b, 0) / accs.length;
+    res[color] = Math.max(0, Math.min(100, 100 - 2.56 * Math.pow(100 - mean, 0.88)));
   }
   return res;
 }
 
-// Geschätzte Elo für eine Partie aus Genauigkeit und Durchschnittsverlust
-const ACC_ELO = [[0, 100], [40, 250], [50, 450], [60, 750], [70, 1150], [75, 1400], [80, 1700], [85, 2000], [90, 2350], [94, 2700], [97, 2950], [100, 3200]];
-export function estimateElo(acc, acpl, moves, rating) {
+// Geschätzte Elo für eine Partie – wie bei chess.com ausgehend von der Wertung des
+// Spielers: Wer genauer spielt als für seine Wertung üblich, bekommt mehr, wer
+// ungenauer spielt, weniger. Ohne Wertung zählt nur die Genauigkeit.
+const EXPECTED_ACC = [[0, 58], [400, 68], [800, 72], [1200, 76], [1600, 80], [2000, 84], [2400, 87], [2800, 90], [3200, 92.5], [3600, 94]];
+const lerp = (tab, x) => {
+  if (x <= tab[0][0]) return tab[0][1];
+  for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) return tab[i - 1][1] + (tab[i][1] - tab[i - 1][1]) * (x - tab[i - 1][0]) / (tab[i][0] - tab[i - 1][0]);
+  return tab.at(-1)[1];
+};
+export function estimateElo(acc, moves, rating) {
   if (acc == null || moves < 8) return null;
-  let e1 = 100;
-  for (let i = 1; i < ACC_ELO.length; i++) {
-    const [a0, e0] = ACC_ELO[i - 1], [a1, eNext] = ACC_ELO[i];
-    if (acc <= a1) { e1 = e0 + (eNext - e0) * (acc - a0) / (a1 - a0); break; }
+  const R = Number(rating);
+  let e;
+  if (R > 0) {
+    const k = Math.max(40, Math.min(75, 75 - (R - 1000) * 35 / 1500)); // Elo pro Prozentpunkt
+    e = R + Math.max(-600, Math.min(450, k * (acc - lerp(EXPECTED_ACC, R))));
+  } else {
+    e = lerp(EXPECTED_ACC.map(([r, a]) => [a, r]), acc);
   }
-  const e2 = 3100 * Math.exp(-0.013 * acpl);
-  let e = 0.4 * e1 + 0.6 * e2;
-  // chess.com bezieht die Wertung der Spieler mit ein; eine einzelne Partie sagt wenig
-  // Wie bei chess.com: Die Wertung des Spielers ist der Ausgangspunkt, die Partie
-  // verschiebt die Schätzung nur um höchstens ±300
-  const r = Number(rating);
-  if (r > 0) e = r + Math.max(-300, Math.min(300, (e - r) * 0.3));
-  // Kurze Partien sind unzuverlässig: zur Mitte ziehen
-  const conf = Math.min(1, moves / 25);
-  e = 1200 + (e - 1200) * (0.6 + 0.4 * conf);
-  return Math.round(Math.max(100, Math.min(3200, e)) / 50) * 50;
+  return Math.round(Math.max(100, Math.min(3400, e)) / 50) * 50;
 }
 
 // Phase je Halbzug: Eröffnung, Mittelspiel, Endspiel
@@ -239,7 +225,7 @@ export function phaseOf(fen, fullmove, inBook) {
 
 // Zusammenfassung für die Übersicht
 export function summarize(plies, classes, winsWhite, phases, ratings = {}) {
-  const acc = gameAccuracy(classes, plies, winsWhite);
+  const acc = gameAccuracy(classes, plies);
   const sum = {};
   for (const color of ['w', 'b']) {
     const idx = plies.map((_, i) => i).filter(i => plies[i].color === color);
@@ -259,7 +245,7 @@ export function summarize(plies, classes, winsWhite, phases, ratings = {}) {
       const mean = a.reduce((s, c) => s + c.acc, 0) / a.length;
       phase[k] = { acc: mean, cls: phaseClass(mean) };
     }
-    sum[color] = { acc: acc[color], acpl, counts, moves: idx.length, elo: estimateElo(acc[color], acpl, idx.length, ratings[color]), phase };
+    sum[color] = { acc: acc[color], acpl, counts, moves: idx.length, elo: estimateElo(acc[color], idx.length, ratings[color]), phase };
   }
   return sum;
 }
