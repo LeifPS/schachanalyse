@@ -13,6 +13,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/engine/stockfish-19.wasm') return engine(req, env, url);
+    if (url.pathname.startsWith('/api/avatar/')) return avatar(url, ctx);
     if (url.pathname.startsWith('/api/cc/')) return chesscom(req, url, ctx);
     return env.ASSETS.fetch(req);
   },
@@ -59,6 +60,36 @@ async function chesscom(req, url, ctx) {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${up.ok ? 300 : 30}` },
     });
     if (up.ok) ctx.waitUntil(cache.put(key, res.clone()));
+  }
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(ISO)) out.headers.set(k, v);
+  return out;
+}
+
+// Profilbild eines chess.com-Spielers über die eigene Seite ausliefern (wegen COEP
+// dürfen fremde Bilder nicht direkt geladen werden). Einen Tag zwischengespeichert.
+async function avatar(url, ctx) {
+  const name = url.pathname.slice('/api/avatar/'.length).toLowerCase();
+  if (!/^[a-z0-9_-]{1,40}$/.test(name)) return new Response('Ungültig', { status: 400 });
+  const cache = caches.default;
+  const key = new Request(`https://avatar.cache/${name}`);
+  let res = await cache.match(key);
+  if (!res) {
+    const ua = { 'User-Agent': 'Schachanalyse/1.0 (leifps.de; contact: leifps@icloud.com)' };
+    const prof = await fetch(`https://api.chess.com/pub/player/${name}`, { headers: { ...ua, Accept: 'application/json' } });
+    if (!prof.ok) return new Response('Kein Profil', { status: prof.status === 404 ? 404 : 503, headers: { 'Cache-Control': 'no-store', ...ISO } });
+    const { avatar: src } = await prof.json();
+    let ok = false;
+    if (src && /^https:\/\/images\.chesscomfiles\.com\//.test(src)) {
+      const img = await fetch(src, { headers: ua });
+      if (img.ok && (img.headers.get('Content-Type') || '').startsWith('image/')) {
+        res = new Response(await img.arrayBuffer(), { headers: { 'Content-Type': img.headers.get('Content-Type'), 'Cache-Control': 'public, max-age=86400' } });
+        ok = true;
+      }
+    }
+    // Ohne Bild: 404 merken (eine Stunde), dann zeigt die Seite das normale Farbfeld
+    if (!ok) res = new Response('Kein Bild', { status: 404, headers: { 'Cache-Control': 'public, max-age=3600' } });
+    ctx.waitUntil(cache.put(key, res.clone()));
   }
   const out = new Response(res.body, res);
   for (const [k, v] of Object.entries(ISO)) out.headers.set(k, v);

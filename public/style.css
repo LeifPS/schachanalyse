@@ -594,3 +594,10 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(255,
   .stack td { display: flow-root; border: 0; padding: 3px 0; padding-inline-start: 9em; text-align: start; }
   .stack td::before { content: attr(data-l); float: inline-start; width: 8.5em; margin-inline-start: -9em; color: var(--ink3); }
 }
+
+/* Echte Profilbilder */
+.avatar { position: relative; overflow: hidden; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sav { position: relative; overflow: hidden; }
+.sav img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gpl .avatar { width: 24px; height: 24px; border-radius: 5px; }

@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 import * as cc from './chesscom.js';
 import { gameFromPgn, analyzeGame, review, fens } from './game.js';
 import { ORDER, CLASSES } from './classify.js';
-import { badge, esc, $, $$ } from './ui.js';
+import { badge, esc, $, $$, avatar } from './ui.js';
 import { lsGet, lsSet, idbSet, findAnalysis } from './store.js';
 
 const TC = [['all', 'Alle'], ['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Schnellschach'], ['daily', 'Täglich']];
@@ -150,7 +150,7 @@ export function initStats(api) {
     el.innerHTML = `
       <div class="sgrid">
         <div class="card sprofile">
-          <div class="sav">${esc((p?.username || st.user)[0].toUpperCase())}</div>
+          <div class="sav">${esc((p?.username || st.user)[0].toUpperCase())}<img src="/api/avatar/${encodeURIComponent((p?.username || st.user).toLowerCase())}" alt="" onerror="this.remove()"></div>
           <div><div class="sname">${p?.title ? `<span class="title">${esc(p.title)}</span>` : ''}${esc(p?.username || st.user)}</div>
           <div class="muted small">${p?.name ? esc(p.name) + ' · ' : ''}${G.length} Partien${st.tc !== 'all' ? ' · ' + TC.find(t => t[0] === st.tc)[1] : ''}</div></div>
           <div class="sratings">${['rapid', 'blitz', 'bullet', 'daily'].map(k => st.pstats?.['chess_' + k]?.last ? `<span><b>${st.pstats['chess_' + k].last.rating}</b><i>${TC.find(t => t[0] === k)[1]}</i></span>` : '').join('')}</div>
@@ -193,7 +193,7 @@ export function initStats(api) {
         <div class="gamelist big">${G.map((g, k) => {
           const r = st.results.get(g.key); const opp = g.meWhite ? g.black : g.white;
           return `<button class="gitem st" data-k="${k}"><span class="rdot ${g.res}"></span>
-            <span class="gpl"><span class="avatar ${g.meWhite ? 'black' : 'white'}"></span>${esc(opp.username)} <span class="muted">(${opp.rating})</span></span>
+            <span class="gpl">${avatar(g.meWhite ? 'black' : 'white', opp.username, true)}${esc(opp.username)} <span class="muted">(${opp.rating})</span></span>
             <span class="gtc">${esc(cc.timeClass(g.time_class))}</span>
             <span class="gacc">${r?.s.acc != null ? r.s.acc.toFixed(1) : '<span class="muted">–</span>'}</span>
             <span class="gacc">${r?.s.elo ?? '<span class="muted">–</span>'}</span>

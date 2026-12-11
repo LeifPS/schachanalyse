@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 import { Engine, ENGINES, defaultEngine } from './engine.js';
 import { CLASSES, ORDER, fmtScore, winProb, flip } from './classify.js';
 import { gameFromPgn, gameFromFen, addMove, analyzeGame, review, fens, whiteScore } from './game.js';
-import { badge, esc, fig, $, $$, drawGraph, timeAgo } from './ui.js';
+import { badge, esc, fig, $, $$, drawGraph, timeAgo, avatar, isCCGame } from './ui.js';
 import * as cc from './chesscom.js';
 import { lsGet, lsSet, idbGet, idbSet, findAnalysis, migrate } from './store.js';
 import { initStats } from './stats.js';
@@ -184,7 +184,7 @@ function renderPlayers() {
     const sum = S.rv?.summary?.[color[0]];
     const diff = color === 'white' ? mat.diff : -mat.diff;
     const caps = mat.caps[color[0]];
-    return `<div class="pinfo"><span class="avatar ${color}"></span>
+    return `<div class="pinfo">${avatar(color, p.name, isCCGame(g))}
       <span class="pname">${esc(p.name)}</span>${p.elo ? `<span class="pelo">(${esc(p.elo)})</span>` : ''}
       <span class="caps">${caps}${diff > 0 ? `<em>+${diff}</em>` : ''}</span></div>
       <div class="pright">${sum?.elo ? `<span class="pgr" title="Geschätzte Spielstärke in dieser Partie">${sum.elo}</span>` : ''}
@@ -338,9 +338,9 @@ function renderSummary() {
   const ph = (k, label) => `<div class="crow"><span class="cname">${label}</span><span class="cn">${w.phase[k] ? badge(w.phase[k].cls, 'sm') : '<i class="dash"></i>'}</span><span></span><span class="cn">${b.phase[k] ? badge(b.phase[k].cls, 'sm') : '<i class="dash"></i>'}</span></div>`;
   el.innerHTML = `
     <div class="players2">
-      <div class="pcol"><span class="avatar white big"></span><span class="pn">${esc(g.white.name)}</span>${g.white.elo ? `<span class="muted small">${esc(g.white.elo)}</span>` : ''}</div>
+      <div class="pcol">${avatar('white', g.white.name, isCCGame(g), 'big')}<span class="pn">${esc(g.white.name)}</span>${g.white.elo ? `<span class="muted small">${esc(g.white.elo)}</span>` : ''}</div>
       <div class="vs">${esc(g.result)}</div>
-      <div class="pcol"><span class="avatar black big"></span><span class="pn">${esc(g.black.name)}</span>${g.black.elo ? `<span class="muted small">${esc(g.black.elo)}</span>` : ''}</div>
+      <div class="pcol">${avatar('black', g.black.name, isCCGame(g), 'big')}<span class="pn">${esc(g.black.name)}</span>${g.black.elo ? `<span class="muted small">${esc(g.black.elo)}</span>` : ''}</div>
     </div>
     <div class="statrow"><span class="slabel">Genauigkeit</span><span class="accbox w">${acc(w.acc)}</span><span></span><span class="accbox b">${acc(b.acc)}</span></div>
     <div class="statrow"><span class="slabel">Spielstärke</span><span class="elobox">${w.elo ?? '–'}</span><span></span><span class="elobox">${b.elo ?? '–'}</span></div>
@@ -584,8 +584,8 @@ function renderRecent() {
   $('#recentCard').hidden = !list.length;
   $('#recentList').innerHTML = list.map((r, k) => `
     <button class="gitem" data-k="${k}">
-      <span class="gpl"><span class="avatar white"></span>${esc(r.white.name)} ${r.white.elo ? `<span class="muted">(${esc(r.white.elo)})</span>` : ''}</span>
-      <span class="gpl"><span class="avatar black"></span>${esc(r.black.name)} ${r.black.elo ? `<span class="muted">(${esc(r.black.elo)})</span>` : ''}</span>
+      <span class="gpl">${avatar('white', r.white.name, r.id.startsWith('cc-'))}${esc(r.white.name)} ${r.white.elo ? `<span class="muted">(${esc(r.white.elo)})</span>` : ''}</span>
+      <span class="gpl">${avatar('black', r.black.name, r.id.startsWith('cc-'))}${esc(r.black.name)} ${r.black.elo ? `<span class="muted">(${esc(r.black.elo)})</span>` : ''}</span>
       <span class="gres">${esc(r.result)}</span>
       <span class="gacc">${r.acc ? `${r.acc[0]?.toFixed(1) ?? '–'} / ${r.acc[1]?.toFixed(1) ?? '–'}` : ''}</span>
       <span class="gdate muted small">${timeAgo(r.ts)}</span>
@@ -650,7 +650,7 @@ function renderCcList(games, user) {
     const d = new Date(g.end_time * 1000);
     return `<button class="gitem cc" data-k="${k}">
       <span class="rdot ${res}" title="${res === 'win' ? 'Sieg' : res === 'draw' ? 'Remis' : 'Niederlage'}"></span>
-      <span class="gpl"><span class="avatar ${meWhite ? 'black' : 'white'}"></span>${esc(opp.username)} <span class="muted">(${opp.rating})</span></span>
+      <span class="gpl">${avatar(meWhite ? 'black' : 'white', opp.username, true)}${esc(opp.username)} <span class="muted">(${opp.rating})</span></span>
       <span class="gtc">${esc(cc.timeClass(g.time_class))}</span>
       <span class="gres">${res === 'win' ? 'Sieg' : res === 'draw' ? 'Remis' : 'Niederlage'}</span>
       <span class="gdate muted small">${d.toLocaleDateString('de-DE')}</span>
