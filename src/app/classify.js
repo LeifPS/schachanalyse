@@ -3,8 +3,8 @@
 import { Chess } from 'chess.js';
 
 export const CLASSES = {
-  SSS:  { label: 'SSS', name: 'Brillant',        text: 'ist brillant! Ein starkes Opfer.' },
-  SS:   { label: 'SS',  name: 'Einziger guter Zug', text: 'ist der einzige gute Zug!' },
+  SSS:  { label: 'SS',  name: 'Brillant',        text: 'ist brillant! Ein starkes Opfer.' },
+  SS:   { label: 'S+',  name: 'Einziger guter Zug', text: 'ist der einzige gute Zug!' },
   S:    { label: 'S',   name: 'Bester Zug',      text: 'ist der beste Zug.' },
   A:    { label: 'A',   name: 'Exzellent',       text: 'ist exzellent.' },
   B:    { label: 'B',   name: 'Gut',             text: 'ist ein guter Zug.' },
