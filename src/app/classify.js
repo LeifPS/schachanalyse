@@ -65,25 +65,39 @@ function uciMove(c, uci) {
 
 // Opfer: Nach dem Zug verliert der Ziehende entlang der besten Engine-Variante
 // dauerhaft mindestens 2 Punkte Material (also mehr als einen Bauern).
-function isSacrifice(fenBefore, uci, replyPv) {
-  if (!replyPv || replyPv.length === 0) return false;
+// Wie viel Material (in Bauern) verliert der Ziehende dauerhaft, wenn er `uci` spielt
+// und danach die Variante `replyPv` folgt?
+function lineLoss(fenBefore, uci, replyPv) {
   const c = new Chess(fenBefore);
   const me = c.turn();
   const b0 = bal(c, me);
-  if (!uciMove(c, uci)) return false;
-  const seq = [bal(c, me)];
-  for (const m of replyPv.slice(0, 6)) {
+  if (!uciMove(c, uci)) return 0;
+  const after = [bal(c, me)];
+  for (const m of (replyPv || []).slice(0, 6)) {
     if (!uciMove(c, m)) break;
-    seq.push(bal(c, me));
+    after.push(bal(c, me));
   }
-  if (seq.length < 2) return false;
-  // Nach dem Schlagen des Gegners (ungerade Indizes) und nach unserer Antwort (gerade) prüfen
-  const after = seq.slice(1);
-  const settled = after.filter((_, i) => i % 2 === 1); // nach unseren Antworten
-  const worst = Math.min(...after);
-  if (b0 - worst < 2) return false;
-  if (settled.length === 0) return b0 - after[0] >= 2;
-  return settled.every(v => b0 - v >= 2);
+  const replies = after.slice(1);
+  if (!replies.length) return Math.max(0, b0 - after[0]);
+  if (b0 - Math.min(...replies) < 2) return 0;
+  // Stände nach unseren eigenen Antworten (also nachdem wir zurückschlagen konnten)
+  const settled = replies.filter((_, i) => i % 2 === 1);
+  const vals = settled.length ? settled : [replies[0]];
+  return Math.max(0, b0 - Math.max(...vals));
+}
+
+// Opfer: Der Zug gibt dauerhaft mindestens 2 Bauern Material her, und zwar
+// FREIWILLIG – die besten anderen Züge hätten dieses Material nicht verloren.
+// (Eine gefesselte oder sowieso verlorene Figur aufzugeben ist kein Opfer.)
+function isSacrifice(fenBefore, uci, replyPv, lines) {
+  const piece = new Chess(fenBefore).get(uci.slice(0, 2));
+  if (!piece || piece.type === 'k') return false;
+  const lost = lineLoss(fenBefore, uci, replyPv);
+  if (lost < 2) return false;
+  const alts = (lines || []).filter(l => l.pv?.[0] && l.pv[0] !== uci);
+  if (!alts.length) return false;
+  const altLost = Math.min(...alts.map(l => lineLoss(fenBefore, l.pv[0], l.pv.slice(1))));
+  return lost - altLost >= 2;
 }
 
 // Hauptfunktion: klassifiziert alle Züge einer Partie.
@@ -132,7 +146,7 @@ export function classifyGame(plies, evals, openings, ratings = {}) {
       const Wsecond = second ? W({ cp: second.cp, mate: second.mate }) : null;
       // SSS: gutes Opfer, danach nicht schlecht, Alternativen nicht ebenfalls klar gewonnen
       if ((cls === 'S' || cls === 'A') && Wplayed >= 0.5 && (Wsecond == null || Wsecond < 0.95)
-        && isSacrifice(p.fen, p.uci, evAfter.lines[0]?.pv)) cls = 'SSS';
+        && isSacrifice(p.fen, p.uci, evAfter.lines[0]?.pv, ev.lines)) cls = 'SSS';
       // SS: einziger guter Zug (Abstand zur zweitbesten Option groß), kein simples Zurückschlagen
       else if (cls === 'S' && best.pv[0] === p.uci && Wsecond != null && Wbest - Wsecond >= 0.18 && Wbest >= 0.35
         && Wbest <= 0.98 && !isRecapture(plies[i - 1], p)) cls = 'SS';
