@@ -1,19 +1,22 @@
 // Kleine UI-Bausteine: Bewertungskreise, Bewertungskurve, Hilfen
 import { CLASSES } from './classify.js';
 
-// Symbole im chess.com-Stil (selbst gezeichnet): farbiger Kreis, weißes Zeichen
+// Eigene Symbole (Spielmarken-Stil): alle Zeichen als Vektorformen, damit sie auch
+// in 17 px scharf bleiben. Kategorien und Farben angelehnt an chess.com.
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ex = (x, s = 1) => `<g transform="translate(${x} 12) scale(${s}) translate(-12 -12)"><path d="M12 5.6v7.6" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/><circle cx="12" cy="18" r="1.95" fill="currentColor"/></g>`;
+const qu = (x, s = 1) => `<g transform="translate(${x} 12) scale(${s}) translate(-12 -12)"><path d="M8.3 8.9a3.8 3.8 0 1 1 5.9 3.1c-1.3.9-2.2 1.5-2.2 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="18.6" r="1.85" fill="currentColor"/></g>`;
 const ICONS = {
-  SSS: '<b>!!</b>',
-  SS: '<b>!</b>',
-  book: svg('<path fill="currentColor" d="M4 5.2C4 4.5 4.6 4 5.3 4.1 7.6 4.3 10 5 12 6.3c2-1.3 4.4-2 6.7-2.2.7-.1 1.3.4 1.3 1.1v11.2c0 .6-.5 1.1-1.1 1.2-2.2.2-4.5.9-6.4 2.2-.3.2-.7.2-1 0C9.6 18.5 7.3 17.8 5.1 17.6 4.5 17.5 4 17 4 16.4z"/><path d="M12 6.6v12.6" stroke="#0003" stroke-width="1.2"/>'),
-  S: svg('<path fill="currentColor" d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9-4.4-4.1 6-.7z"/>'),
-  A: svg('<path fill="currentColor" d="M3.5 10.5h3v9h-3zM8 19.5V10.4l3.6-6.1c.3-.5.9-.7 1.4-.4 1.1.6 1.6 1.9 1.2 3.1l-.8 2.5h5.1c1.2 0 2 1.1 1.8 2.2l-1.3 6.5c-.2.8-.9 1.3-1.7 1.3z"/>'),
-  B: svg('<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'),
-  C: '<b>?!</b>',
-  D: '<b>?</b>',
-  V: svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/>'),
-  F: '<b>??</b>',
+  SSS: svg(ex(8.6, .92) + ex(15.4, .92)),
+  SS: svg(ex(12)),
+  book: svg('<path fill="currentColor" d="M3.8 6.1c0-.7.6-1.2 1.3-1.1 2.5.3 4.9 1.1 6.9 2.4 2-1.3 4.4-2.1 6.9-2.4.7-.1 1.3.4 1.3 1.1v10.6c0 .6-.4 1.1-1 1.2-2.4.4-4.6 1.2-6.6 2.5a1 1 0 0 1-1.2 0c-2-1.3-4.2-2.1-6.6-2.5-.6-.1-1-.6-1-1.2z"/><path d="M12 7.7v11.6" stroke="#0000004d" stroke-width="1.1"/>'),
+  S: svg('<path fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3 6.9 19l1.1-5.6-4.2-3.9 5.7-.7z"/>'),
+  A: svg('<path fill="currentColor" d="M4 10.6h2.6c.5 0 .9.4.9.9v7.6c0 .5-.4.9-.9.9H4c-.5 0-.9-.4-.9-.9v-7.6c0-.5.4-.9.9-.9z"/><path fill="currentColor" d="M9 19.5v-8.6l3.4-5.6c.4-.7 1.3-.9 1.9-.4.9.7 1.2 1.9.8 3l-.6 1.9h4.4c1.2 0 2.1 1.1 1.9 2.3l-1.2 5.9c-.2 1-1 1.6-2 1.6H9.9a.9.9 0 0 1-.9-.1z"/>'),
+  B: svg('<path d="M5.2 12.6l4.3 4.3 9.3-9.4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  C: svg(qu(9.4, .86) + ex(16.4, .86)),
+  D: svg(qu(12)),
+  V: svg('<path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" fill="none"/>'),
+  F: svg(qu(8.7, .84) + qu(15.5, .84)),
 };
 
 export function badge(cls, extra = '') {

@@ -365,12 +365,13 @@ input:focus, textarea:focus { outline: none; border-color: var(--green); }
 .avatar.white { background: #f0f0ee; } .avatar.black { background: #1d1c1a; border-color: #555; }
 .avatar.big { width: 44px; height: 44px; border-radius: 8px; }
 
-/* Bewertungskreise im chess.com-Stil */
-.bd { --c: #666; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--c); color: #fff; flex: none; box-shadow: inset 0 -2px 0 #0002, 0 1px 2px #0006; line-height: 1; }
-.bd b { font: 900 11px/1 Inter, system-ui, sans-serif; letter-spacing: -.08em; text-shadow: 0 1px 0 #0003; transform: translateX(-.03em); }
-.bd svg { width: 64%; height: 64%; filter: drop-shadow(0 1px 0 #0003); }
-.bd.sm { width: 17px; height: 17px; } .bd.sm b { font-size: 9.5px; }
-.bd.big { width: 30px; height: 30px; } .bd.big b { font-size: 16px; }
+/* Bewertungs-Marken: gewölbte Spielmarke mit Lichtrand, Zeichen als Vektor */
+.bd { --c: #666; position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; flex: none; color: #fff;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--c) 62%, #fff) 0%, var(--c) 52%, color-mix(in srgb, var(--c) 78%, #000) 100%);
+  box-shadow: inset 0 0 0 1px #ffffff40, inset 0 -1.5px 0 #00000026, 0 1px 2.5px #0000008c; }
+.bd svg { width: 70%; height: 70%; overflow: visible; filter: drop-shadow(0 .8px 0 #00000052); }
+.bd.sm { width: 17px; height: 17px; }
+.bd.big { width: 30px; height: 30px; }
 .bd-SSS { --c: var(--c-SSS); } .bd-SS { --c: var(--c-SS); } .bd-book { --c: var(--c-book); }
 .bd-S { --c: var(--c-S); } .bd-A { --c: var(--c-A); } .bd-B { --c: var(--c-B); }
 .bd-C { --c: var(--c-C); } .bd-D { --c: var(--c-D); } .bd-V { --c: var(--c-V); } .bd-F { --c: var(--c-F); }
@@ -404,7 +405,6 @@ input:focus, textarea:focus { outline: none; border-color: var(--green); }
 .overlay { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .sqbadge { position: absolute; transform: translate(-70%, -30%); animation: pop .25s ease-out; }
 .sqbadge .bd.big { width: calc(var(--bs) / 8 * .42); height: calc(var(--bs) / 8 * .42); }
-.sqbadge .bd.big b { font-size: calc(var(--bs) / 8 * .23); }
 @keyframes pop { from { transform: translate(-70%, -30%) scale(.4); opacity: 0; } }
 .controls { display: flex; gap: 6px; padding-left: 36px; }
 .ctl { flex: 1; height: 44px; border: 0; border-radius: 8px; background: #ffffff10; cursor: pointer; display: grid; place-items: center; }
