@@ -110,9 +110,14 @@ function updateBoard() {
   if (S.vari && S.vari.idx > 0) { const m = S.vari.moves[S.vari.idx - 1]; last = [m.from, m.to]; }
   else { const pi = (S.vari ? S.vari.base : S.cur) - 1; if (pi >= 0) last = [S.game.plies[pi].from, S.game.plies[pi].to]; }
   const turn = c.turn() === 'w' ? 'white' : 'black';
+  const hi = heroInfo();
+  const heroKey = hi ? `${S.vari ? 'v' + S.vari.idx : S.cur}|${hi.cls}|${hi.to}` : '';
+  const fresh = heroKey && heroKey !== S.lastHero;
+  S.lastHero = heroKey;
   cg.set({
     fen, orientation: S.orient, turnColor: turn, lastMove: last, check: c.inCheck() ? turn : false,
     movable: { color: c.isGameOver() ? undefined : turn, dests: dests(fen) },
+    highlight: { lastMove: true, check: true, custom: hi ? new Map([[hi.to, `tint-${hi.cls}${fresh ? ' fresh' : ''}`]]) : new Map() },
   });
   setShapes();
   renderOverlay();
@@ -136,6 +141,14 @@ function sqPos(key) {
   const f = key.charCodeAt(0) - 97, r = +key[1] - 1;
   return S.orient === 'white' ? { x: f, y: 7 - r } : { x: 7 - f, y: r };
 }
+// Aktueller Zug ist großartig/brillant? Dann { cls, to }
+function heroInfo() {
+  let cls, to;
+  if (S.vari && S.vari.idx > 0) { const m = S.vari.moves[S.vari.idx - 1]; cls = m.cls; to = m.to; }
+  else if (!S.vari && S.cur > 0 && S.rv?.classes) { cls = S.rv.classes[S.cur - 1].cls; to = S.game.plies[S.cur - 1].to; }
+  return (cls === 'SS' || cls === 'SSS') && to ? { cls, to } : null;
+}
+
 function renderOverlay() {
   const ov = $('#overlay');
   let html = '';
@@ -149,10 +162,17 @@ function renderOverlay() {
     // Großartig/Brillant: Feld kräftig einfärben, großes Zeichen in der Mitte,
     // das dann in die Ecke wandert und dort zum Kreis wird
     const hero = cls === 'SS' || cls === 'SSS';
-    if (hero) html += `<div class="sqtint tint-${cls}" style="${pos}"></div>`;
+    // Farbschicht über der Figur nur während der Animation (blendet dann aus)
+    if (hero && key !== S.lastOverlay) html += `<div class="sqcover tint-${cls}" style="${pos}"></div>`;
     html += `<div class="sqbadge${hero ? ' hero' : ''}" style="left:${(p.x + 1) * 12.5}%;top:${p.y * 12.5}%">${badge(cls, 'big')}</div>`;
   }
   // Animation nur bei einem neuen Zug abspielen, nicht beim bloßen Neuzeichnen
+  const cont = document.querySelector('#board cg-container');
+  if (cont) {
+    const w = cont.getBoundingClientRect().width;
+    ov.style.width = ov.style.height = w + 'px';
+    ov.style.setProperty('--sq', w / 8 + 'px');
+  }
   ov.classList.toggle('still', key === S.lastOverlay);
   S.lastOverlay = key;
   ov.innerHTML = html;
