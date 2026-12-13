@@ -52,6 +52,12 @@ if (args.has('--pieces') || !fs.existsSync(`${OUT}/pieces/staunty/wK.svg`)) {
   fs.appendFileSync(`${OUT}/style.css`, '\n/* Figurensets */\n' + pcss);
 }
 
+// 3c) Flaggen (flag-icons, MIT)
+if (args.has('--flags') || !fs.existsSync(`${OUT}/flags/de.svg`)) {
+  fs.mkdirSync(`${OUT}/flags`, { recursive: true });
+  for (const f of fs.readdirSync('node_modules/flag-icons/flags/4x3')) fs.copyFileSync(`node_modules/flag-icons/flags/4x3/${f}`, `${OUT}/flags/${f}`);
+}
+
 // 4) Engine
 if (args.has('--engine') || !fs.existsSync(`${OUT}/engine/full/manifest.json`)) {
   fs.copyFileSync(`${SF}/stockfish-19.js`, `${OUT}/engine/stockfish-19.js`);

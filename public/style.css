@@ -630,6 +630,11 @@ cg-board square.fresh { animation: tintflash 1.6s ease-out; }
 .pprev img { width: 30px; height: 30px; }
 @media (max-width: 480px) { .piecegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* Flaggen */
+.flag { width: 20px; height: 15px; border-radius: 2px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px #0000004d; vertical-align: -2px; }
+.pmeta { display: inline-flex; align-items: center; gap: 6px; }
+.sname .flag { width: 24px; height: 18px; margin-left: 8px; vertical-align: -1px; }
+
 /* Figurensets */
 body[data-pieces="staunty"] .cg-wrap piece.king.white, body[data-pieces="staunty"] .pc.king.white { background-image: url(/pieces/staunty/wK.svg); }
 body[data-pieces="staunty"] .cg-wrap piece.queen.white, body[data-pieces="staunty"] .pc.queen.white { background-image: url(/pieces/staunty/wQ.svg); }

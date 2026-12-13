@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 import { EnginePool, ENGINES, defaultEngine } from './engine.js';
 import { CLASSES, ORDER, fmtScore, winProb, flip } from './classify.js';
 import { gameFromPgn, gameFromFen, addMove, analyzeGame, review, fens, whiteScore } from './game.js';
-import { badge, esc, fig, $, $$, drawGraph, timeAgo, avatar, isCCGame } from './ui.js';
+import { badge, esc, fig, $, $$, drawGraph, timeAgo, avatar, isCCGame, flag } from './ui.js';
 import * as cc from './chesscom.js';
 import { lsGet, lsSet, idbGet, idbSet, findAnalysis, migrate } from './store.js';
 import { initStats } from './stats.js';
@@ -230,7 +230,7 @@ function renderPlayers() {
     const diff = color === 'white' ? mat.diff : -mat.diff;
     const caps = mat.caps[color[0]];
     return `<div class="pinfo">${avatar(color, p.name, isCCGame(g))}
-      <span class="pname">${esc(p.name)}</span>${p.elo ? `<span class="pelo">(${esc(p.elo)})</span>` : ''}
+      <span class="pname">${esc(p.name)}</span>${p.elo ? `<span class="pelo">(${esc(p.elo)})</span>` : ''}${flag(S.flags?.[color])}
       <span class="caps">${caps}${diff > 0 ? `<em>+${diff}</em>` : ''}</span></div>
       <div class="pright">${sum?.elo ? `<span class="pgr" title="Geschätzte Spielstärke in dieser Partie">${sum.elo}</span>` : ''}
       ${clock(color) ? `<span class="clock ${new Chess(curFen()).turn() === color[0] ? 'on' : ''}">${clock(color)}</span>` : ''}</div>`;
@@ -383,9 +383,9 @@ function renderSummary() {
   const ph = (k, label) => `<div class="crow"><span class="cname">${label}</span><span class="cn">${w.phase[k] ? badge(w.phase[k].cls, 'sm') : '<i class="dash"></i>'}</span><span></span><span class="cn">${b.phase[k] ? badge(b.phase[k].cls, 'sm') : '<i class="dash"></i>'}</span></div>`;
   el.innerHTML = `
     <div class="players2">
-      <div class="pcol">${avatar('white', g.white.name, isCCGame(g), 'big')}<span class="pn">${esc(g.white.name)}</span>${g.white.elo ? `<span class="muted small">${esc(g.white.elo)}</span>` : ''}</div>
+      <div class="pcol">${avatar('white', g.white.name, isCCGame(g), 'big')}<span class="pn">${esc(g.white.name)}</span><span class="muted small pmeta">${flag(S.flags?.white)}${g.white.elo ? esc(g.white.elo) : ''}</span></div>
       <div class="vs">${esc(g.result)}</div>
-      <div class="pcol">${avatar('black', g.black.name, isCCGame(g), 'big')}<span class="pn">${esc(g.black.name)}</span>${g.black.elo ? `<span class="muted small">${esc(g.black.elo)}</span>` : ''}</div>
+      <div class="pcol">${avatar('black', g.black.name, isCCGame(g), 'big')}<span class="pn">${esc(g.black.name)}</span><span class="muted small pmeta">${flag(S.flags?.black)}${g.black.elo ? esc(g.black.elo) : ''}</span></div>
     </div>
     <div class="statrow"><span class="slabel">Genauigkeit</span><span class="accbox w">${acc(w.acc)}</span><span></span><span class="accbox b">${acc(b.acc)}</span></div>
     <div class="statrow"><span class="slabel">Spielstärke</span><span class="elobox">${w.elo ?? '–'}</span><span></span><span class="elobox">${b.elo ?? '–'}</span></div>
@@ -551,6 +551,20 @@ async function loadGame(game) {
   refresh(); renderSummary();
   saveRecent(game);
   runAnalysis();
+  loadFlags(game);
+}
+
+// Länder der beiden Spieler aus ihren chess.com-Profilen
+function loadFlags(game) {
+  S.flags = {};
+  if (!isCCGame(game)) return;
+  for (const color of ['white', 'black']) {
+    cc.profileCached(game[color].name).then(prof => {
+      if (S.game !== game) return;
+      S.flags[color] = cc.countryOf(prof);
+      renderPlayers(); renderSummary();
+    });
+  }
 }
 const cacheKey = g => `${g.id}|${S.engineKind}|${S.depth}`;
 

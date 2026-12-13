@@ -90,3 +90,9 @@ export function avatar(color, name, isCC, cls = '') {
   return `<span class="avatar ${color} ${cls}">${img}</span>`;
 }
 export const isCCGame = g => String(g.id || '').startsWith('cc-') || /chess\.com/i.test(g.headers?.Site || '');
+
+// Flagge eines Landes ({ file, name } aus countryOf) als kleines Bild
+export function flag(c) {
+  if (!c) return '';
+  return `<img class="flag" src="/flags/${encodeURIComponent(c.file)}.svg" alt="${esc(c.name)}" title="${esc(c.name)}" loading="lazy" onerror="this.remove()">`;
+}

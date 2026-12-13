@@ -40,3 +40,22 @@ export function resultFor(g, user) {
   if (['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'timevsinsufficient'].includes(r)) return 'draw';
   return 'loss';
 }
+
+// Profile zwischenspeichern (für Flaggen usw.)
+const profCache = new Map();
+export function profileCached(user) {
+  const u = String(user || '').toLowerCase();
+  if (!/^[a-z0-9_-]{1,40}$/.test(u)) return Promise.resolve(null);
+  if (!profCache.has(u)) profCache.set(u, profile(u).catch(() => null));
+  return profCache.get(u);
+}
+// chess.com-Ländercode (aus https://api.chess.com/pub/country/DE) → Datei in /flags
+const SPECIAL = { XE: 'gb-eng', XS: 'gb-sct', XW: 'gb-wls', XI: 'gb-nir', XK: 'xk', XC: 'es-ct', XG: 'es-ga', XB: 'es-pv' };
+export function countryOf(prof) {
+  const code = (prof?.country || '').split('/').pop().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code) || code === 'XX') return null;
+  let name = code;
+  try { name = new Intl.DisplayNames(['de'], { type: 'region' }).of(code) || code; } catch {}
+  const names = { XE: 'England', XS: 'Schottland', XW: 'Wales', XI: 'Nordirland', XK: 'Kosovo', XC: 'Katalonien', XG: 'Galicien', XB: 'Baskenland' };
+  return { file: SPECIAL[code] || code.toLowerCase(), name: names[code] || name };
+}

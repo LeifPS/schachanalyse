@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 import * as cc from './chesscom.js';
 import { gameFromPgn, analyzeGame, review, fens } from './game.js';
 import { ORDER, CLASSES } from './classify.js';
-import { badge, esc, $, $$, avatar } from './ui.js';
+import { badge, esc, $, $$, avatar, flag } from './ui.js';
 import { lsGet, lsSet, idbSet, findAnalysis } from './store.js';
 
 const TC = [['all', 'Alle'], ['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Schnellschach'], ['daily', 'Täglich']];
@@ -151,7 +151,7 @@ export function initStats(api) {
       <div class="sgrid">
         <div class="card sprofile">
           <div class="sav">${esc((p?.username || st.user)[0].toUpperCase())}<img src="/api/avatar/${encodeURIComponent((p?.username || st.user).toLowerCase())}?v=2" alt="" onerror="this.remove()"></div>
-          <div><div class="sname">${p?.title ? `<span class="title">${esc(p.title)}</span>` : ''}${esc(p?.username || st.user)}</div>
+          <div><div class="sname">${p?.title ? `<span class="title">${esc(p.title)}</span>` : ''}${esc(p?.username || st.user)}${flag(cc.countryOf(p))}</div>
           <div class="muted small">${p?.name ? esc(p.name) + ' · ' : ''}${G.length} Partien${st.tc !== 'all' ? ' · ' + TC.find(t => t[0] === st.tc)[1] : ''}</div></div>
           <div class="sratings">${['rapid', 'blitz', 'bullet', 'daily'].map(k => st.pstats?.['chess_' + k]?.last ? `<span><b>${st.pstats['chess_' + k].last.rating}</b><i>${TC.find(t => t[0] === k)[1]}</i></span>` : '').join('')}</div>
         </div>

@@ -17,6 +17,7 @@ Schachpartien analysieren wie bei chess.com – mit Stockfish 19 direkt im Brows
 - Figurensets aus lichess-org/lila (`public/pieces/`): Staunty, Gioco, Maestro, Cardinal (sadsnake1, CC BY-NC-SA 4.0),
   Caliente (avi, CC BY-NC-SA 4.0), California (Jerry S., CC BY-NC-SA 4.0), Chessnut (Alexis Luengas, Apache 2.0),
   Klassisch/cburnett (Colin M. L. Burnett, GPL 2+). Nur für nicht kommerzielle Nutzung.
+- Flaggen: flag-icons (Panayiotis Lipiridis, MIT).
 - App-Symbol/Favicon: goldene Dame, abgeleitet von „Staunty“ (sadsnake1, CC BY-NC-SA 4.0).
 
 Deploy: `npx wrangler deploy` (bzw. automatisch über Cloudflare Workers Builds).
