@@ -595,3 +595,16 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(255,
 .sav img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .gpl .avatar { width: 24px; height: 24px; border-radius: 5px; }
 
+
+/* Großartig / Brillant: eingefärbtes Feld + Sprechblase */
+.sqtint { position: absolute; width: 12.5%; height: 12.5%; opacity: .55; animation: tintin .25s ease-out; }
+.tint-SS { background: var(--c-SS); } .tint-SSS { background: var(--c-SSS); }
+.sqlabel { position: absolute; z-index: 2; transform: translateY(-78%); transform-origin: 85% 100%; background: #fff; border-radius: 999px;
+  padding: calc(var(--bs) / 8 * .05) calc(var(--bs) / 8 * .14); font-weight: 800; font-size: clamp(11px, calc(var(--bs) / 8 * .2), 17px); line-height: 1.25; white-space: nowrap;
+  box-shadow: 0 2px 6px #0004; animation: labelpop .32s cubic-bezier(.2, 1.5, .4, 1) .08s both; }
+.lab-SS { color: var(--c-SS); } .lab-SSS { color: var(--c-SSS); }
+@keyframes labelpop { from { opacity: 0; transform: translateY(-40%) scale(.5); } to { opacity: 1; transform: translateY(-78%) scale(1); } }
+.sqlabel.low { transform: translateY(8%); animation-name: labelpoplow; }
+@keyframes labelpoplow { from { opacity: 0; transform: translateY(30%) scale(.5); } to { opacity: 1; transform: translateY(8%) scale(1); } }
+@keyframes tintin { from { opacity: 0; } }
+.overlay.still .sqtint, .overlay.still .sqlabel, .overlay.still .sqbadge { animation: none; }

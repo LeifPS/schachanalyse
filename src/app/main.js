@@ -142,10 +142,19 @@ function renderOverlay() {
   let cls, to;
   if (S.vari && S.vari.idx > 0) { const m = S.vari.moves[S.vari.idx - 1]; cls = m.cls; to = m.to; }
   else if (!S.vari && S.cur > 0 && S.rv?.classes) { cls = S.rv.classes[S.cur - 1].cls; to = S.game.plies[S.cur - 1].to; }
+  const key = `${S.vari ? 'v' + S.vari.idx : S.cur}|${cls}|${to}|${S.orient}`;
   if (cls && to) {
     const p = sqPos(to);
-    html = `<div class="sqbadge" style="left:${(p.x + 1) * 12.5}%;top:${p.y * 12.5}%">${badge(cls, 'big')}</div>`;
+    const pos = `left:${p.x * 12.5}%;top:${p.y * 12.5}%`;
+    // Großartig/Brillant: Feld einfärben und Sprechblase mit dem Wort aufploppen lassen
+    const LABEL = { SSS: 'Brillant!', SS: 'Toll!' };
+    if (LABEL[cls]) html += `<div class="sqtint tint-${cls}" style="${pos}"></div>`;
+    html += `<div class="sqbadge" style="left:${(p.x + 1) * 12.5}%;top:${p.y * 12.5}%">${badge(cls, 'big')}</div>`;
+    if (LABEL[cls]) html += `<div class="sqlabel lab-${cls}${p.y === 0 ? ' low' : ''}" style="right:${(8 - p.x - 0.72) * 12.5}%;top:${p.y * 12.5}%">${LABEL[cls]}</div>`;
   }
+  // Animation nur bei einem neuen Zug abspielen, nicht beim bloßen Neuzeichnen
+  ov.classList.toggle('still', key === S.lastOverlay);
+  S.lastOverlay = key;
   ov.innerHTML = html;
 }
 
