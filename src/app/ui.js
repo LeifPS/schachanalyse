@@ -6,7 +6,9 @@ import { CLASSES } from './classify.js';
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 // Ausrufe- und Fragezeichen kantig (keine runden Enden), Punkt als Quadrat
 const ex = (x, s = 1) => `<g transform="translate(${x} 12) scale(${s}) translate(-12 -12)"><path fill="currentColor" d="M9.9 4.3h4.2l-.7 10.2h-2.8z"/><rect x="10.3" y="16.3" width="3.4" height="3.4" rx=".3" fill="currentColor"/></g>`;
-const qu = (x, s = 1) => `<g transform="translate(${x} 12) scale(${s}) translate(-12 -12)"><path d="M8.1 9.2V8.6c0-2.3 1.7-3.8 3.9-3.8s3.9 1.4 3.9 3.5c0 1.6-.9 2.5-2.2 3.3-1 .6-1.6 1.1-1.6 2.3v.6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter"/><rect x="10.4" y="16.3" width="3.4" height="3.4" rx=".3" fill="currentColor"/></g>`;
+const QPATH = 'M8.1 9.2V8.6c0-2.3 1.7-3.8 3.9-3.8s3.9 1.4 3.9 3.5c0 1.6-.9 2.5-2.2 3.3-1 .6-1.6 1.1-1.6 2.3v.6';
+// edge: schmaler Rand in Kreisfarbe, damit sich überlappende Zeichen sauber abheben
+const qu = (x, s = 1, edge = false) => `<g transform="translate(${x} 12) scale(${s}) translate(-12 -12)">${edge ? `<path d="${QPATH}" fill="none" style="stroke:var(--c)" stroke-width="5.6" stroke-linejoin="round"/><rect x="9.1" y="15" width="6" height="6" rx="1" style="fill:var(--c)"/>` : ''}<path d="${QPATH}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter"/><rect x="10.4" y="16.3" width="3.4" height="3.4" rx=".3" fill="currentColor"/></g>`;
 const ICONS = {
   SSS: svg(ex(8.3, .92) + ex(15.7, .92)),
   SS: svg(ex(12)),
@@ -17,7 +19,7 @@ const ICONS = {
   C: svg(qu(8.9, .86) + ex(16.7, .86)),
   D: svg(qu(12)),
   V: svg('<path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" fill="none"/>'),
-  F: svg(qu(6.6, .8) + qu(17.4, .8)),
+  F: svg(qu(8.3, .86) + qu(15.8, .86, true)),
 };
 
 export function badge(cls, extra = '') {
