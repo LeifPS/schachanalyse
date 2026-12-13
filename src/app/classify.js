@@ -1,26 +1,28 @@
-// Bewertungslogik: Gewinnchance, Zugklassen (S, A–F, SS, SSS, Buch, Verpasst),
+// Bewertungslogik: Gewinnchance, Zugklassen wie bei chess.com,
 // Genauigkeit, geschätzte Elo, Partiephasen.
 import { Chess } from 'chess.js';
 
+// Kategorien wie bei chess.com (interne Schlüssel bleiben, damit gespeicherte Daten passen)
 export const CLASSES = {
-  SSS:  { label: 'SS',  name: 'Brillant',        text: 'ist brillant! Ein starkes Opfer.' },
-  SS:   { label: 'S+',  name: 'Einziger guter Zug', text: 'ist der einzige gute Zug!' },
-  S:    { label: 'S',   name: 'Bester Zug',      text: 'ist der beste Zug.' },
-  A:    { label: 'A',   name: 'Exzellent',       text: 'ist exzellent.' },
-  B:    { label: 'B',   name: 'Gut',             text: 'ist ein guter Zug.' },
-  book: { label: 'Buch', name: 'Buchzug',        text: 'ist ein Buchzug.' },
-  C:    { label: 'C',   name: 'Ungenauigkeit',   text: 'ist eine Ungenauigkeit.' },
-  D:    { label: 'D',   name: 'Fehler',          text: 'ist ein Fehler.' },
-  E:    { label: 'E',   name: 'Schwerer Fehler', text: 'ist ein schwerer Fehler.' },
-  V:    { label: 'V',   name: 'Verpasst',        text: 'verpasst die Chance, den Fehler des Gegners zu bestrafen.' },
-  F:    { label: 'F',   name: 'Patzer',          text: 'ist ein Patzer.' },
+  SSS:  { name: 'Brillant',  text: 'ist brillant!' },
+  SS:   { name: 'Großartig', text: 'ist ein großartiger Zug!' },
+  book: { name: 'Theorie',   text: 'ist Theorie.' },
+  S:    { name: 'Am besten', text: 'ist der beste Zug.' },
+  A:    { name: 'Exzellent', text: 'ist exzellent.' },
+  B:    { name: 'Gut',       text: 'ist gut.' },
+  C:    { name: 'Ungenau',   text: 'ist ungenau.' },
+  D:    { name: 'Fehler',    text: 'ist ein Fehler.' },
+  V:    { name: 'Verpasst',  text: 'ist ein verpasster Gewinn.' },
+  F:    { name: 'Patzer',    text: 'ist ein Patzer.' },
 };
-export const ORDER = ['SSS', 'SS', 'S', 'A', 'B', 'book', 'C', 'D', 'E', 'V', 'F'];
+export const ORDER = ['SSS', 'SS', 'book', 'S', 'A', 'B', 'C', 'D', 'V', 'F'];
 
-// Grenzen für verlorene Gewinnchance (0..1). An chess.com angelehnt:
-// Excellent ≤ 2 %, Good ≤ 5 %, Inaccuracy ≤ 10 %, Mistake ≤ 20 % (hier D/E geteilt), Blunder > 20 %.
-const LIMITS = [['A', 0.02], ['B', 0.05], ['C', 0.10], ['D', 0.15], ['E', 0.20]];
-
+// Grenzen für verlorene Gewinnchance (0..1), abgeglichen mit den Anzahlen, die
+// chess.com für eine echte Partie angezeigt hat (LeifPS – begoogg, Dez 2026).
+const LIMITS = [['A', 0.025], ['B', 0.05], ['C', 0.10], ['D', 0.25]];
+// Sonderregeln für Matts: ein ausgelassenes Matt ist mindestens ungenau,
+// ein zugelassenes Matt mindestens ein Fehler.
+const MISSED_MATE = 0.09, ALLOWED_MATE = 0.15;
 
 const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
@@ -123,6 +125,9 @@ export function classifyGame(plies, evals, openings, ratings = {}) {
     if (evAfter.terminal) playedScore = flip(evAfter.terminal);
     const Wplayed = W(playedScore);
     const loss = Math.max(0, Wbest - Wplayed);
+    let lossCls = loss;
+    if (bestScore.mate > 0 && !(playedScore.mate > 0) && !(playedScore.cp >= 9000)) lossCls = Math.max(lossCls, MISSED_MATE);
+    if (!(bestScore.mate < 0) && (playedScore.mate < 0 || playedScore.mate === 0 || playedScore.cp <= -9000)) lossCls = Math.max(lossCls, ALLOWED_MATE);
     const cpLoss = Math.max(0, cpOf(bestScore) - cpOf(playedScore));
 
     // Buch
@@ -135,14 +140,14 @@ export function classifyGame(plies, evals, openings, ratings = {}) {
 
     let cls;
     // S nur für den besten Zug (oder einen Zug, den die Engine exakt gleich bewertet)
-    const sameAsBest = sameLine && sameLine.mate === best.mate && (best.mate != null || Math.abs(sameLine.cp - best.cp) <= 2);
-    const isBest = best.pv[0] === p.uci || (sameAsBest && sameLine.depth >= best.depth - 1);
+    const enc = sc => sc.mate != null ? (sc.mate > 0 ? 10000 - sc.mate : -10000 - sc.mate) : sc.cp;
+    const isBest = best.pv[0] === p.uci || (bestScore.mate == null && playedScore.mate == null && Math.abs(playedScore.cp) < 9000 && playedScore.cp >= bestScore.cp - 3) || (bestScore.mate != null && playedScore.mate === bestScore.mate);
     const legal = new Chess(p.fen).moves().length;
     if (book) cls = 'book';
     else if (legal === 1) cls = 'S';
     else {
       if (isBest) cls = 'S';
-      else { for (const [k, lim] of LIMITS) if (loss <= lim) { cls = k; break; } cls ??= 'F'; }
+      else { for (const [k, lim] of LIMITS) if (lossCls <= lim) { cls = k; break; } cls ??= 'F'; }
       const Wsecond = second ? W({ cp: second.cp, mate: second.mate }) : null;
       // SSS: gutes Opfer, danach nicht schlecht, Alternativen nicht ebenfalls klar gewonnen
       if ((cls === 'S' || cls === 'A') && Wplayed >= 0.5 && (Wsecond == null || Wsecond < 0.95)
@@ -150,16 +155,17 @@ export function classifyGame(plies, evals, openings, ratings = {}) {
       // SS: einziger guter Zug (Abstand zur zweitbesten Option groß), kein simples Zurückschlagen
       else if (cls === 'S' && best.pv[0] === p.uci && Wsecond != null && Wbest - Wsecond >= 0.18 && Wbest >= 0.35
         && Wbest <= 0.98 && !isRecapture(plies[i - 1], p)) cls = 'SS';
-      // Verpasst: Gegner hat gerade klar gepatzt und man nutzt es nicht
+      // Verpasst: Der Gegner hat gerade einen Fehler gemacht, und man nutzt ihn nicht
+      // (jeder eigene Fehler direkt danach, wie bei chess.com)
       const prev = out[i - 1];
-      if (['C', 'D', 'E', 'F'].includes(cls) && loss >= 0.10 && prev && ['D', 'E', 'F', 'V'].includes(prev.cls) && Wbest >= 0.62) cls = 'V';
+      if (['C', 'D', 'F'].includes(cls) && prev && ['D', 'F', 'V'].includes(prev.cls)) cls = 'V';
     }
     // Genauigkeit: Gewinnchance (Lichess) und reiner Bauernverlust zusammen, damit
     // auch Ungenauigkeiten in schon entschiedenen Stellungen zählen
     const cpAcc = Math.max(0, Math.min(100, 103 * Math.exp(-0.0045 * Math.min(cpLoss, 1000)) - 3));
     const acc = cls === 'book' ? 100 : 0.5 * moveAccuracy(Wbest * 100, Wplayed * 100) + 0.5 * cpAcc;
     out.push({
-      i, cls, loss, cpLoss, acc, book,
+      i, cls, loss: lossCls, cpLoss, acc, book,
       Wbefore: Wbest, Wafter: Wplayed,
       best: best.pv[0], bestScore, playedScore,
     });
@@ -201,15 +207,16 @@ const lerp = (tab, x) => {
   for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) return tab[i - 1][1] + (tab[i][1] - tab[i - 1][1]) * (x - tab[i - 1][0]) / (tab[i][0] - tab[i - 1][0]);
   return tab.at(-1)[1];
 };
-export function estimateElo(acc, moves, rating) {
+export function estimateElo(acc, moves, rating, result = 0) {
   if (acc == null || moves < 8) return null;
   const R = Number(rating);
   let e;
   if (R > 0) {
-    const k = Math.max(40, Math.min(75, 75 - (R - 1000) * 35 / 1500)); // Elo pro Prozentpunkt
-    e = R + Math.max(-600, Math.min(450, k * (acc - lerp(EXPECTED_ACC, R))));
+    // Abgeglichen mit chess.com: Der Sieger bekommt deutlich mehr, der Verlierer deutlich
+    // weniger (±450), Genauigkeit über/unter dem Üblichen für die Wertung verschiebt weiter
+    e = R + 450 * result + 10 * (acc - lerp(EXPECTED_ACC, R));
   } else {
-    e = lerp(EXPECTED_ACC.map(([r, a]) => [a, r]), acc);
+    e = lerp(EXPECTED_ACC.map(([r, a]) => [a, r]), acc) + 250 * result;
   }
   return Math.round(Math.max(100, Math.min(3400, e)) / 50) * 50;
 }
@@ -224,7 +231,7 @@ export function phaseOf(fen, fullmove, inBook) {
 }
 
 // Zusammenfassung für die Übersicht
-export function summarize(plies, classes, winsWhite, phases, ratings = {}) {
+export function summarize(plies, classes, winsWhite, phases, ratings = {}, result = '*') {
   const acc = gameAccuracy(classes, plies);
   const sum = {};
   for (const color of ['w', 'b']) {
@@ -245,7 +252,7 @@ export function summarize(plies, classes, winsWhite, phases, ratings = {}) {
       const mean = a.reduce((s, c) => s + c.acc, 0) / a.length;
       phase[k] = { acc: mean, cls: phaseClass(mean) };
     }
-    sum[color] = { acc: acc[color], acpl, counts, moves: idx.length, elo: estimateElo(acc[color], idx.length, ratings[color]), phase };
+    sum[color] = { acc: acc[color], acpl, counts, moves: idx.length, elo: estimateElo(acc[color], idx.length, ratings[color], result === '1-0' ? (color === 'w' ? 1 : -1) : result === '0-1' ? (color === 'b' ? 1 : -1) : 0), phase };
   }
   return sum;
 }
@@ -255,6 +262,5 @@ function phaseClass(acc) {
   if (acc >= 78) return 'B';
   if (acc >= 65) return 'C';
   if (acc >= 50) return 'D';
-  if (acc >= 38) return 'E';
   return 'F';
 }

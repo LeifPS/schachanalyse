@@ -197,10 +197,10 @@ export function initStats(api) {
             <span class="gtc">${esc(cc.timeClass(g.time_class))}</span>
             <span class="gacc">${r?.s.acc != null ? r.s.acc.toFixed(1) : '<span class="muted">–</span>'}</span>
             <span class="gacc">${r?.s.elo ?? '<span class="muted">–</span>'}</span>
-            <span class="gbad">${r ? ['F', 'E', 'D'].map(c => r.s.counts[c] ? `<span class="bc">${badge(c, 'sm')}${r.s.counts[c]}</span>` : '').join('') : ''}</span>
+            <span class="gbad">${r ? ['F', 'V', 'D'].map(c => r.s.counts[c] ? `<span class="bc">${badge(c, 'sm')}${r.s.counts[c]}</span>` : '').join('') : ''}</span>
             <span class="gdate muted small">${new Date(g.end_time * 1000).toLocaleDateString('de-DE')}</span></button>`;
         }).join('')}</div>
-        <p class="muted small">Spalten: Gegner, Modus, Genauigkeit, Spielstärke, Fehler (D/E/F), Datum. Klick öffnet die Analyse.</p>
+        <p class="muted small">Spalten: Gegner, Modus, Genauigkeit, Spielstärke, Fehler, Verpasst, Patzer, Datum. Klick öffnet die Analyse.</p>
       </div>`;
     const go = $('#sGo'); if (go) go.onclick = analyzeAll;
     $$('#sDepth .chip').forEach(b => b.onclick = () => { st.depth = +b.dataset.d; lsSet('statsDepth', st.depth); st.results.clear(); filter(); reloadCached(); });

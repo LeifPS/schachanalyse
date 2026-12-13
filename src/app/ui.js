@@ -1,14 +1,25 @@
 // Kleine UI-Bausteine: Bewertungskreise, Bewertungskurve, Hilfen
 import { CLASSES } from './classify.js';
 
-const BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4.5C5 3.7 5.7 3 6.5 3H19v15H6.6c-.5 0-.9.3-.9.8s.4.7.9.7H19V21H6.5C5.7 21 5 20.3 5 19.5z"/></svg>';
-
-const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>';
+// Symbole im chess.com-Stil (selbst gezeichnet): farbiger Kreis, weißes Zeichen
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  SSS: '<b>!!</b>',
+  SS: '<b>!</b>',
+  book: svg('<path fill="currentColor" d="M4 5.2C4 4.5 4.6 4 5.3 4.1 7.6 4.3 10 5 12 6.3c2-1.3 4.4-2 6.7-2.2.7-.1 1.3.4 1.3 1.1v11.2c0 .6-.5 1.1-1.1 1.2-2.2.2-4.5.9-6.4 2.2-.3.2-.7.2-1 0C9.6 18.5 7.3 17.8 5.1 17.6 4.5 17.5 4 17 4 16.4z"/><path d="M12 6.6v12.6" stroke="#0003" stroke-width="1.2"/>'),
+  S: svg('<path fill="currentColor" d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9-4.4-4.1 6-.7z"/>'),
+  A: svg('<path fill="currentColor" d="M3.5 10.5h3v9h-3zM8 19.5V10.4l3.6-6.1c.3-.5.9-.7 1.4-.4 1.1.6 1.6 1.9 1.2 3.1l-.8 2.5h5.1c1.2 0 2 1.1 1.8 2.2l-1.3 6.5c-.2.8-.9 1.3-1.7 1.3z"/>'),
+  B: svg('<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  C: '<b>?!</b>',
+  D: '<b>?</b>',
+  V: svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/>'),
+  F: '<b>??</b>',
+};
 
 export function badge(cls, extra = '') {
   const c = CLASSES[cls];
   if (!c) return '';
-  const inner = cls === 'book' ? BOOK : cls === 'V' ? CROSS : c.label;
+  const inner = ICONS[cls] || '';
   return `<span class="bd bd-${cls} ${extra}" title="${c.name}">${inner}</span>`;
 }
 

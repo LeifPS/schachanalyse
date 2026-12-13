@@ -99,7 +99,7 @@ export function review(game, evals, openings) {
   const ratings = { w: game.white.elo, b: game.black.elo };
   const classes = classifyGame(game.plies, evals, openings, ratings);
   const phases = game.plies.map((p, i) => phaseOf(p.fen, +p.fen.split(' ')[5], classes[i].cls === 'book'));
-  const summary = summarize(game.plies, classes, winsWhite.map(v => v * 100), phases, ratings);
+  const summary = summarize(game.plies, classes, winsWhite.map(v => v * 100), phases, ratings, game.result);
   let opening = null;
   for (const c of classes) if (c.book) opening = c.book;
   return { winsWhite, classes, summary, phases, opening };

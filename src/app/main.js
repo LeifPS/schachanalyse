@@ -333,7 +333,7 @@ function renderSummary() {
   }
   const w = sm.w, b = sm.b;
   const acc = v => v == null ? '–' : v.toFixed(1);
-  const rows = ORDER.filter(k => k !== 'V' || w.counts.V || b.counts.V).map(k =>
+  const rows = ORDER.map(k =>
     `<div class="crow ${(w.counts[k] + b.counts[k]) === 0 ? 'zero' : ''}"><span class="cname">${CLASSES[k].name}</span><span class="cn">${w.counts[k]}</span>${badge(k)}<span class="cn">${b.counts[k]}</span></div>`).join('');
   const ph = (k, label) => `<div class="crow"><span class="cname">${label}</span><span class="cn">${w.phase[k] ? badge(w.phase[k].cls, 'sm') : '<i class="dash"></i>'}</span><span></span><span class="cn">${b.phase[k] ? badge(b.phase[k].cls, 'sm') : '<i class="dash"></i>'}</span></div>`;
   el.innerHTML = `
@@ -353,7 +353,7 @@ function renderSummary() {
 
 function renderGraph() {
   if (!S.game) return;
-  const marks = (S.rv?.classes || []).map((c, i) => ({ i, cls: c.cls })).filter(m => ['SSS', 'SS', 'C', 'D', 'E', 'F', 'V'].includes(m.cls));
+  const marks = (S.rv?.classes || []).map((c, i) => ({ i, cls: c.cls })).filter(m => ['SSS', 'SS', 'C', 'D', 'F', 'V'].includes(m.cls));
   drawGraph($('#graphSvg'), S.rv?.winsWhite || [], { cur: S.vari ? S.vari.base : S.cur, total: S.game.plies.length, marks, onPick: i => { exitVariation(false); goTo(i); } });
 }
 new ResizeObserver(() => renderGraph()).observe($('#graph'));
@@ -480,7 +480,7 @@ function classifyVar() {
     const Wb = winProb(best);
     const Wp = tAfter ? 1 : (best.pv[0] === m.uci ? Wb : winProb(flip(after.lines[0])));
     const loss = Math.max(0, Wb - Wp);
-    m.cls = best.pv[0] === m.uci ? 'S' : loss <= 0.02 ? 'A' : loss <= 0.05 ? 'B' : loss <= 0.10 ? 'C' : loss <= 0.15 ? 'D' : loss <= 0.20 ? 'E' : 'F';
+    m.cls = best.pv[0] === m.uci ? 'S' : loss <= 0.025 ? 'A' : loss <= 0.05 ? 'B' : loss <= 0.10 ? 'C' : loss <= 0.25 ? 'D' : 'F';
     m.bestSan = toSan(m.before, best.pv[0]);
   });
   renderVariation(); renderCoach(); renderOverlay();
