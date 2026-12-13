@@ -33,6 +33,25 @@ fs.writeFileSync(`${OUT}/style.css`, css);
 // 3) Schrift (Inter, selbst gehostet wegen COEP)
 fs.copyFileSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2', `${OUT}/fonts/inter.woff2`);
 
+// 3b) Figurensets (frei lizenziert, aus lichess-org/lila) + CSS je Set
+const PIECE_SETS = ['staunty', 'gioco', 'maestro', 'cardinal', 'caliente', 'california', 'chessnut', 'cburnett'];
+const LILA = process.env.LILA_PIECES || '/tmp/ext/lila/public/piece';
+if (args.has('--pieces') || !fs.existsSync(`${OUT}/pieces/staunty/wK.svg`)) {
+  for (const set of PIECE_SETS) {
+    fs.mkdirSync(`${OUT}/pieces/${set}`, { recursive: true });
+    for (const c of 'wb') for (const p of 'KQRBNP') fs.copyFileSync(`${LILA}/${set}/${c}${p}.svg`, `${OUT}/pieces/${set}/${c}${p}.svg`);
+  }
+}
+{
+  const names = { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn' };
+  let pcss = '';
+  for (const set of PIECE_SETS) for (const c of 'wb') for (const p of 'KQRBNP') {
+    const sel = `${names[p]}.${c === 'w' ? 'white' : 'black'}`;
+    pcss += `body[data-pieces="${set}"] .cg-wrap piece.${sel}, body[data-pieces="${set}"] .pc.${sel} { background-image: url(/pieces/${set}/${c}${p}.svg); }\n`;
+  }
+  fs.appendFileSync(`${OUT}/style.css`, '\n/* Figurensets */\n' + pcss);
+}
+
 // 4) Engine
 if (args.has('--engine') || !fs.existsSync(`${OUT}/engine/full/manifest.json`)) {
   fs.copyFileSync(`${SF}/stockfish-19.js`, `${OUT}/engine/stockfish-19.js`);

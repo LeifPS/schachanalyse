@@ -16,6 +16,20 @@ const DEPTHS = [
   { d: 26, name: 'Maximum', note: 'max. 6 s pro Stellung' },
 ];
 
+// Frei lizenzierte Figurensets (aus lichess-org/lila, siehe README)
+const PIECES = [
+  { id: 'staunty', name: 'Staunty', by: 'sadsnake1', lic: 'CC BY-NC-SA 4.0' },
+  { id: 'gioco', name: 'Gioco', by: 'sadsnake1', lic: 'CC BY-NC-SA 4.0' },
+  { id: 'maestro', name: 'Maestro', by: 'sadsnake1', lic: 'CC BY-NC-SA 4.0' },
+  { id: 'cardinal', name: 'Cardinal', by: 'sadsnake1', lic: 'CC BY-NC-SA 4.0' },
+  { id: 'caliente', name: 'Caliente', by: 'avi', lic: 'CC BY-NC-SA 4.0' },
+  { id: 'california', name: 'California', by: 'Jerry S.', lic: 'CC BY-NC-SA 4.0' },
+  { id: 'chessnut', name: 'Chessnut', by: 'Alexis Luengas', lic: 'Apache 2.0' },
+  { id: 'cburnett', name: 'Klassisch', by: 'Colin M. L. Burnett', lic: 'GPL 2+' },
+];
+const pieceSet = () => PIECES.find(p => p.id === lsGet('pieces', 'staunty')) || PIECES[0];
+document.body.dataset.pieces = pieceSet().id;
+
 const S = {
   engineKind: lsGet('engine', defaultEngine()),
   depth: lsGet('depth', 18),
@@ -705,6 +719,16 @@ function renderSettings() {
     <label class="opt"><input type="radio" name="dep" value="${o.d}" ${S.depth === o.d ? 'checked' : ''}>
       <span><b>${o.name} · Tiefe ${o.d}</b><span class="muted small">${o.note}</span></span></label>`).join('');
   $('#engineInfo').textContent = (S.engine?.threads ? `Läuft mit ${S.engine.threads} Thread(s). ` : '') + (iso ? '' : 'Mehrere Threads sind in diesem Browser nicht verfügbar.');
+  const cur = pieceSet();
+  $('#pieceOptions').innerHTML = PIECES.map(p => `
+    <label class="popt ${p.id === cur.id ? 'on' : ''}"><input type="radio" name="pcs" value="${p.id}" ${p.id === cur.id ? 'checked' : ''}>
+      <span class="pprev"><img src="/pieces/${p.id}/wN.svg" alt=""><img src="/pieces/${p.id}/bQ.svg" alt=""></span><span>${p.name}</span></label>`).join('');
+  $('#pieceCredit').textContent = `Figuren „${cur.name}“ von ${cur.by}, Lizenz ${cur.lic}.`;
+  $$('#pieceOptions input').forEach(i => i.onchange = () => {
+    lsSet('pieces', i.value);
+    document.body.dataset.pieces = i.value;
+    renderSettings();
+  });
   $$('#engineOptions input').forEach(i => i.onchange = () => {
     S.engineKind = i.value; lsSet('engine', i.value);
     S.engine?.terminate(); S.engine = null; S.analyzing = false; S.gen++;
