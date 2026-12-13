@@ -52,7 +52,7 @@ async function chesscom(req, url, ctx) {
   let res = await cache.match(key);
   if (!res) {
     const up = await fetch(target, {
-      headers: { 'User-Agent': 'Schachanalyse/1.0 (leifps.de; contact: leifps@icloud.com)', Accept: 'application/json' },
+      headers: { 'User-Agent': 'Afterchess/1.0 (leifps.de; contact: leifps@icloud.com)', Accept: 'application/json' },
     });
     const body = await up.text();
     res = new Response(body, {
@@ -77,7 +77,7 @@ async function avatar(url, ctx) {
   const key = new Request(`https://avatar.cache/v2/${name}`);
   let res = await cache.match(key);
   if (!res) {
-    const ua = { 'User-Agent': 'Schachanalyse/1.0 (leifps.de; contact: leifps@icloud.com)' };
+    const ua = { 'User-Agent': 'Afterchess/1.0 (leifps.de; contact: leifps@icloud.com)' };
     const prof = await fetch(`https://api.chess.com/pub/player/${name}`, { headers: { ...ua, Accept: 'application/json' } });
     if (!prof.ok && prof.status !== 404) return new Response('chess.com nicht erreichbar', { status: 503, headers: { 'Cache-Control': 'no-store', ...ISO } });
     const src = prof.ok ? (await prof.json()).avatar : null;

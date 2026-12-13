@@ -1,6 +1,6 @@
 {
- "name": "Schachanalyse",
- "short_name": "Schach",
+ "name": "Afterchess",
+ "short_name": "Afterchess",
  "start_url": "/",
  "display": "standalone",
  "background_color": "#262421",

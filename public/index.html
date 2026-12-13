@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Schachanalyse</title>
-<meta name="description" content="Schachpartien mit Stockfish 19 analysieren: Zugbewertung, Genauigkeit, geschätzte Elo und Statistiken, auch direkt von chess.com.">
+<title>Afterchess</title>
+<meta name="description" content="Afterchess – für die Zeit nach der Partie: Schachpartien mit Stockfish 19 analysieren, Fehler verstehen und besser werden. Zugbewertung, Genauigkeit, Spielwertung und Statistiken, auch direkt von chess.com.">
 <meta name="theme-color" content="#21201d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Schachanalyse">
+<meta name="apple-mobile-web-app-title" content="Afterchess">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="#" id="homeLink" aria-label="Startseite">
     <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><use href="#logo"/></svg>
-    <span>Schachanalyse</span>
+    <span>Afterchess</span>
   </a>
   <nav class="nav">
     <button class="navbtn" data-view="start" id="navStart">Partie laden</button>
@@ -34,8 +34,9 @@
   <section class="view" id="view-start">
     <div class="start">
       <div class="start-hero">
-        <h1>Partie analysieren</h1>
-        <p>Lade eine Partie von chess.com oder füge eine PGN ein. Stockfish 19 bewertet jeden Zug und schätzt deine Spielstärke in dieser Partie.</p>
+        <p class="tagline">Afterchess · nach der Partie ist vor der nächsten</p>
+        <h1>Was ist in deiner Partie passiert?</h1>
+        <p>Lade eine Partie von chess.com oder füge eine PGN ein. Stockfish 19 bewertet jeden Zug, zeigt dir deine Fehler und was besser gewesen wäre, und schätzt deine Spielstärke in dieser Partie.</p>
         <div class="legend" id="legend"></div>
       </div>
       <div class="card import">

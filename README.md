@@ -1,6 +1,7 @@
-# Schachanalyse
+# Afterchess
 
-Schachpartien analysieren wie bei chess.com – mit Stockfish 19 direkt im Browser.
+Für die Zeit nach der Partie: Schachpartien analysieren, Fehler verstehen und besser werden – mit Stockfish 19 direkt im Browser.
+(Repo und Worker heißen weiter `schachanalyse`, damit die Adresse gleich bleibt.)
 
 - Partien von chess.com (Benutzername), als PGN oder auf einem freien Brett
 - Jeder Zug bekommt einen Kreis: **SSS** brillant, **SS** einziger guter Zug, **S** bester Zug, **A–F** von exzellent bis Patzer, dazu Buchzug und Verpasst
