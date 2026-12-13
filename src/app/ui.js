@@ -19,7 +19,7 @@ const ICONS = {
   C: svg(qu(8.9, .86) + ex(16.7, .86)),
   D: svg(qu(12)),
   V: svg('<path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" fill="none"/>'),
-  F: svg(qu(8.5, .86) + qu(15.7, .86, true)),
+  F: svg(qu(15.7, .86) + qu(8.5, .86, true)),
 };
 
 export function badge(cls, extra = '') {
