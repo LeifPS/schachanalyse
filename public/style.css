@@ -602,8 +602,12 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(255,
 .sqcover { position: absolute; width: 12.5%; height: 12.5%; opacity: 0; animation: coverfade 1.6s ease-out; }
 .sqcover.tint-SS { background: var(--c-SS); } .sqcover.tint-SSS { background: var(--c-SSS); }
 @keyframes coverfade { 0% { opacity: .2; } 8%, 50% { opacity: .95; } 100% { opacity: 0; } }
-cg-board square.tint-SS { background: var(--c-SS); opacity: .55; }
-cg-board square.tint-SSS { background: var(--c-SSS); opacity: .55; }
+cg-board square[class*="tint-"] { opacity: .55; }
+cg-board square.tint-SS { background: var(--c-SS); } cg-board square.tint-SSS { background: var(--c-SSS); }
+cg-board square.tint-book { background: var(--c-book); } cg-board square.tint-S { background: var(--c-S); }
+cg-board square.tint-A { background: var(--c-A); } cg-board square.tint-B { background: var(--c-B); }
+cg-board square.tint-C { background: var(--c-C); } cg-board square.tint-D { background: var(--c-D); }
+cg-board square.tint-V { background: var(--c-V); } cg-board square.tint-F { background: var(--c-F); }
 cg-board square.fresh { animation: tintflash 1.6s ease-out; }
 @keyframes tintflash { 0%, 50% { opacity: .95; } 100% { opacity: .55; } }
 .sqbadge.hero { animation: none; }

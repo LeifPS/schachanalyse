@@ -110,14 +110,16 @@ function updateBoard() {
   if (S.vari && S.vari.idx > 0) { const m = S.vari.moves[S.vari.idx - 1]; last = [m.from, m.to]; }
   else { const pi = (S.vari ? S.vari.base : S.cur) - 1; if (pi >= 0) last = [S.game.plies[pi].from, S.game.plies[pi].to]; }
   const turn = c.turn() === 'w' ? 'white' : 'black';
-  const hi = heroInfo();
+  // Zielfeld immer leicht in der Farbe der Zugbewertung einfärben
+  const mi = moveInfo();
+  const hi = mi && (mi.cls === 'SS' || mi.cls === 'SSS') ? mi : null;
   const heroKey = hi ? `${S.vari ? 'v' + S.vari.idx : S.cur}|${hi.cls}|${hi.to}` : '';
   const fresh = heroKey && heroKey !== S.lastHero;
   S.lastHero = heroKey;
   cg.set({
     fen, orientation: S.orient, turnColor: turn, lastMove: last, check: c.inCheck() ? turn : false,
     movable: { color: c.isGameOver() ? undefined : turn, dests: dests(fen) },
-    highlight: { lastMove: true, check: true, custom: hi ? new Map([[hi.to, `tint-${hi.cls}${fresh ? ' fresh' : ''}`]]) : new Map() },
+    highlight: { lastMove: true, check: true, custom: mi ? new Map([[mi.to, `tint-${mi.cls}${fresh ? ' fresh' : ''}`]]) : new Map() },
   });
   setShapes();
   renderOverlay();
@@ -141,12 +143,12 @@ function sqPos(key) {
   const f = key.charCodeAt(0) - 97, r = +key[1] - 1;
   return S.orient === 'white' ? { x: f, y: 7 - r } : { x: 7 - f, y: r };
 }
-// Aktueller Zug ist großartig/brillant? Dann { cls, to }
-function heroInfo() {
+// Bewertung und Zielfeld des aktuell gezeigten Zuges: { cls, to } oder null
+function moveInfo() {
   let cls, to;
   if (S.vari && S.vari.idx > 0) { const m = S.vari.moves[S.vari.idx - 1]; cls = m.cls; to = m.to; }
   else if (!S.vari && S.cur > 0 && S.rv?.classes) { cls = S.rv.classes[S.cur - 1].cls; to = S.game.plies[S.cur - 1].to; }
-  return (cls === 'SS' || cls === 'SSS') && to ? { cls, to } : null;
+  return cls && to ? { cls, to } : null;
 }
 
 function renderOverlay() {
