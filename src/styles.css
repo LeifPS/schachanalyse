@@ -321,15 +321,17 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(255,
 .gpl .avatar { width: 24px; height: 24px; border-radius: 5px; }
 
 
-/* Großartig / Brillant: eingefärbtes Feld + Sprechblase */
-.sqtint { position: absolute; width: 12.5%; height: 12.5%; opacity: .55; animation: tintin .25s ease-out; }
+/* Großartig / Brillant: Feld eingefärbt, Zeichen groß in der Mitte, wandert in die Ecke */
+.overlay { --sq: calc(var(--bs) / 8); }
+.sqtint { position: absolute; width: 12.5%; height: 12.5%; opacity: .5; animation: tintflash 1s ease-out; }
 .tint-SS { background: var(--c-SS); } .tint-SSS { background: var(--c-SSS); }
-.sqlabel { position: absolute; z-index: 2; transform: translateY(-78%); transform-origin: 85% 100%; background: #fff; border-radius: 999px;
-  padding: calc(var(--bs) / 8 * .05) calc(var(--bs) / 8 * .14); font-weight: 800; font-size: clamp(11px, calc(var(--bs) / 8 * .2), 17px); line-height: 1.25; white-space: nowrap;
-  box-shadow: 0 2px 6px #0004; animation: labelpop .32s cubic-bezier(.2, 1.5, .4, 1) .08s both; }
-.lab-SS { color: var(--c-SS); } .lab-SSS { color: var(--c-SSS); }
-@keyframes labelpop { from { opacity: 0; transform: translateY(-40%) scale(.5); } to { opacity: 1; transform: translateY(-78%) scale(1); } }
-.sqlabel.low { transform: translateY(8%); animation-name: labelpoplow; }
-@keyframes labelpoplow { from { opacity: 0; transform: translateY(30%) scale(.5); } to { opacity: 1; transform: translateY(8%) scale(1); } }
-@keyframes tintin { from { opacity: 0; } }
-.overlay.still .sqtint, .overlay.still .sqlabel, .overlay.still .sqbadge { animation: none; }
+@keyframes tintflash { 0%, 45% { opacity: .92; } 100% { opacity: .5; } }
+.sqbadge.hero { animation: none; }
+.sqbadge.hero .bd { animation: herofly 1s cubic-bezier(.5, 0, .2, 1); }
+@keyframes herofly {
+  0% { transform: translate(calc(var(--sq) * -.5 + 20%), calc(var(--sq) * .5 - 20%)) scale(.6); background-color: transparent; box-shadow: none; opacity: 0; }
+  12% { transform: translate(calc(var(--sq) * -.5 + 20%), calc(var(--sq) * .5 - 20%)) scale(2.4); background-color: transparent; box-shadow: none; opacity: 1; }
+  45% { transform: translate(calc(var(--sq) * -.5 + 20%), calc(var(--sq) * .5 - 20%)) scale(2.2); background-color: transparent; box-shadow: none; }
+  100% { transform: none; }
+}
+.overlay.still .sqtint, .overlay.still .sqbadge, .overlay.still .bd { animation: none; }

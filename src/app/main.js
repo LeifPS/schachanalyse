@@ -146,11 +146,11 @@ function renderOverlay() {
   if (cls && to) {
     const p = sqPos(to);
     const pos = `left:${p.x * 12.5}%;top:${p.y * 12.5}%`;
-    // Großartig/Brillant: Feld einfärben und Sprechblase mit dem Wort aufploppen lassen
-    const LABEL = { SSS: 'Brillant!', SS: 'Toll!' };
-    if (LABEL[cls]) html += `<div class="sqtint tint-${cls}" style="${pos}"></div>`;
-    html += `<div class="sqbadge" style="left:${(p.x + 1) * 12.5}%;top:${p.y * 12.5}%">${badge(cls, 'big')}</div>`;
-    if (LABEL[cls]) html += `<div class="sqlabel lab-${cls}${p.y === 0 ? ' low' : ''}" style="right:${(8 - p.x - 0.72) * 12.5}%;top:${p.y * 12.5}%">${LABEL[cls]}</div>`;
+    // Großartig/Brillant: Feld kräftig einfärben, großes Zeichen in der Mitte,
+    // das dann in die Ecke wandert und dort zum Kreis wird
+    const hero = cls === 'SS' || cls === 'SSS';
+    if (hero) html += `<div class="sqtint tint-${cls}" style="${pos}"></div>`;
+    html += `<div class="sqbadge${hero ? ' hero' : ''}" style="left:${(p.x + 1) * 12.5}%;top:${p.y * 12.5}%">${badge(cls, 'big')}</div>`;
   }
   // Animation nur bei einem neuen Zug abspielen, nicht beim bloßen Neuzeichnen
   ov.classList.toggle('still', key === S.lastOverlay);
