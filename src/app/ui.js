@@ -4,8 +4,9 @@ import { CLASSES } from './classify.js';
 // Eigene Symbole (Spielmarken-Stil): alle Zeichen als Vektorformen, damit sie auch
 // in 17 px scharf bleiben. Kategorien und Farben angelehnt an chess.com.
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const ex = (x, s = 1) => `<g transform="translate(${x} 12) scale(${s}) translate(-12 -12)"><path d="M12 5.6v7.6" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/><circle cx="12" cy="18" r="1.95" fill="currentColor"/></g>`;
-const qu = (x, s = 1) => `<g transform="translate(${x} 12) scale(${s}) translate(-12 -12)"><path d="M8.3 8.9a3.8 3.8 0 1 1 5.9 3.1c-1.3.9-2.2 1.5-2.2 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="18.6" r="1.85" fill="currentColor"/></g>`;
+// Ausrufe- und Fragezeichen kantig (keine runden Enden), Punkt als Quadrat
+const ex = (x, s = 1) => `<g transform="translate(${x} 12) scale(${s}) translate(-12 -12)"><path fill="currentColor" d="M9.9 4.3h4.2l-.7 10.2h-2.8z"/><rect x="10.3" y="16.3" width="3.4" height="3.4" rx=".3" fill="currentColor"/></g>`;
+const qu = (x, s = 1) => `<g transform="translate(${x} 12) scale(${s}) translate(-12 -12)"><path d="M8.1 9.2V8.6c0-2.3 1.7-3.8 3.9-3.8s3.9 1.4 3.9 3.5c0 1.6-.9 2.5-2.2 3.3-1 .6-1.6 1.1-1.6 2.3v.6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter"/><rect x="10.4" y="16.3" width="3.4" height="3.4" rx=".3" fill="currentColor"/></g>`;
 const ICONS = {
   SSS: svg(ex(8.6, .92) + ex(15.4, .92)),
   SS: svg(ex(12)),
