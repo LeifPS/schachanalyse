@@ -8,16 +8,16 @@ const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ex = (x, s = 1) => `<g transform="translate(${x} 12) scale(${s}) translate(-12 -12)"><path fill="currentColor" d="M9.9 4.3h4.2l-.7 10.2h-2.8z"/><rect x="10.3" y="16.3" width="3.4" height="3.4" rx=".3" fill="currentColor"/></g>`;
 const qu = (x, s = 1) => `<g transform="translate(${x} 12) scale(${s}) translate(-12 -12)"><path d="M8.1 9.2V8.6c0-2.3 1.7-3.8 3.9-3.8s3.9 1.4 3.9 3.5c0 1.6-.9 2.5-2.2 3.3-1 .6-1.6 1.1-1.6 2.3v.6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter"/><rect x="10.4" y="16.3" width="3.4" height="3.4" rx=".3" fill="currentColor"/></g>`;
 const ICONS = {
-  SSS: svg(ex(8.6, .92) + ex(15.4, .92)),
+  SSS: svg(ex(8.3, .92) + ex(15.7, .92)),
   SS: svg(ex(12)),
   book: svg('<path fill="currentColor" d="M3.8 6.1c0-.7.6-1.2 1.3-1.1 2.5.3 4.9 1.1 6.9 2.4 2-1.3 4.4-2.1 6.9-2.4.7-.1 1.3.4 1.3 1.1v10.6c0 .6-.4 1.1-1 1.2-2.4.4-4.6 1.2-6.6 2.5a1 1 0 0 1-1.2 0c-2-1.3-4.2-2.1-6.6-2.5-.6-.1-1-.6-1-1.2z"/><path d="M12 7.7v11.6" stroke="#0000004d" stroke-width="1.1"/>'),
   S: svg('<path fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3 6.9 19l1.1-5.6-4.2-3.9 5.7-.7z"/>'),
   A: svg('<path fill="currentColor" d="M4 10.6h2.6c.5 0 .9.4.9.9v7.6c0 .5-.4.9-.9.9H4c-.5 0-.9-.4-.9-.9v-7.6c0-.5.4-.9.9-.9z"/><path fill="currentColor" d="M9 19.5v-8.6l3.4-5.6c.4-.7 1.3-.9 1.9-.4.9.7 1.2 1.9.8 3l-.6 1.9h4.4c1.2 0 2.1 1.1 1.9 2.3l-1.2 5.9c-.2 1-1 1.6-2 1.6H9.9a.9.9 0 0 1-.9-.1z"/>'),
   B: svg('<path d="M5.2 12.6l4.3 4.3 9.3-9.4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'),
-  C: svg(qu(9.4, .86) + ex(16.4, .86)),
+  C: svg(qu(8.9, .86) + ex(16.7, .86)),
   D: svg(qu(12)),
   V: svg('<path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" fill="none"/>'),
-  F: svg(qu(8.7, .84) + qu(15.5, .84)),
+  F: svg(qu(6.6, .8) + qu(17.4, .8)),
 };
 
 export function badge(cls, extra = '') {
