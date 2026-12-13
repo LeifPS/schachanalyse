@@ -1,6 +1,6 @@
 import { Chessground } from '@lichess-org/chessground';
 import { Chess } from 'chess.js';
-import { Engine, ENGINES, defaultEngine } from './engine.js';
+import { EnginePool, ENGINES, defaultEngine } from './engine.js';
 import { CLASSES, ORDER, fmtScore, winProb, flip } from './classify.js';
 import { gameFromPgn, gameFromFen, addMove, analyzeGame, review, fens, whiteScore } from './game.js';
 import { badge, esc, fig, $, $$, drawGraph, timeAgo, avatar, isCCGame } from './ui.js';
@@ -46,7 +46,7 @@ if (S.engineKind === 'full' && !self.crossOriginIsolated) S.engineKind = 'lite';
 // ---------- Engine ----------
 export function getEngine(onProgress) {
   if (!S.engine) {
-    S.engine = new Engine(S.engineKind);
+    S.engine = new EnginePool(S.engineKind);
     setChip('loading');
   }
   return S.engine.start(onProgress).then(() => { setChip('ready'); return S.engine; })
@@ -56,7 +56,7 @@ function setChip(state) {
   const chip = $('#engineChip');
   chip.dataset.state = state;
   $('#engineName').textContent = ENGINES[S.engineKind].name + (state === 'loading' ? ' lädt …' : '');
-  chip.title = state === 'ready' ? `${ENGINES[S.engineKind].name} · ${S.engine.threads} Thread(s) · Tiefe ${S.depth}` : 'Engine-Einstellungen';
+  chip.title = state === 'ready' ? `${ENGINES[S.engineKind].name} · ${S.engine.count} Engine(s), ${S.engine.threads} Threads · Tiefe ${S.depth}` : 'Engine-Einstellungen';
 }
 export const settings = () => ({ depth: S.depth, kind: S.engineKind });
 
@@ -586,7 +586,7 @@ async function runAnalysis() {
       onStep: (i, done, all) => {
         $('#pfill').style.width = Math.round(done / all * 100) + '%';
         const left = (performance.now() - t0) / Math.max(1, done - (all - total)) * (all - done) / 1000;
-        $('#ptext').textContent = `Analysiere Stellung ${done} von ${all} · ${eng.threads} Thread${eng.threads > 1 ? 's' : ''}` + (all - done > 3 && left > 3 ? ` · noch ca. ${left < 60 ? Math.round(left) + ' s' : Math.round(left / 60) + ' min'}` : '');
+        $('#ptext').textContent = `Analysiere Stellung ${done} von ${all} · ${eng.count} Engine${eng.count > 1 ? 's' : ''} parallel` + (all - done > 3 && left > 3 ? ` · noch ca. ${left < 60 ? Math.round(left) + ' s' : Math.round(left / 60) + ' min'}` : '');
         S.rv = review(game, S.evals, S.openings);
         renderGraph(); if (i === S.cur || i === S.cur + 1) { renderLines(); renderEval(); renderCoach(); }
       },
@@ -718,7 +718,7 @@ function renderSettings() {
   $('#depthOptions').innerHTML = DEPTHS.map(o => `
     <label class="opt"><input type="radio" name="dep" value="${o.d}" ${S.depth === o.d ? 'checked' : ''}>
       <span><b>${o.name} · Tiefe ${o.d}</b><span class="muted small">${o.note}</span></span></label>`).join('');
-  $('#engineInfo').textContent = (S.engine?.threads ? `Läuft mit ${S.engine.threads} Thread(s). ` : '') + (iso ? '' : 'Mehrere Threads sind in diesem Browser nicht verfügbar.');
+  $('#engineInfo').textContent = (S.engine?.started ? `Läuft mit ${S.engine.count} Engine(s) gleichzeitig, zusammen ${S.engine.threads} Threads. ` : '') + (iso ? '' : 'Mehrere Threads sind in diesem Browser nicht verfügbar.');
   const cur = pieceSet();
   $('#pieceOptions').innerHTML = PIECES.map(p => `
     <label class="popt ${p.id === cur.id ? 'on' : ''}"><input type="radio" name="pcs" value="${p.id}" ${p.id === cur.id ? 'checked' : ''}>

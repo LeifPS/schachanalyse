@@ -61,27 +61,30 @@ function terminal(fen) {
   return null;
 }
 
-// Rechnet alle noch fehlenden Stellungen durch. evals wird direkt befüllt.
 // Zeitlimit je Stellung (ms) passend zur Tiefe – wie bei chess.com wird nicht ewig gerechnet
 export const TIME_FOR = { 12: 250, 14: 400, 16: 700, 18: 1000, 20: 1800, 22: 2500, 26: 6000 };
 
+// Rechnet alle noch fehlenden Stellungen durch – mit mehreren Engines gleichzeitig.
+// evals wird direkt befüllt.
+export const EARLY_FOR = { 12: 10, 14: 11, 16: 13, 18: 14 }; // ab dieser Tiefe darf früh aufgehört werden
 export async function analyzeGame(engine, game, evals, { depth, onStep, cancelled }) {
   const F = fens(game);
   const todo = F.map((_, i) => i).filter(i => !evals[i] || (evals[i].want || evals[i].depth || 99) < depth && !evals[i].terminal);
   let done = F.length - todo.length;
-  for (const i of todo) {
-    if (cancelled()) return false;
+  // Erst die Stellungen nahe am Anfang, damit Kurve und Züge von vorn gefüllt werden
+  await Promise.all(todo.map(async i => {
+    if (cancelled()) return;
     const t = terminal(F[i]);
     if (t) evals[i] = { terminal: t, lines: [], depth: 99 };
     else {
-      const r = await engine.analyze(F[i], { depth, multipv: 2, movetime: TIME_FOR[depth] || 1000 });
-      if (cancelled()) return false;
+      const r = await engine.analyze(F[i], { depth, multipv: 2, movetime: TIME_FOR[depth] || 1000, early: EARLY_FOR[depth], cancelled });
+      if (!r || cancelled()) return;
       evals[i] = { depth: r.depth, want: depth, lines: r.lines.map(l => ({ cp: l.cp, mate: l.mate, pv: l.pv.slice(0, 12), depth: l.depth })) };
     }
     done++;
     onStep?.(i, done, F.length);
-  }
-  return true;
+  }));
+  return !cancelled();
 }
 
 // Weiß-Sicht-Score einer Stellung
@@ -95,7 +98,10 @@ export function whiteScore(fen, ev) {
 export function review(game, evals, openings) {
   const F = fens(game);
   const winsWhite = F.map((f, i) => { const s = whiteScore(f, evals[i]); return s ? winProb(s) : null; });
-  if (!game.plies.length || evals.length < F.length || evals.some(e => !e)) return { winsWhite, classes: null, summary: null };
+  // Lücken zählen als fehlend (bei paralleler Analyse werden Stellungen nicht der Reihe nach fertig)
+  let complete = evals.length >= F.length;
+  for (let i = 0; complete && i < F.length; i++) if (!evals[i]) complete = false;
+  if (!game.plies.length || !complete) return { winsWhite, classes: null, summary: null };
   const ratings = { w: game.white.elo, b: game.black.elo };
   const classes = classifyGame(game.plies, evals, openings, ratings);
   const phases = game.plies.map((p, i) => phaseOf(p.fen, +p.fen.split(' ')[5], classes[i].cls === 'book'));

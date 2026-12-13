@@ -10,22 +10,19 @@ export function defaultEngine() {
   return !mobile && isolated ? 'full' : 'lite';
 }
 
+// Eine einzelne Stockfish-Instanz
 export class Engine {
-  constructor(kind) {
+  constructor(kind, { threads = 1, hash = 64 } = {}) {
     this.kind = kind;
+    this.want = { threads, hash };
     this.ready = null;
-    this.busy = null; // { resolve, onInfo, lines, fen }
+    this.busy = null; // { resolve, onInfo, lines, fen, early }
     this.queue = Promise.resolve();
-    this.listeners = new Set();
   }
 
-  // Fortschritt: p = 0..1 beim Download, phase = 'download' | 'start'
-  start(onProgress) {
-    if (onProgress) this.listeners.add(onProgress);
+  start(blobUrl) {
     if (this.ready) return this.ready;
-    const emit = (p, phase) => this.listeners.forEach(f => f(p, phase));
-    this.ready = (this.kind === 'full' ? cachedWasm(emit).catch(() => null) : Promise.resolve(null)).then(blobUrl => new Promise((resolve, reject) => {
-      emit(1, 'start');
+    this.ready = new Promise((resolve, reject) => {
       const def = ENGINES[this.kind];
       const w = new Worker(def.url + (blobUrl ? '#' + encodeURIComponent(blobUrl) : ''));
       this.w = w;
@@ -36,22 +33,19 @@ export class Engine {
         const line = String(d);
         if (!uciOk && line === 'uciok') {
           uciOk = true;
-          const cores = navigator.hardwareConcurrency || 2;
-          const threads = this.kind === 'full' && self.crossOriginIsolated ? Math.max(1, Math.min(16, cores - 1)) : 1;
-          const mem = navigator.deviceMemory || 4;
-          this.threads = threads;
-          this.send(`setoption name Threads value ${threads}`);
-          this.send(`setoption name Hash value ${mem >= 8 ? 256 : mem >= 4 ? 128 : 32}`);
+          this.threads = this.kind === 'full' && self.crossOriginIsolated ? this.want.threads : 1;
+          this.send(`setoption name Threads value ${this.threads}`);
+          this.send(`setoption name Hash value ${this.want.hash}`);
           this.send('setoption name UCI_ShowWDL value false');
           this.send('isready');
           return;
         }
-        if (line === 'readyok' && uciOk && !this.started) { this.started = true; this.listeners.clear(); resolve(); return; }
+        if (line === 'readyok' && uciOk && !this.started) { this.started = true; resolve(); return; }
         this.onLine(line);
       };
       w.onerror = err => reject(err);
       this.send('uci');
-    }));
+    });
     return this.ready;
   }
 
@@ -65,16 +59,31 @@ export class Engine {
       if (!info) return;
       b.lines[info.multipv - 1] = info;
       if (b.onInfo) b.onInfo(b.lines.filter(Boolean), info);
+      if (b.early && info.multipv === 1 && !b.stopped) this.checkEarly(b, info);
     } else if (line.startsWith('bestmove')) {
       this.busy = null;
       b.resolve({ fen: b.fen, depth: b.lines[0]?.depth || 0, lines: b.lines.filter(Boolean), bestmove: line.split(' ')[1] });
     }
   }
 
+  // Frühes Aufhören: ab einer Mindesttiefe ist der beste Zug über 3 Tiefen gleich
+  // und die Bewertung schwankt kaum → reicht für die Einstufung.
+  checkEarly(b, info) {
+    const h = b.hist;
+    h.push({ d: info.depth, m: info.pv[0], s: info.mate != null ? 100000 * Math.sign(info.mate) - info.mate : info.cp });
+    if (info.depth < b.early || h.length < 3) return;
+    const last = h.slice(-3);
+    const sameMove = last.every(x => x.m === last[0].m);
+    const stable = Math.max(...last.map(x => x.s)) - Math.min(...last.map(x => x.s)) <= 18;
+    const second = b.lines[1];
+    const secondOk = !second || second.depth >= info.depth - 1; // zweite Variante muss mithalten
+    if (sameMove && stable && secondOk) { b.stopped = true; this.send('stop'); }
+  }
+
   // Analysiert eine Stellung. Aufträge laufen nacheinander.
-  analyze(fen, { depth = 18, multipv = 3, movetime, onInfo, infinite } = {}) {
+  analyze(fen, { depth = 18, multipv = 3, movetime, onInfo, infinite, early } = {}) {
     const job = this.queue.then(() => new Promise(resolve => {
-      this.busy = { resolve, onInfo, lines: [], fen };
+      this.busy = { resolve, onInfo, lines: [], fen, early, hist: [] };
       this.send(`setoption name MultiPV value ${multipv}`);
       this.send(`position fen ${fen}`);
       if (infinite) this.send('go infinite');
@@ -95,6 +104,53 @@ export class Engine {
 
   newGame() { this.send('ucinewgame'); }
   terminate() { this.w?.terminate(); }
+}
+
+// Mehrere Engines, die gleichzeitig verschiedene Stellungen rechnen.
+// Nutzt die Prozessorkerne besser als eine Engine mit vielen Threads.
+export class EnginePool {
+  constructor(kind) {
+    this.kind = kind;
+    const cores = navigator.hardwareConcurrency || 2;
+    const mem = navigator.deviceMemory || 4;
+    const mobile = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
+    const full = kind === 'full' && self.crossOriginIsolated;
+    let n = full ? Math.floor(cores / 3) : Math.floor(cores / 2);
+    n = Math.max(1, Math.min(4, n));
+    if (mem < 8) n = Math.min(n, 2);
+    if (mobile) n = Math.min(n, full ? 1 : 2);
+    const threads = full ? Math.max(1, Math.floor((cores - 1) / n)) : 1;
+    this.engines = Array.from({ length: n }, () => new Engine(kind, { threads, hash: mem >= 8 ? 96 : 48 }));
+    this.listeners = new Set();
+    this.idle = [];
+    this.waiting = [];
+  }
+  get threads() { return this.engines.reduce((a, e) => a + (e.threads || e.want.threads), 0); }
+  get count() { return this.engines.length; }
+
+  start(onProgress) {
+    if (onProgress) this.listeners.add(onProgress);
+    if (this.ready) return this.ready;
+    const emit = (p, phase) => this.listeners.forEach(f => f(p, phase));
+    this.ready = (this.kind === 'full' ? cachedWasm(emit).catch(() => null) : Promise.resolve(null))
+      .then(url => { emit(1, 'start'); return Promise.all(this.engines.map(e => e.start(url))); })
+      .then(() => { this.started = true; this.listeners.clear(); this.idle = [...this.engines]; return this; });
+    return this.ready;
+  }
+  acquire() { return this.idle.length ? Promise.resolve(this.idle.pop()) : new Promise(r => this.waiting.push(r)); }
+  release(e) { const w = this.waiting.shift(); if (w) w(e); else this.idle.push(e); }
+  // Wie Engine.analyze, nimmt die nächste freie Engine. Mit opts.cancelled wird ein
+  // noch wartender Auftrag übersprungen (Ergebnis null).
+  async analyze(fen, opts = {}) {
+    const e = await this.acquire();
+    try {
+      if (opts.cancelled?.()) return null;
+      return await e.analyze(fen, opts);
+    } finally { this.release(e); }
+  }
+  stop() { this.engines.forEach(e => e.started && e.stop()); }
+  newGame() { this.engines.forEach(e => e.started && e.newGame()); }
+  terminate() { this.engines.forEach(e => e.terminate()); }
 }
 
 function parseInfo(line) {
