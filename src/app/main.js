@@ -30,6 +30,10 @@ import { initPlay } from './play/index.js';
 import { initPuzzles } from './puzzles/view.js';
 import { loadProfile as loadTrainingProfile } from './training/profile.js';
 import { rankThemes } from './training/plan.js';
+import { initRepertoire } from './repertoire/view.js';
+import { initExplorerPage, initReviewTab } from './explorer/view.js';
+import { onUserMove } from './review/control.js';
+import { curFen } from './review/board.js';
 
 export { getEngine, settings };
 
@@ -67,6 +71,8 @@ onShow('path', () => pathApi.open());
 onShow('progress', () => progressApi.open());
 onShow('profile', () => profileApi.open());
 onShow('today', () => todayApi.open());
+const repApi = initRepertoire({ openings: () => S.openings, getEngine, show, openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); show('review'); } });
+onShow('repertoire', () => repApi.show());
 const trainersApi = initTrainers({
   openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); },
 });
@@ -89,6 +95,15 @@ onShow('play', () => playApi.open());
 setExtraRecords(extraProfileRecords);
 const puzzlesApi = initPuzzles({ profile: () => loadTrainingProfile(), ranking: async () => rankThemes(await loadTrainingProfile()) });
 onShow('puzzles', () => puzzlesApi.open());
+// Explorer: eigene Seite und Reiter im Analysebrett
+const explorerApi = initExplorerPage({ openings: () => S.openings, show });
+onShow('explorer', () => explorerApi.open());
+initReviewTab({
+  curFen, setPtab, game: () => S.game,
+  play: uci => onUserMove(uci.slice(0, 2), uci.slice(2, 4)),
+  playedNext: () => (!S.vari && S.game?.plies[S.cur]?.uci) || null,
+  onPosition: fn => document.addEventListener('afterchess:position', () => fn()),
+});
 setReviewAvailable(() => !!S.game);
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben

@@ -14,6 +14,7 @@ import { retryMove, retryActive } from './review2.js';
 export function refresh() {
   if (!S.game) return;
   updateBoard(); renderPlayers(); renderMoves(); renderCoach(); renderLines(); renderVariation(); renderGraph();
+  document.dispatchEvent(new CustomEvent('afterchess:position', { detail: curFen() }));
 }
 
 // ---------- Navigation ----------
