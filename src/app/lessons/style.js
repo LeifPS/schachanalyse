@@ -19,12 +19,13 @@ const CSS = `
 .lchap-head h2 { margin: 2px 0 4px; font-size: 22px; }
 .lchap-head p { margin: 0; max-width: 62ch; }
 .lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-.lcard { display: grid; grid-template-columns: auto auto 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 14px; border-radius: var(--r);
+.lcard { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 12px; padding-right: 74px !important; align-items: center; text-align: left; padding: 14px; border-radius: var(--r);
   background: var(--bg2); border: 1px solid var(--line); color: inherit; font: inherit; cursor: pointer; transition: transform .15s, border-color .15s, background .15s; }
 .lcard:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--lc); }
 .lcard:disabled { opacity: .5; cursor: default; }
 .lcard.done { background: linear-gradient(90deg, color-mix(in srgb, var(--lc) 10%, transparent), transparent 60%), var(--bg2); }
-.lnum { font-size: 12px; font-weight: 800; color: var(--ink3); width: 16px; text-align: center; }
+.lnum { position: absolute; left: 6px; top: 5px; font-size: 10.5px; font-weight: 800; color: var(--ink3); }
+.lstate { position: absolute; right: 12px; top: 12px; }
 .lic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; background: color-mix(in srgb, var(--lc) 18%, transparent); color: var(--lc); }
 .lbody { display: flex; flex-direction: column; gap: 2px; }
 .lbody b { font-size: 15px; }
