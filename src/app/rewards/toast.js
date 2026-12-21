@@ -1,5 +1,6 @@
 // Kleine Rückmeldungen: „+8 XP“ unten und große Karten für Level, Tagesziel, Abzeichen.
 import { esc } from '../ui.js';
+import { icon, symbol } from './icons.js';
 
 let box = null;
 function host() {
@@ -28,7 +29,7 @@ export function toast(title, text) {
   }
   const el = document.createElement('div');
   el.className = 'rw-toast';
-  el.innerHTML = `<i>⚡</i><b>${esc(title)}</b><span>${esc(text || '')}</span>`;
+  el.innerHTML = `<i>${icon('bolt', { size: 15, color: 'var(--accent)' })}</i><b>${esc(title)}</b><span>${esc(text || '')}</span>`;
   h.appendChild(el);
   const entry = { el, t: Date.now(), sum: m ? +m[1] : 0, timer: setTimeout(() => drop(el), 2600) };
   if (m) last = entry;
@@ -49,7 +50,7 @@ function next() {
   const el = document.createElement('div');
   el.className = `rw-cele ${c.kind || ''}`;
   el.style.setProperty('--c', c.color || '#f2b53a');
-  el.innerHTML = `<div class="rw-cele-card" role="status"><div class="rw-cele-ic">${esc(c.icon || '★')}</div><b>${esc(c.title)}</b><span>${esc(c.text || '')}</span></div>${confetti()}`;
+  el.innerHTML = `<div class="rw-cele-card" role="status"><div class="rw-cele-ic">${symbol(c.icon || 'star', 56, c.color || 'var(--accent)')}</div><b>${esc(c.title)}</b><span>${esc(c.text || '')}</span></div>${confetti()}`;
   document.body.appendChild(el);
   const close = () => { el.classList.add('out'); setTimeout(() => { el.remove(); next(); }, 300); };
   el.addEventListener('click', close);

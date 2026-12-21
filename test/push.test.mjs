@@ -53,7 +53,7 @@ test('Ortszeit und Erinnerung', () => {
   const now = Date.UTC(2026, 11, 21, 18, 10); // 19:10 in Berlin
   assert.deepEqual(localTime('Europe/Berlin', now), { day: '2026-12-21', hour: 19 });
   const row = { tz: 'Europe/Berlin', hour: 19, streak: 4, goal_day: null, sent_day: null };
-  assert.match(reminderFor(row, now).msg.title, /4 Tage Serie/);
+  assert.match(reminderFor(row, now).msg.title, /4 Tage Serie in Gefahr/);
   assert.equal(reminderFor({ ...row, goal_day: '2026-12-21' }, now), null);
   assert.equal(reminderFor({ ...row, sent_day: '2026-12-21' }, now), null);
   assert.equal(reminderFor({ ...row, hour: 20 }, now), null);

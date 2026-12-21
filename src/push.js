@@ -96,7 +96,7 @@ export async function handlePush(req, env, url) {
     return json({ ok: true });
   }
   if (path === '/test') {
-    const st = await sendPush(subOf(row), { title: 'Afterchess', body: 'So sehen deine Erinnerungen aus. ♞', url: '/#/erfolge', tag: 'test' }, vapidOf(env)).catch(() => 0);
+    const st = await sendPush(subOf(row), { title: 'Afterchess', body: 'So sehen deine Erinnerungen aus.', url: '/#/erfolge', tag: 'test' }, vapidOf(env)).catch(() => 0);
     return json({ ok: st >= 200 && st < 300, status: st });
   }
   return json({ error: 'pfad' }, 404);
@@ -118,8 +118,8 @@ export function reminderFor(row, now = Date.now()) {
   return {
     day: t.day,
     msg: s > 0
-      ? { title: `🔥 ${s} ${s === 1 ? 'Tag' : 'Tage'} Serie`, body: 'Dein Tagesziel ist noch offen. Ein paar Aufgaben, und die Serie lebt weiter.', url: '/#/heute', tag: 'goal' }
-      : { title: 'Zeit fürs Training ♞', body: 'Ein paar Minuten reichen für dein Tagesziel. Dein Plan für heute wartet.', url: '/#/heute', tag: 'goal' },
+      ? { title: `${s} ${s === 1 ? 'Tag' : 'Tage'} Serie in Gefahr`, body: 'Dein Tagesziel ist noch offen. Ein paar Aufgaben, und die Serie lebt weiter.', url: '/#/heute', tag: 'goal' }
+      : { title: 'Zeit fürs Training', body: 'Ein paar Minuten reichen für dein Tagesziel. Dein Plan für heute wartet.', url: '/#/heute', tag: 'goal' },
   };
 }
 

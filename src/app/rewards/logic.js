@@ -152,7 +152,8 @@ export function levelOf(xp) {
   const from = levelStart(n), to = levelStart(n + 1);
   return { level: n, from, to, into: x - from, need: to - from, pct: (x - from) / (to - from) };
 }
-const TITLES = [[1, 'Bauer', '♟'], [5, 'Springer', '♞'], [10, 'Läufer', '♝'], [15, 'Turm', '♜'], [22, 'Dame', '♛'], [30, 'König', '♚'], [40, 'Meister', '★'], [60, 'Großmeister', '✦']];
+// Ränge mit Figur (Buchstabe für das Figuren-Bild, null = gezeichnetes Symbol)
+const TITLES = [[1, 'Bauer', 'P'], [5, 'Springer', 'N'], [10, 'Läufer', 'B'], [15, 'Turm', 'R'], [22, 'Dame', 'Q'], [30, 'König', 'K'], [40, 'Meister', 'star'], [60, 'Großmeister', 'crown']];
 export function titleOf(level) {
   let t = TITLES[0];
   for (const x of TITLES) if (level >= x[0]) t = x;
@@ -223,36 +224,36 @@ export const TIERS = [
 ];
 // m: Kennzahl aus stats(); t: Schwellen für Bronze/Silber/Gold/Platin; glyph: Symbol im Abzeichen
 export const BADGES = [
-  { id: 'analyst', name: 'Analytiker', m: 'analysed', t: [1, 25, 200, 1000], glyph: '🔍', unit: 'Partien analysiert' },
-  { id: 'tactician', name: 'Taktiker', m: 'puzSolved', t: [10, 200, 1500, 6000], glyph: '⚔', unit: 'Aufgaben gelöst' },
-  { id: 'puzrating', name: 'Aufgaben-Wertung', m: 'puzRating', t: [1400, 1700, 2000, 2300], glyph: '📈', unit: 'Aufgaben-Wertung' },
-  { id: 'rush', name: 'Rush-Läufer', m: 'rushBest', t: [10, 20, 30, 40], glyph: '⚡', unit: 'Punkte im Puzzle Rush' },
-  { id: 'daily', name: 'Tagesrätsel', m: 'dailySolved', t: [1, 7, 30, 150], glyph: '☀', unit: 'Tagesrätsel gelöst' },
-  { id: 'streak', name: 'Dranbleiber', m: 'bestStreak', t: [3, 7, 30, 100], glyph: '🔥', unit: 'Tage Serie (Bestwert)' },
-  { id: 'level', name: 'Aufsteiger', m: 'level', t: [5, 10, 20, 40], glyph: '▲', unit: 'Level' },
-  { id: 'mistakes', name: 'Aus Fehlern lernen', m: 'trainReviews', t: [10, 100, 500, 2000], glyph: '↺', unit: 'eigene Fehler wiederholt' },
-  { id: 'openings', name: 'Eröffnungskenner', m: 'openLearned', t: [5, 25, 80, 200], glyph: '♞', unit: 'Eröffnungslinien gelernt' },
-  { id: 'repertoire', name: 'Repertoire-Bauer', m: 'repLearned', t: [10, 60, 200, 500], glyph: '🌳', unit: 'Repertoire-Züge gelernt' },
-  { id: 'trainer', name: 'Stratege', m: 'trainerSolved', t: [10, 75, 300, 1200], glyph: '♜', unit: 'Trainer-Übungen' },
-  { id: 'path', name: 'Pfadfinder', m: 'pathLessons', t: [5, 20, 50, 100], glyph: '🧭', unit: 'Lektionen im Lernpfad' },
-  { id: 'botwins', name: 'Bot-Bezwinger', m: 'botWins', t: [1, 10, 50, 200], glyph: '🤖', unit: 'Siege gegen Bots' },
-  { id: 'giant', name: 'Riesentöter', m: 'botBestElo', t: [1000, 1500, 2000, 2500], glyph: '🗡', unit: 'stärkster besiegter Bot (Elo)' },
-  { id: 'accuracy', name: 'Präzision', m: 'bestAcc', t: [80, 90, 95, 98], glyph: '🎯', unit: '% Genauigkeit in einer Partie' },
-  { id: 'plans', name: 'Planerfüller', m: 'planStreak', t: [2, 7, 21, 60], glyph: '✓', unit: 'Tagespläne in Folge' },
-  { id: 'cards', name: 'Mattbilder', m: 'cardsSolved', t: [3, 10, 20, 30], glyph: '♚', unit: 'Mattbilder gemeistert' },
-  { id: 'allround', name: 'Allrounder', m: 'skillsActive', t: [3, 4, 5, 6], glyph: '✦', unit: 'Fähigkeiten auf Stufe 3+' },
-  { id: 'xpday', name: 'Volldampf', m: 'bestDayXp', t: [100, 300, 600, 1200], glyph: '🚀', unit: 'XP an einem Tag' },
+  { id: 'analyst', name: 'Analytiker', m: 'analysed', t: [1, 25, 200, 1000], glyph: 'search', unit: 'Partien analysiert' },
+  { id: 'tactician', name: 'Taktiker', m: 'puzSolved', t: [10, 200, 1500, 6000], glyph: 'swords', unit: 'Aufgaben gelöst' },
+  { id: 'puzrating', name: 'Aufgaben-Wertung', m: 'puzRating', t: [1400, 1700, 2000, 2300], glyph: 'chart', unit: 'Aufgaben-Wertung' },
+  { id: 'rush', name: 'Rush-Läufer', m: 'rushBest', t: [10, 20, 30, 40], glyph: 'bolt', unit: 'Punkte im Puzzle Rush' },
+  { id: 'daily', name: 'Tagesrätsel', m: 'dailySolved', t: [1, 7, 30, 150], glyph: 'sun', unit: 'Tagesrätsel gelöst' },
+  { id: 'streak', name: 'Dranbleiber', m: 'bestStreak', t: [3, 7, 30, 100], glyph: 'flame', unit: 'Tage Serie (Bestwert)' },
+  { id: 'level', name: 'Aufsteiger', m: 'level', t: [5, 10, 20, 40], glyph: 'levelup', unit: 'Level' },
+  { id: 'mistakes', name: 'Aus Fehlern lernen', m: 'trainReviews', t: [10, 100, 500, 2000], glyph: 'rotate', unit: 'eigene Fehler wiederholt' },
+  { id: 'openings', name: 'Eröffnungskenner', m: 'openLearned', t: [5, 25, 80, 200], glyph: 'knight', unit: 'Eröffnungslinien gelernt' },
+  { id: 'repertoire', name: 'Repertoire-Bauer', m: 'repLearned', t: [10, 60, 200, 500], glyph: 'tree', unit: 'Repertoire-Züge gelernt' },
+  { id: 'trainer', name: 'Stratege', m: 'trainerSolved', t: [10, 75, 300, 1200], glyph: 'rook', unit: 'Trainer-Übungen' },
+  { id: 'path', name: 'Pfadfinder', m: 'pathLessons', t: [5, 20, 50, 100], glyph: 'compass', unit: 'Lektionen im Lernpfad' },
+  { id: 'botwins', name: 'Bot-Bezwinger', m: 'botWins', t: [1, 10, 50, 200], glyph: 'bot', unit: 'Siege gegen Bots' },
+  { id: 'giant', name: 'Riesentöter', m: 'botBestElo', t: [1000, 1500, 2000, 2500], glyph: 'sword', unit: 'stärkster besiegter Bot (Elo)' },
+  { id: 'accuracy', name: 'Präzision', m: 'bestAcc', t: [80, 90, 95, 98], glyph: 'target', unit: '% Genauigkeit in einer Partie' },
+  { id: 'plans', name: 'Planerfüller', m: 'planStreak', t: [2, 7, 21, 60], glyph: 'check', unit: 'Tagespläne in Folge' },
+  { id: 'cards', name: 'Mattbilder', m: 'cardsSolved', t: [3, 10, 20, 30], glyph: 'crown', unit: 'Mattbilder gemeistert' },
+  { id: 'allround', name: 'Allrounder', m: 'skillsActive', t: [3, 4, 5, 6], glyph: 'spark', unit: 'Fähigkeiten auf Stufe 3+' },
+  { id: 'xpday', name: 'Volldampf', m: 'bestDayXp', t: [100, 300, 600, 1200], glyph: 'rocket', unit: 'XP an einem Tag' },
 ];
 // Einmalige Abzeichen (Ereignisse statt Kennzahlen)
 export const SPECIALS = [
-  { id: 'nightowl', name: 'Nachteule', glyph: '🦉', desc: 'Zwischen Mitternacht und 4 Uhr geübt' },
-  { id: 'earlybird', name: 'Frühaufsteher', glyph: '🌅', desc: 'Vor 7 Uhr morgens geübt' },
-  { id: 'weekend', name: 'Wochenend-Krieger', glyph: '🗓', desc: 'Tagesziel an Samstag und Sonntag erreicht' },
-  { id: 'comeback', name: 'Comeback', glyph: '↩', desc: 'Nach mindestens 14 Tagen Pause wieder geübt' },
-  { id: 'perfectday', name: 'Perfekter Tag', glyph: '💎', desc: 'In allen sechs Fähigkeiten an einem Tag XP gesammelt' },
-  { id: 'doublegoal', name: 'Doppelt hält besser', glyph: '✕2', desc: 'Das Tagesziel doppelt erreicht' },
-  { id: 'yearreview', name: 'Rückblick', glyph: '🎞', desc: 'Den Jahresrückblick angesehen' },
-  { id: 'sharer', name: 'Botschafter', glyph: '📣', desc: 'Eine Karte geteilt oder gespeichert' },
+  { id: 'nightowl', name: 'Nachteule', glyph: 'moon', desc: 'Zwischen Mitternacht und 4 Uhr geübt' },
+  { id: 'earlybird', name: 'Frühaufsteher', glyph: 'sunrise', desc: 'Vor 7 Uhr morgens geübt' },
+  { id: 'weekend', name: 'Wochenend-Krieger', glyph: 'calendar', desc: 'Tagesziel an Samstag und Sonntag erreicht' },
+  { id: 'comeback', name: 'Comeback', glyph: 'comeback', desc: 'Nach mindestens 14 Tagen Pause wieder geübt' },
+  { id: 'perfectday', name: 'Perfekter Tag', glyph: 'gem', desc: 'In allen sechs Fähigkeiten an einem Tag XP gesammelt' },
+  { id: 'doublegoal', name: 'Doppelt hält besser', glyph: 'double', desc: 'Das Tagesziel doppelt erreicht' },
+  { id: 'yearreview', name: 'Rückblick', glyph: 'film', desc: 'Den Jahresrückblick angesehen' },
+  { id: 'sharer', name: 'Botschafter', glyph: 'share', desc: 'Eine Karte geteilt oder gespeichert' },
 ];
 
 /** Kennzahlen für die Abzeichen aus Zählern und eigenem Stand */

@@ -24,11 +24,12 @@ const CSS = `
 .rw-bar.sm { height: 5px; margin-top: 6px; width: 100%; }
 .rw-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--c, var(--accent2)), var(--c, var(--accent))); transition: width .6s ease; }
 .rw-goalsel { margin-top: 4px; background: var(--bg3); color: var(--ink); border: 1px solid var(--line2); border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 13px; max-width: 100%; }
-.rw-flame { font-size: 44px; filter: grayscale(1) opacity(.4); }
-.rw-flame.on { filter: none; animation: rwflick 2.4s ease-in-out infinite; }
+.rw-flame { display: inline-flex; }
+.rw-flame.on { animation: rwflick 2.4s ease-in-out infinite; }
 @keyframes rwflick { 50% { transform: scale(1.06) rotate(-3deg); } }
 .rw-freeze { font-size: 12px; color: var(--ink3); }
-.rw-freeze i { font-style: normal; filter: grayscale(1) opacity(.35); }
+.rw-freeze { display: inline-flex; align-items: center; gap: 2px; }
+.rw-freeze i { font-style: normal; opacity: .35; display: inline-flex; }
 .rw-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
 .rw-heat-wrap { overflow-x: auto; padding-bottom: 4px; }
 .rw-heat, .rw-heat-m { display: grid; gap: 3px; min-width: 420px; }
@@ -79,8 +80,12 @@ const CSS = `
 .rw-chip-s { font-size: 13px; font-weight: 700; color: var(--ink3); white-space: nowrap; }
 .rw-chip-s.on { color: #ff9b4a; }
 .rw-chip.mob { position: relative; display: inline-flex; align-items: center; gap: 4px; width: auto; padding: 0 6px; }
-.rw-chip.mob .rw-chip-s::before { content: '🔥'; font-size: 12px; }
-.rw-chip.mob .rw-chip-s:not(.on)::before { filter: grayscale(1); }
+.rw-chip-s { display: inline-flex; align-items: center; gap: 2px; }
+.rw-ic { display: inline-block; vertical-align: -0.2em; flex: none; }
+.rw-rank { display: flex; align-items: center; gap: 6px; }
+.rw-lines i { display: inline-flex; }
+.rw-toast i { display: inline-flex; align-self: center; }
+.rw-cele-ic { display: grid; place-items: center; height: 64px; }
 /* Meldungen */
 .rw-toasts { position: fixed; z-index: 90; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
 .rw-toast { display: flex; gap: 8px; align-items: baseline; padding: 9px 14px; border-radius: 99px; background: #1c222df2; border: 1px solid #f2b53a66; box-shadow: 0 10px 30px #0008; animation: rwin .35s cubic-bezier(.2,1.4,.4,1); font-size: 13px; }

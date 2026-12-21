@@ -6,6 +6,7 @@ import { profileGames, profileUser } from '../profile/index.js';
 import { yearSummary, MONTHS, WEEKDAYS } from './year-logic.js';
 import { yearCard, previewCard } from './card.js';
 import * as rw from './index.js';
+import { icon } from './icons.js';
 
 const nf = n => Math.round(n).toLocaleString('de-DE');
 
@@ -29,7 +30,7 @@ export async function openYear({ year } = {}) {
     const sl = slides[i];
     el.innerHTML = `<div class="yr-stage" style="--a:${sl.a || '#f2b53a'};--b:${sl.b || '#8b7cff'}">
       <div class="yr-bars">${slides.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}</div>
-      <button class="yr-x" aria-label="Schließen">✕</button>
+      <button class="yr-x" aria-label="Schließen"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <div class="yr-slide" key="${i}">${sl.html}</div>
       <button class="yr-nav prev" aria-label="Zurück"></button><button class="yr-nav next" aria-label="Weiter"></button>
     </div>`;
@@ -66,7 +67,7 @@ function buildSlides(y, user) {
       <p class="yr-p">Am meisten im <b>${MONTHS[y.busiestMonth]}</b>, am liebsten an einem <b>${WEEKDAYS[y.weekday]}</b>.${y.maxDay ? ` Rekordtag: <b>${y.maxDay.n} Partien</b> am ${new Date(y.maxDay.date).toLocaleDateString('de-DE')}.` : ''}</p>` });
     S.push({ a: '#00cd9c', b: '#3fb6ff', html: `<p class="yr-eye">Zeit am Brett</p>${big(`${nf(y.minutes / 60)} h`, 'ungefähr am Brett verbracht')}
       <p class="yr-p"><b>${nf(y.moves)}</b> Züge an <b>${y.playDays}</b> Tagen gegen <b>${nf(y.opponents)}</b> verschiedene Gegner.${y.tcs[0] ? ` Lieblingsform: <b>${esc(y.tcs[0].name)}</b> (${Math.round(y.tcs[0].n / y.games * 100)} %).` : ''}</p>
-      ${y.night > y.games * 0.15 ? `<p class="yr-p">🦉 ${nf(y.night)} Partien nach 23 Uhr.</p>` : y.morning > y.games * 0.15 ? `<p class="yr-p">🌅 ${nf(y.morning)} Partien vor 9 Uhr.</p>` : ''}` });
+      ${y.night > y.games * 0.15 ? `<p class="yr-p">${icon('moon', { size: 18 })} ${nf(y.night)} Partien nach 23 Uhr.</p>` : y.morning > y.games * 0.15 ? `<p class="yr-p">${icon('sunrise', { size: 18 })} ${nf(y.morning)} Partien vor 9 Uhr.</p>` : ''}` });
     S.push({ a: '#f2b53a', b: '#ff7a59', html: `<p class="yr-eye">Ergebnisse</p>${big(`${Math.round(y.score * 100)} %`, 'deiner möglichen Punkte geholt')}
       <div class="yr-wdl"><i class="w" style="flex:${y.w || 0.01}"></i><i class="d" style="flex:${y.d || 0.01}"></i><i class="l" style="flex:${y.l || 0.01}"></i></div>
       <p class="yr-p"><b>${nf(y.w)}</b> Siege · <b>${nf(y.d)}</b> Remis · <b>${nf(y.l)}</b> Niederlagen. Längste Siegesserie: <b>${y.winStreak}</b>.${y.winsByMate ? ` ${nf(y.winsByMate)}× gewonnen durch Matt.` : ''}</p>` });
@@ -76,7 +77,7 @@ function buildSlides(y, user) {
         <svg class="yr-spark" viewBox="0 0 300 90" preserveAspectRatio="none"><path d="${pts}"/></svg>
         <p class="yr-p">Spitze: <b>${r.peak}</b> am ${new Date(r.peakAt).toLocaleDateString('de-DE')}.</p>` });
     }
-    if (y.bestWin) S.push({ a: '#e05cc4', b: '#f2b53a', html: `<p class="yr-eye">Bester Sieg</p><div class="yr-trophy">🏆</div><h2 class="yr-h2">gegen ${esc(y.bestWin.opp)}</h2>
+    if (y.bestWin) S.push({ a: '#e05cc4', b: '#f2b53a', html: `<p class="yr-eye">Bester Sieg</p><div class="yr-trophy">${icon('trophy', { size: 84, color: 'var(--a)', width: 1.5 })}</div><h2 class="yr-h2">gegen ${esc(y.bestWin.opp)}</h2>
       <p class="yr-p">Wertung <b>${y.bestWin.rating}</b>${y.bestWin.my ? `, du hattest ${y.bestWin.my}` : ''} · ${new Date(y.bestWin.at).toLocaleDateString('de-DE')}</p>
       ${y.bestWin.url ? `<a class="btn ghost yr-link" href="${esc(y.bestWin.url)}" target="_blank" rel="noopener">Partie ansehen</a>` : ''}` });
     const op = side => y.openings[side].map(o => `<li><b>${esc(o.name)}</b><span>${o.n} Partien · ${Math.round(o.score * 100)} %</span></li>`).join('');
@@ -90,7 +91,7 @@ function buildSlides(y, user) {
   if (t.xp || t.puzzles) S.push({ a: '#f2b53a', b: '#8b7cff', html: `<p class="yr-eye">Training in Afterchess</p>${big(nf(t.xp), 'XP gesammelt')}
     <div class="yr-tiles"><div><b>${t.days}</b><span>Tage geübt</span></div><div><b>${t.goalDays}</b><span>Tagesziele</span></div><div><b>${t.streak}</b><span>längste Serie</span></div><div><b>${nf(t.puzzles)}</b><span>Aufgaben gelöst</span></div></div>` });
   const p = y.persona;
-  S.push({ a: '#f2b53a', b: '#e05cc4', html: `<p class="yr-eye">Dein Schach-Typ ${y.year}</p><div class="yr-trophy">${p.icon}</div><h2 class="yr-h2">${esc(p.name)}</h2><p class="yr-p">${esc(p.text)}</p>
+  S.push({ a: '#f2b53a', b: '#e05cc4', html: `<p class="yr-eye">Dein Schach-Typ ${y.year}</p><div class="yr-trophy">${icon(p.icon, { size: 84, color: 'var(--a)', width: 1.5 })}</div><h2 class="yr-h2">${esc(p.name)}</h2><p class="yr-p">${esc(p.text)}</p>
     <div class="yr-act"><button class="btn primary" data-share>Als Bild teilen</button><button class="btn ghost" data-again>Nochmal ansehen</button></div>` });
   return S;
 }
