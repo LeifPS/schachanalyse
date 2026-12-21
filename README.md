@@ -90,3 +90,22 @@ zuletzt analysierte Partien, Fehler-Merkmale je Partie, bezahlte Haiku-Erklärun
 Solange das Binding `DB` fehlt, ist der Konto-Knopf ausgeblendet und die App läuft im Gastmodus.
 
 Tests: `npm test` (Node 22+, nutzt `node:sqlite` als D1-Ersatz).
+
+## Erfolge und Push-Erinnerungen
+
+Seite **Erfolge** (`#/erfolge`, Code in `src/app/rewards/`): XP für alles, was in der App geübt wird, Level mit Rängen,
+Tagesziel mit Serie und Serien-Schutz, sechs Fähigkeiten, Abzeichen in vier Stufen, Aktivitäts-Kalender,
+Wochenvergleich, Jahresrückblick zum Durchtippen und Teilen-Karten als PNG. Läuft ohne Server; mit Konto wird der
+Stand über `ls:rewards` abgeglichen.
+
+**Push-Erinnerungen einrichten (einmalig, braucht die D1-Datenbank von oben):**
+
+1. `node scripts/gen-vapid.mjs` ausführen.
+2. `VAPID_PUBLIC` in `wrangler.jsonc` unter `"vars"` eintragen, den privaten Schlüssel mit `npx wrangler secret put VAPID_PRIVATE` hinterlegen
+   (optional `VAPID_SUBJECT`, z. B. `mailto:du@example.com`).
+3. In `wrangler.jsonc` die Zeile `"triggers": { "crons": ["0 * * * *"] }` einkommentieren und deployen.
+
+Danach erscheint auf der Erfolge-Seite die Einstellung „Erinnerungen“: tägliche Erinnerung zur gewählten Stunde, wenn
+das Tagesziel noch offen ist, und Meldung neuer chess.com-Partien (stündlich geprüft). Server: `src/push.js`
+(Routen `/api/push/*`, Cron), Verschlüsselung ohne Bibliothek in `src/webpush.js`, Service Worker `public/sw.js`.
+Auf dem iPhone funktioniert Push nur, wenn die App zum Home-Bildschirm hinzugefügt wurde.
