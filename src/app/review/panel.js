@@ -9,6 +9,7 @@ import { explainBox } from '../explain.js';
 import { S } from '../core/state.js';
 import { goTo, refresh, live, exitVariation } from './control.js';
 import { curFen } from './board.js';
+import { initReview2, summaryExtra, moveMarks, coachExtra, retryCoach, retryActive } from './review2.js';
 
 export function setPtab(name) {
   $$('.ptab').forEach(x => x.classList.toggle('active', x.dataset.ptab === name));
@@ -18,6 +19,7 @@ export function setPtab(name) {
 export function initPanel() {
   $$('.ptab').forEach(t => t.onclick = () => setPtab(t.dataset.ptab));
   new ResizeObserver(() => renderGraph()).observe($('#graph'));
+  initReview2();
 }
 
 // ---------- Zugliste, Coach, Varianten ----------
@@ -31,7 +33,7 @@ export function renderMoves() {
     const no = startNo + Math.floor((i + (startBlack ? 1 : 0)) / 2);
     if (p.color === 'w' || i === 0) html += `<div class="mrow"><span class="mno">${no}.</span>${p.color === 'b' ? '<span class="mv empty">…</span>' : ''}`;
     const c = cl?.[i];
-    html += `<button class="mv${S.cur === i + 1 && !S.vari ? ' cur' : ''}" data-i="${i + 1}">${c ? badge(c.cls, 'sm') : ''}${fig(p.san, p.color)}</button>`;
+    html += `<button class="mv${S.cur === i + 1 && !S.vari ? ' cur' : ''}" data-i="${i + 1}">${c ? badge(c.cls, 'sm') : ''}${fig(p.san, p.color)}${moveMarks(i)}</button>`;
     if (p.color === 'b' || i === g.plies.length - 1) html += '</div>';
   }
   if (!g.plies.length) html = '<p class="muted small pad">Noch keine Züge. Ziehe auf dem Brett.</p>';
@@ -65,6 +67,7 @@ export function toSan(fen, uci) {
 
 export function renderLines() {
   const fen = curFen();
+  if (retryActive()) { $('#lines').innerHTML = '<div class="line muted">Engine-Linien sind beim Nochmal-Versuchen ausgeblendet.</div>'; return; }
   let lines, depth, note = '';
   if (S.vari) {
     lines = S.live.fen === fen ? S.live.lines : null;
@@ -88,6 +91,8 @@ export function renderLines() {
 
 export function renderCoach() {
   const el = $('#coach');
+  const rc = retryCoach();
+  if (rc) { el.innerHTML = rc; return; }
   if (S.vari) {
     const m = S.vari.idx > 0 ? S.vari.moves[S.vari.idx - 1] : null;
     el.innerHTML = m ? `<div class="cmain">${m.cls ? badge(m.cls, 'big') : '<span class="bd bd-wait big">…</span>'}<div><b>${fig(m.san, m.color)}</b> ${m.cls ? CLASSES[m.cls].text : 'wird bewertet …'}${m.bestSan && m.cls && !['S', 'SS', 'SSS'].includes(m.cls) ? `<div class="muted">Besser war <b>${fig(m.bestSan, m.color)}</b>.</div>` : ''}</div></div>`
@@ -117,7 +122,7 @@ export function renderCoach() {
     if (S.topIds?.has(tg.i)) extra += '<div class="coachexpl" id="coachExpl"></div>';
   }
   el.innerHTML = `<div class="cmain cls-${c.cls}">${badge(c.cls, 'big')}<div><b>${fig(p.san, p.color)}</b> ${CLASSES[c.cls].text}${extra}</div>
-    ${ws ? `<span class="score ${winProb(ws) >= 0.5 ? 'w' : 'b'}">${Math.abs(ws.cp) >= 10000 ? '#' : fmtScore(ws)}</span>` : ''}</div>`;
+    ${ws ? `<span class="score ${winProb(ws) >= 0.5 ? 'w' : 'b'}">${Math.abs(ws.cp) >= 10000 ? '#' : fmtScore(ws)}</span>` : ''}</div>${coachExtra()}`;
   if (tg && S.topIds?.has(tg.i)) explainBox($('#coachExpl'), g.id, tg);
 }
 
@@ -164,6 +169,7 @@ export function renderSummary() {
     <div class="counts">${rows}</div>
     <div class="counts phases">${ph('open', 'Eröffnung')}${ph('mid', 'Mittelspiel')}${ph('end', 'Endspiel')}</div>
     ${S.rv.opening ? `<p class="muted small center">${esc(S.rv.opening[0])} · ${esc(S.rv.opening[1])}</p>` : ''}
+    ${summaryExtra()}
     <button class="btn primary wide" id="startReview">Züge ansehen</button>`;
   $('#startReview').onclick = () => { setPtab('moves'); if (S.cur === 0) goTo(1); };
 }
