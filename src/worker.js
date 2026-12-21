@@ -5,6 +5,7 @@
 import manifest from './engine-manifest.js';
 import { DurableObject } from 'cloudflare:workers';
 import { handleAccount } from './accounts.js';
+import { handleExplorer } from './explorer-proxy.js';
 
 const ISO = {
   'Cross-Origin-Opener-Policy': 'same-origin',
@@ -18,6 +19,7 @@ export default {
     if (url.pathname === '/engine/stockfish-19.wasm') return engine(req, env, url);
     if (url.pathname.startsWith('/api/avatar/')) return avatar(url, ctx);
     if (url.pathname.startsWith('/api/cc/')) return chesscom(req, url, ctx);
+    if (url.pathname === '/api/tb' || url.pathname.startsWith('/api/explorer/')) return handleExplorer(req, env, url, ctx, ISO);
     if (url.pathname === '/api/explain') return explain(req, env);
     if (url.pathname === '/api/explain/status') return status(env);
     if (url.pathname === '/api/account' || url.pathname.startsWith('/api/account/') || url.pathname === '/api/sync') return handleAccount(req, env, url);

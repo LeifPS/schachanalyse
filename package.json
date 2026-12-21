@@ -9,6 +9,7 @@
     "gen:lines": "node scripts/gen-lines.mjs",
     "gen:puzzles": "node scripts/gen-puzzles.mjs",
     "gen:benchmarks": "node scripts/gen-benchmarks.mjs",
+    "gen:pool": "node scripts/gen-puzzle-pool.mjs",
     "test": "node --test test/*.test.js test/*.test.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
@@ -21,6 +22,7 @@
     "esbuild": "^0.28.2"
   },
   "devDependencies": {
+    "chessops": "^0.15.2",
     "flag-icons": "^7.8.0",
     "wrangler": "^4.173.0"
   },

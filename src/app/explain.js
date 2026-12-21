@@ -124,7 +124,7 @@ export async function explainBox(el, gid, t) {
   const show = (e, extra = '') => paint(`<div class="explain ${e.source}"><div class="etxt">${esc(e.text)}</div><div class="emeta muted small">${e.source === 'haiku' ? 'Erklärt von Haiku' : 'Standardtext'}${extra}</div></div>`);
   const c = await cachedExplanation(gid, t);
   if (c) { show(c); return; }
-  paint('<button class="btn ghost sm explbtn">Warum? (Haiku)</button>');
+  paint('<button class="btn ghost sm explbtn">KI-Erklärung (Haiku)</button>');
   el.querySelector('.explbtn').onclick = async () => {
     paint('<div class="explain wait"><span class="spinner sm"></span> Haiku überlegt …</div>');
     const e = await explain(gid, t);
