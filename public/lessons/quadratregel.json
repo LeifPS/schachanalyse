@@ -1,0 +1,92 @@
+{
+ "id": "quadratregel",
+ "title": "Die Quadratregel",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Ein Freibauer läuft zur Dame. Kann der gegnerische König ihn noch einholen? Zeichne ein **Quadrat** vom Bauern bis zur Umwandlungsreihe. Kommt der König (mit dem Zug) ins Quadrat, holt er den Bauern ein.\n\nHier: Bauer a4, Quadrat a4–d4–d8–a8.",
+   "marks": [
+    "a4",
+    "d4",
+    "d8",
+    "a8"
+   ],
+   "fen": "8/8/8/4k3/P7/8/8/7K b - - 0 1",
+   "title": "Das Quadrat"
+  },
+  {
+   "type": "quiz",
+   "text": "Schwarz ist am Zug. Holt der König den Bauern ein?",
+   "options": [
+    {
+     "t": "Ja, mit Kd5 oder Kd4 steht er im Quadrat.",
+     "ok": true,
+     "why": "Richtig. Der König tritt ins Quadrat und erreicht a8 rechtzeitig. Remis."
+    },
+    {
+     "t": "Nein, der Bauer ist zu schnell.",
+     "ok": false,
+     "why": "Zähl nach: Nach Kd5 steht der König im Quadrat a4–d8."
+    }
+   ],
+   "fen": "8/8/8/4k3/P7/8/8/7K b - - 0 1"
+  },
+  {
+   "type": "quiz",
+   "text": "Jetzt steht der König auf f5 und **Weiß** ist am Zug. Was passiert?",
+   "options": [
+    {
+     "t": "Schwarz holt den Bauern ein.",
+     "ok": false,
+     "why": "Nach a5 schrumpft das Quadrat auf a5–d8. Der König auf f5 kommt mit einem Zug nicht hinein."
+    },
+    {
+     "t": "Der Bauer läuft durch: a5!",
+     "ok": true,
+     "why": "Genau. Nach a5 ist das Quadrat a5–d8, und Kf5 erreicht mit einem Zug höchstens e-Linie. Zu spät."
+    }
+   ],
+   "fen": "8/8/8/5k2/P7/8/8/7K w - - 0 1"
+  },
+  {
+   "type": "move",
+   "text": "Zeig es: Lauf mit dem Bauern zur Dame.",
+   "line": [
+    "a5",
+    "Ke6",
+    "a6",
+    "Kd7",
+    "a7",
+    "Kc7",
+    "a8=Q"
+   ],
+   "fen": "8/8/8/5k2/P7/8/8/7K w - - 0 1",
+   "done": "Dame! Der König kam immer einen Schritt zu spät."
+  },
+  {
+   "type": "info",
+   "text": "Achtung beim Bauern auf der **Grundstellung**: Er darf zwei Felder ziehen. Zeichne das Quadrat dann so, als stünde er schon ein Feld weiter.",
+   "marks": [
+    "a3",
+    "e3",
+    "e7",
+    "a7"
+   ],
+   "fen": "8/8/8/8/3k4/8/P7/7K w - - 0 1",
+   "title": "Der Doppelschritt"
+  },
+  {
+   "type": "drill",
+   "text": "Bring den Bauern durch. Der Gegner verteidigt perfekt.",
+   "fen": "8/8/8/5k2/P7/8/8/7K w - - 0 1",
+   "goal": "promote",
+   "max": 10,
+   "title": "Drill: Wettlauf"
+  }
+ ],
+ "takeaways": [
+  "Quadrat vom Bauern bis zur Grundreihe zeichnen.",
+  "König im Quadrat (mit dem Zug) = er holt den Bauern ein.",
+  "Bauer auf der Grundstellung: Quadrat ein Feld weiter zeichnen."
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "id": "laeufer-springer-matt",
+ "title": "Matt mit Läufer und Springer",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Läufer und Springer können nur in einer Ecke **in der Farbe des Läufers** mattsetzen. Hier hat Weiß einen weißfeldrigen Läufer (f1), also sind **a8** und **h1** die Mattecken.",
+   "marks": [
+    "a8",
+    "h1"
+   ],
+   "fen": "8/8/8/3k4/8/8/8/1N2KB2 w - - 0 1",
+   "title": "Die richtige Ecke"
+  },
+  {
+   "type": "info",
+   "text": "Flieht der König in die **falsche** Ecke, treibst du ihn am Rand entlang in die richtige. Der Springer läuft dabei ein **W**.\n\nHier steht der König in der falschen Ecke a8, der Läufer ist schwarzfeldrig. Weiß treibt ihn an der 8. Reihe entlang Richtung h8.",
+   "marks": [
+    "h8",
+    "a1"
+   ],
+   "fen": "k7/8/1K6/8/8/8/8/2B3N1 w - - 0 1",
+   "title": "Das W-Manöver"
+  },
+  {
+   "type": "drill",
+   "text": "Der König sitzt schon nahe der richtigen Ecke h8 (schwarzfeldriger Läufer). Setz ihn matt!",
+   "fen": "7k/8/5K2/8/8/8/8/2B3N1 w - - 0 1",
+   "goal": "mate",
+   "par": 6,
+   "max": 20,
+   "title": "Drill: Das Ende"
+  },
+  {
+   "type": "drill",
+   "text": "Etwas weiter weg: König auf h8, deine Figuren noch verstreut. Bring alles zusammen.",
+   "fen": "7k/8/8/5K2/8/8/8/2B1N3 w - - 0 1",
+   "goal": "mate",
+   "par": 7,
+   "max": 25,
+   "title": "Drill: Zusammenspiel"
+  }
+ ],
+ "takeaways": [
+  "Matt nur in der Ecke in der Farbe des Läufers.",
+  "Aus der falschen Ecke mit dem W-Manöver des Springers herausdrängen."
+ ]
+}

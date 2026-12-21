@@ -1,0 +1,244 @@
+{
+ "chapters": [
+  {
+   "id": "matt",
+   "title": "Grundmatts",
+   "kind": "endgame",
+   "color": "#f2b53a",
+   "image": "/lessons/img/matt.webp",
+   "desc": "Mit Dame, Turm, Läuferpaar sowie Läufer und Springer gegen den König. Jedes Matt als Drill gegen perfekte Verteidigung.",
+   "lessons": [
+    "dame-matt",
+    "turm-matt",
+    "treppenmatt",
+    "laeuferpaar-matt",
+    "laeufer-springer-matt"
+   ]
+  },
+  {
+   "id": "bauern",
+   "title": "Bauernendspiele",
+   "kind": "endgame",
+   "color": "#34c38f",
+   "image": "/lessons/img/bauern.webp",
+   "desc": "Quadratregel, Opposition, Schlüsselfelder und die klassischen Tricks. Das Fundament aller Endspiele.",
+   "lessons": [
+    "quadratregel",
+    "opposition",
+    "schluesselfelder",
+    "randbauer",
+    "durchbruch",
+    "entfernter-freibauer",
+    "reti"
+   ]
+  },
+  {
+   "id": "turm",
+   "title": "Turm- und Damenendspiele",
+   "kind": "endgame",
+   "color": "#5aa2ff",
+   "image": "/lessons/img/turm.webp",
+   "desc": "Lucena gewinnen, Philidor halten, Türme richtig stellen, Dame gegen Bauer.",
+   "lessons": [
+    "lucena",
+    "philidor",
+    "turm-hinter-freibauer",
+    "dame-gegen-bauer"
+   ]
+  },
+  {
+   "id": "strategie",
+   "title": "Strategie",
+   "kind": "strategy",
+   "color": "#8b7cff",
+   "image": "/lessons/img/strategie.webp",
+   "desc": "Die Ideen hinter guten Zügen: Entwicklung, offene Linien, Läufer, Vorposten, Isolani, König im Endspiel.",
+   "lessons": [
+    "eroeffnungsprinzipien",
+    "offene-linien",
+    "guter-schlechter-laeufer",
+    "vorposten",
+    "isolani",
+    "koenig-im-endspiel"
+   ]
+  }
+ ],
+ "lessons": {
+  "dame-matt": {
+   "title": "Matt mit der Dame",
+   "icon": "♛",
+   "level": 1,
+   "minutes": 6,
+   "summary": "König und Dame gegen König: die Kastenmethode und die Pattfalle.",
+   "drills": 1
+  },
+  "turm-matt": {
+   "title": "Matt mit dem Turm",
+   "icon": "♜",
+   "level": 1,
+   "minutes": 8,
+   "summary": "König und Turm gegen König: abschneiden, Opposition, Matt am Rand.",
+   "drills": 1
+  },
+  "treppenmatt": {
+   "title": "Treppenmatt mit zwei Türmen",
+   "icon": "♖",
+   "level": 1,
+   "minutes": 4,
+   "summary": "Zwei Türme setzen ohne den König matt, Reihe für Reihe.",
+   "drills": 1
+  },
+  "laeuferpaar-matt": {
+   "title": "Matt mit zwei Läufern",
+   "icon": "♝",
+   "level": 2,
+   "minutes": 8,
+   "summary": "Die Läufer bilden eine Wand, der König drängt in die Ecke.",
+   "drills": 1
+  },
+  "laeufer-springer-matt": {
+   "title": "Matt mit Läufer und Springer",
+   "icon": "♞",
+   "level": 3,
+   "minutes": 10,
+   "summary": "Das schwerste Grundmatt: die richtige Ecke und das W-Manöver.",
+   "drills": 2
+  },
+  "quadratregel": {
+   "title": "Die Quadratregel",
+   "icon": "⬚",
+   "level": 1,
+   "minutes": 5,
+   "summary": "Holt der König den Freibauern ein? Rechnen ohne Rechnen.",
+   "drills": 1
+  },
+  "opposition": {
+   "title": "Die Opposition",
+   "icon": "⇕",
+   "level": 1,
+   "minutes": 8,
+   "summary": "Wer muss weichen? Der wichtigste Begriff im Bauernendspiel.",
+   "drills": 2
+  },
+  "schluesselfelder": {
+   "title": "Schlüsselfelder",
+   "icon": "⚿",
+   "level": 2,
+   "minutes": 6,
+   "summary": "Erreicht dein König diese Felder, ist der Bauer nicht mehr zu halten.",
+   "drills": 1
+  },
+  "randbauer": {
+   "title": "Der Randbauer",
+   "icon": "⇣",
+   "level": 2,
+   "minutes": 5,
+   "summary": "Warum der a- und h-Bauer so oft nur Remis bringen.",
+   "drills": 1
+  },
+  "durchbruch": {
+   "title": "Der Bauerndurchbruch",
+   "icon": "⚡",
+   "level": 2,
+   "minutes": 5,
+   "summary": "Drei gegen drei: Ein Opfer macht den Weg frei.",
+   "drills": 1
+  },
+  "reti": {
+   "title": "Das Réti-Manöver",
+   "icon": "↗",
+   "level": 3,
+   "minutes": 6,
+   "summary": "Zwei Ziele mit einem Zug: wie ein König zwei Dinge gleichzeitig tut.",
+   "drills": 1
+  },
+  "entfernter-freibauer": {
+   "title": "Der entfernte Freibauer",
+   "icon": "⇠",
+   "level": 2,
+   "minutes": 6,
+   "summary": "Ein Freibauer weit weg lenkt den König ab, dein König räumt den Rest ab.",
+   "drills": 1
+  },
+  "lucena": {
+   "title": "Die Lucena-Stellung",
+   "icon": "🌉",
+   "level": 2,
+   "minutes": 8,
+   "summary": "Der Brückenbau: So gewinnst du Turm und Bauer gegen Turm.",
+   "drills": 1
+  },
+  "philidor": {
+   "title": "Die Philidor-Verteidigung",
+   "icon": "🛡",
+   "level": 2,
+   "minutes": 8,
+   "summary": "Turm auf die 3. Reihe: das wichtigste Remis im Turmendspiel.",
+   "drills": 1
+  },
+  "turm-hinter-freibauer": {
+   "title": "Türme gehören hinter Freibauern",
+   "icon": "♖",
+   "level": 2,
+   "minutes": 5,
+   "summary": "Die Tarrasch-Regel: hinter den Bauern, ob eigener oder fremder.",
+   "drills": 0
+  },
+  "dame-gegen-bauer": {
+   "title": "Dame gegen Bauer",
+   "icon": "♕",
+   "level": 3,
+   "minutes": 7,
+   "summary": "Dame gegen Bauern auf der 7. Reihe: wann sie gewinnt und wann nicht.",
+   "drills": 1
+  },
+  "eroeffnungsprinzipien": {
+   "title": "Die drei Eröffnungsregeln",
+   "icon": "♘",
+   "level": 1,
+   "minutes": 5,
+   "summary": "Zentrum, Entwicklung, Königssicherheit: die Grundlage jeder Partie.",
+   "drills": 0
+  },
+  "offene-linien": {
+   "title": "Türme auf offene Linien",
+   "icon": "⇡",
+   "level": 1,
+   "minutes": 5,
+   "summary": "Ein Turm entfaltet seine Kraft erst auf einer offenen Linie.",
+   "drills": 0
+  },
+  "guter-schlechter-laeufer": {
+   "title": "Guter und schlechter Läufer",
+   "icon": "♗",
+   "level": 2,
+   "minutes": 6,
+   "summary": "Ein Läufer hinter den eigenen Bauern ist oft nur ein großer Bauer.",
+   "drills": 0
+  },
+  "vorposten": {
+   "title": "Vorposten für den Springer",
+   "icon": "♞",
+   "level": 2,
+   "minutes": 5,
+   "summary": "Ein Feld, das kein Bauer angreifen kann, ist der beste Platz für einen Springer.",
+   "drills": 0
+  },
+  "isolani": {
+   "title": "Der isolierte Damenbauer",
+   "icon": "♙",
+   "level": 3,
+   "minutes": 6,
+   "summary": "Stärke und Schwäche zugleich: wie man mit und gegen den Isolani spielt.",
+   "drills": 0
+  },
+  "koenig-im-endspiel": {
+   "title": "Der König im Endspiel",
+   "icon": "♚",
+   "level": 1,
+   "minutes": 5,
+   "summary": "Im Mittelspiel versteckt, im Endspiel eine starke Figur.",
+   "drills": 0
+  }
+ }
+}

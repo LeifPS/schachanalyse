@@ -1,0 +1,38 @@
+{
+ "id": "treppenmatt",
+ "title": "Treppenmatt mit zwei Türmen",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Zwei Türme (oder Dame und Turm) brauchen den König nicht. Sie geben **abwechselnd Schach** und schieben den König wie auf einer Treppe zum Rand.\n\nWichtig: Die Türme stehen **weit weg** vom König, sonst schlägt er sie.",
+   "arrows": [
+    "h1h4",
+    "a1a5"
+   ],
+   "fen": "8/8/8/4k3/8/8/8/R3K2R w - - 0 1",
+   "title": "Die Treppe"
+  },
+  {
+   "type": "move",
+   "text": "Der König ist am Rand. Finde das Matt.",
+   "line": [
+    "#"
+   ],
+   "fen": "3k4/1R6/R7/8/8/8/8/6K1 w - - 0 1",
+   "done": "Matt. Der Turm auf b7 sperrt die 7. Reihe, der andere gibt auf der 8. Reihe Schach."
+  },
+  {
+   "type": "drill",
+   "text": "Jetzt mit beiden Türmen von vorn. Kommt der König einem Turm zu nahe, zieh den Turm ans andere Ende der Reihe.",
+   "fen": "8/8/8/4k3/8/8/8/R3K2R w - - 0 1",
+   "goal": "mate",
+   "par": 5,
+   "max": 20,
+   "title": "Drill: Treppenmatt"
+  }
+ ],
+ "takeaways": [
+  "Die Türme geben abwechselnd Schach.",
+  "Abstand halten: Nähert sich der König, den Turm weit weg ziehen."
+ ]
+}
