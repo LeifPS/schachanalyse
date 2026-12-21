@@ -44,11 +44,7 @@ export function show(id, { push = true } = {}) {
     b.classList.toggle('active', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-<<<<<<< HEAD
-  const more = ['trainers', 'puzzles', 'path', 'openings', 'repertoire', 'explorer', 'profile', 'progress', 'stats', 'sources', 'play', 'rewards'].includes(navId);
-=======
-  const more = ['trainers', 'puzzles', 'path', 'lessons', 'openings', 'repertoire', 'explorer', 'profile', 'progress', 'stats', 'sources', 'play'].includes(navId);
->>>>>>> origin/main
+  const more = ['trainers', 'puzzles', 'path', 'lessons', 'openings', 'repertoire', 'explorer', 'profile', 'progress', 'stats', 'sources', 'play', 'rewards'].includes(navId);
   $('#tabMore')?.classList.toggle('active', more);
   $('#pageTitle') && ($('#pageTitle').textContent = r.title);
   document.title = r.id === 'home' ? 'Afterchess' : `${r.title} · Afterchess`;
