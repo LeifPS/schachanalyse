@@ -82,10 +82,9 @@ export async function boardImage(fen, { flipped = false, title = '' } = {}) {
   }
   g.font = '600 20px Inter, system-ui, sans-serif';
   for (let i = 0; i < 8; i++) {
-    g.fillStyle = i % 2 ? light : dark;
     const file = flipped ? 'hgfedcba'[i] : 'abcdefgh'[i], rank = flipped ? i + 1 : 8 - i;
-    g.fillStyle = (i + 7) % 2 ? dark : light; g.fillText(file, pad + i * sq + sq - 18, top + 8 * sq - 8);
-    g.fillStyle = i % 2 ? dark : light; g.fillText(String(rank), pad + 6, top + i * sq + 24);
+    g.fillStyle = (i + 7) % 2 ? light : dark; g.fillText(file, pad + i * sq + sq - 18, top + 8 * sq - 8);
+    g.fillStyle = i % 2 ? light : dark; g.fillText(String(rank), pad + 6, top + i * sq + 24);
   }
   for (let r = 0; r < 8; r++) {
     let f = 0;
