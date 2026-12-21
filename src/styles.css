@@ -125,7 +125,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--green); }
 .evaltxt.onwhite { color: #403d39; } .evaltxt.onblack { color: #fff; }
 .evalbar.flipped .evaltxt.onwhite { color: #403d39; }
 .boardbox { position: relative; width: var(--bs); height: var(--bs); flex: none; }
-#board, #tboard { width: 100%; height: 100%; }
+#board, #tboard, #pboard { width: 100%; height: 100%; }
 .overlay { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .sqbadge { position: absolute; transform: translate(-70%, -30%); animation: pop .25s ease-out; }
 .sqbadge .bd.big { width: calc(var(--sq, calc(var(--bs) / 8)) * .42); height: calc(var(--sq, calc(var(--bs) / 8)) * .42); }
@@ -411,3 +411,23 @@ cg-board square.fresh { animation: tintflash 1.6s ease-out; }
 .explain.wait { color: var(--ink2); display: flex; align-items: center; gap: 8px; }
 .emeta { margin-top: 6px; }
 .spinner.sm { width: 14px; height: 14px; border-width: 2px; margin: 0; flex: none; }
+
+/* Lernpfad */
+.pth { animation: fadeUp .4s ease-out both; }
+.pth.focus { box-shadow: 0 0 0 2px #f7c63155; }
+.pthhead { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.pthhead h3 { margin: 0; }
+.pthicon { width: 44px; height: 44px; border-radius: 12px; background: #ffffff10; display: grid; place-items: center; font-size: 22px; flex: none; }
+.pthnodes { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 4px 8px; max-height: 0; }
+.pthnodes { max-height: none; flex-flow: row wrap; gap: 10px; }
+.node { width: 52px; height: 52px; border-radius: 50%; border: 0; font-weight: 800; font-size: 17px; cursor: pointer; margin-left: 0 !important; transition: transform .15s; }
+.node.done { background: var(--green); color: #fff; box-shadow: 0 4px 0 var(--green2); }
+.node.cur { background: #fff; color: #222; box-shadow: 0 4px 0 #b9b9b9; animation: pulse 2s ease-in-out infinite; }
+.node.lock { background: #ffffff10; color: var(--ink3); cursor: default; }
+.node:not(:disabled):hover { transform: translateY(-2px); }
+.node:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
+@keyframes pulse { 50% { transform: scale(1.07); } }
+.pthead2 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 700; }
+.hearts { display: flex; gap: 3px; }
+.heart { font-style: normal; color: #ff5a6a; font-size: 20px; transition: transform .3s, color .3s; }
+.heart.lost { color: #ffffff25; transform: scale(.8); }
