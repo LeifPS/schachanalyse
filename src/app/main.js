@@ -27,6 +27,9 @@ import { setProfileSource } from './training/profile.js';
 import { cachedProfile, toTrainingProfile, loadProfile, setExtraRecords } from './profile/index.js';
 import { initSources, extraProfileRecords } from './sources/index.js';
 import { initPlay } from './play/index.js';
+import { initPuzzles } from './puzzles/view.js';
+import { loadProfile as loadTrainingProfile } from './training/profile.js';
+import { rankThemes } from './training/plan.js';
 
 export { getEngine, settings };
 
@@ -84,6 +87,8 @@ onShow('sources', () => sourcesApi.open());
 const playApi = initPlay({ openGame: (pgn, meta) => loadGame(gameFromPgn(pgn, meta)) });
 onShow('play', () => playApi.open());
 setExtraRecords(extraProfileRecords);
+const puzzlesApi = initPuzzles({ profile: () => loadTrainingProfile(), ranking: async () => rankThemes(await loadTrainingProfile()) });
+onShow('puzzles', () => puzzlesApi.open());
 setReviewAvailable(() => !!S.game);
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben

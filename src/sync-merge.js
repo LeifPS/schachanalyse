@@ -4,7 +4,7 @@
 // Alles andere gilt „der neueste Stand gewinnt“.
 
 // Welche Daten abgeglichen werden. localStorage-Schlüssel (ohne Präfix):
-export const SYNC_LS = ['train', 'oplearn', 'path', 'recent', 'ccUser', 'statsUser', 'statsN', 'statsTc', 'statsDepth', 'trainerCards', 'trainerHist', 'engine', 'depth', 'pieces', 'arrow', 'sources'];
+export const SYNC_LS = ['train', 'oplearn', 'path', 'recent', 'ccUser', 'statsUser', 'statsN', 'statsTc', 'statsDepth', 'trainerCards', 'trainerHist', 'engine', 'depth', 'pieces', 'arrow', 'sources', 'puz'];
 // IndexedDB-Präfixe: Fehler-Merkmale je Partie (füllen Training und Fortschritt)
 // und bereits bezahlte Haiku-Erklärungen. Engine-Bewertungen bleiben lokal
 // (groß, lassen sich jederzeit neu berechnen).
