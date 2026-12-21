@@ -6,6 +6,7 @@ import * as rw from './index.js';
 import { medal, ring, heatmap } from './art.js';
 import { SKILLS, BADGES, SPECIALS, TIERS, GOALS, skillLevel, badgeProgress, weekCompare, dayKey, titleOf } from './logic.js';
 import { injectStyles } from './style.js';
+import { icon, symbol } from './icons.js';
 
 /**
  * api: { show(view), openYear(), shareCard(kind), pushPanel(el) }
@@ -35,14 +36,14 @@ export function initRewardsPage(api = {}) {
     root.innerHTML = `<div class="rw-page">
       <section class="rw-hero card">
         <div class="rw-lv">${ring(sm.pct, { size: 112, stroke: 9, inner: `<small>Level</small><b>${sm.level}</b>` })}
-          <div><p class="eyebrow">${esc(sm.title.icon)} ${esc(sm.title.name)}</p><h1>${sm.xp.toLocaleString('de-DE')} XP</h1>
+          <div><p class="eyebrow rw-rank">${symbol(sm.title.icon, 18, 'var(--accent)')} ${esc(sm.title.name)}</p><h1>${sm.xp.toLocaleString('de-DE')} XP</h1>
           <p class="muted small">Noch ${(sm.to - sm.xp).toLocaleString('de-DE')} XP bis Level ${sm.level + 1}${nextT ? ` · ab Level ${nextT[0]}: ${esc(nextT[1])}` : ''}</p>
           <div class="rw-bar"><i style="width:${(sm.pct * 100).toFixed(1)}%"></i></div></div></div>
-        <div class="rw-goal">${ring(sm.goalPct, { size: 88, stroke: 8, color: sm.done ? '#00cd9c' : 'var(--accent)', inner: sm.done ? '<b>✓</b>' : `<b>${sm.todayXp}</b><small>/${sm.goal}</small>` })}
+        <div class="rw-goal">${ring(sm.goalPct, { size: 88, stroke: 8, color: sm.done ? '#00cd9c' : 'var(--accent)', inner: sm.done ? icon('check', { size: 34, color: '#00cd9c', width: 2.6 }) : `<b>${sm.todayXp}</b><small>/${sm.goal}</small>` })}
           <div><b>Tagesziel</b><span class="muted small">${sm.done ? 'Geschafft! Alles weitere ist Bonus.' : `Noch ${sm.goal - sm.todayXp} XP heute`}</span>
           <select class="rw-goalsel" aria-label="Tagesziel">${GOALS.map(g => `<option value="${g.xp}"${g.xp === s.goal ? ' selected' : ''}>${g.name}: ${g.xp} XP (${g.desc})</option>`).join('')}</select></div></div>
-        <div class="rw-streak"><span class="rw-flame${sm.streak ? ' on' : ''}">🔥</span><div><b>${sm.streak} ${sm.streak === 1 ? 'Tag' : 'Tage'}</b><span class="muted small">Serie · Bestwert ${Math.max(sm.best, sm.streak)}</span>
-          <span class="rw-freeze" title="Serien-Schutz: rettet die Serie an einem verpassten Tag. Alle 7 Tage gibt es einen neuen, höchstens 2.">${'🧊'.repeat(sm.freeze)}${'<i>🧊</i>'.repeat(2 - sm.freeze)} Serien-Schutz</span></div></div>
+        <div class="rw-streak"><span class="rw-flame${sm.streak ? ' on' : ''}">${icon('flame', { size: 48, color: sm.streak ? '#ff8a3d' : '#5a6475', width: 1.6 })}</span><div><b>${sm.streak} ${sm.streak === 1 ? 'Tag' : 'Tage'}</b><span class="muted small">Serie · Bestwert ${Math.max(sm.best, sm.streak)}</span>
+          <span class="rw-freeze" title="Serien-Schutz: rettet die Serie an einem verpassten Tag. Alle 7 Tage gibt es einen neuen, höchstens 2.">${icon('shield', { size: 15, color: '#8fe3ff' }).repeat(sm.freeze)}${`<i>${icon('shield', { size: 15 })}</i>`.repeat(2 - sm.freeze)} Serien-Schutz</span></div></div>
       </section>
 
       <div class="rw-grid">
@@ -50,7 +51,7 @@ export function initRewardsPage(api = {}) {
           ${heatmap(s.days, s.goal)}
           <div class="rw-legend muted small">weniger <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> mehr</div></section>
         <section class="card rw-week"><div class="chead"><h3>Was ist besser geworden?</h3><span class="muted small">letzte 7 Tage</span></div>
-          ${wk.lines.length ? `<ul class="rw-lines">${wk.lines.map(l => `<li class="${l.up ? 'up' : 'down'}"><i>${l.up ? '▲' : '▼'}</i>${esc(l.text)}</li>`).join('')}</ul>` : '<p class="muted">Übe ein paar Tage, dann siehst du hier, was sich verbessert hat.</p>'}
+          ${wk.lines.length ? `<ul class="rw-lines">${wk.lines.map(l => `<li class="${l.up ? 'up' : 'down'}"><i>${icon(l.up ? 'arrowUp' : 'arrowDown', { size: 14, width: 2.4 })}</i>${esc(l.text)}</li>`).join('')}</ul>` : '<p class="muted">Übe ein paar Tage, dann siehst du hier, was sich verbessert hat.</p>'}
         </section>
       </div>
 

@@ -46,6 +46,7 @@ import { openYear } from './rewards/year.js';
 import { shareCard } from './rewards/share.js';
 import { pushPanel, initPushSync } from './rewards/push.js';
 import { initExportButton } from './rewards/export-ui.js';
+import { initStudies } from './studies/view.js';
 
 export { getEngine, settings };
 
@@ -134,6 +135,12 @@ setReviewAvailable(() => !!S.game);
 const rewardsApi = initRewardsPage({ show, openYear, shareCard, pushPanel });
 onShow('rewards', () => rewardsApi.open());
 initRewards().then(() => { initChip(show); initPushSync(); });
+// Eigene Studien (Kapitel, Varianten, Kommentare, Pfeile)
+const studiesApi = initStudies({
+  currentGame: () => (S.game ? { pgn: S.game.pgn, name: `${S.game.white.name} – ${S.game.black.name}` } : null),
+  openGame: async pgn => { await loadGame(gameFromPgn(pgn)); show('review'); },
+});
+onShow('studies', () => studiesApi.open());
 initExportButton({ game: () => S.game, evals: () => S.evals, rv: () => S.rv, fen: curFen, flipped: () => S.orient === 'black' });
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben
