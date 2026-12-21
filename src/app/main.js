@@ -13,6 +13,7 @@ import { initTrain } from './train.js';
 import { initOpenings } from './openings.js';
 import { initPath } from './path.js';
 import { initProgress } from './progress.js';
+import { initProfile } from './profile/view.js';
 import { explainBox } from './explain.js';
 
 const DEPTHS = [
@@ -68,7 +69,7 @@ export const settings = () => ({ depth: S.depth, kind: S.engineKind });
 
 // ---------- Ansichten ----------
 function show(view) {
-  for (const v of ['start', 'review', 'stats', 'train', 'path', 'progress', 'openings']) $(`#view-${v}`).hidden = v !== view;
+  for (const v of ['start', 'review', 'stats', 'train', 'path', 'progress', 'openings', 'profile']) $(`#view-${v}`).hidden = v !== view;
   $$('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   if (view === 'review') requestAnimationFrame(() => { cg?.redrawAll(); renderGraph(); });
   if (view === 'stats') statsApi.open();
@@ -76,6 +77,7 @@ function show(view) {
   if (view === 'openings') openApi.show();
   if (view === 'path') pathApi.open();
   if (view === 'progress') progressApi.open();
+  if (view === 'profile') profileApi.open();
   document.body.dataset.view = view;
 }
 $$('.navbtn').forEach(b => b.onclick = () => show(b.dataset.view));
@@ -813,6 +815,7 @@ const trainApi = initTrain({
 
 const pathApi = initPath({});
 const progressApi = initProgress();
+const profileApi = initProfile({ openings: () => S.openings, train: () => show('train') });
 
 // Onboarding: Name eingeben → Partien laden und automatisch analysieren → danach Training
 document.addEventListener('afterchess:auto', async e => {
