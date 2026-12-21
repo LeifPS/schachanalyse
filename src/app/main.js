@@ -14,6 +14,7 @@ import { initOpenings } from './openings.js';
 import { initPath } from './path.js';
 import { initProgress } from './progress.js';
 import { explainBox } from './explain.js';
+import { initAccount } from './sync.js';
 
 const DEPTHS = [
   { d: 14, name: 'Schnell', note: 'max. 0,4 s pro Stellung' },
@@ -812,6 +813,7 @@ const trainApi = initTrain({
 });
 
 const pathApi = initPath({});
+initAccount();
 const progressApi = initProgress();
 
 // Onboarding: Name eingeben → Partien laden und automatisch analysieren → danach Training

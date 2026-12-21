@@ -11,6 +11,10 @@
     "bindings": [{ "name": "BRAKE", "class_name": "CostBrake" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CostBrake"] }],
+  // Konten und Geräte-Abgleich: D1-Datenbank anlegen (npx wrangler d1 create afterchess),
+  // dann den folgenden Block mit der ausgegebenen database_id einkommentieren.
+  // Ohne Binding läuft die App im Gastmodus weiter. Tabellen entstehen automatisch.
+  // "d1_databases": [{ "binding": "DB", "database_name": "afterchess", "database_id": "HIER-DIE-ID" }],
   "vars": { "BUDGET_USD": "0.05" },
   "observability": { "enabled": true }
 }

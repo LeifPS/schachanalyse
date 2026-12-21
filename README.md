@@ -31,3 +31,33 @@ Deploy: `npx wrangler deploy` (bzw. automatisch über Cloudflare Workers Builds)
 - **Erklärungen mit Haiku**: Worker-Route `/api/explain`. Der Schlüssel liegt als Secret `API_KEY` im Worker.
   Eine Durable Object (`CostBrake`) zählt die geschätzten Kosten mit und sperrt ab `BUDGET_USD` (Standard 0,05 US-Dollar, in `wrangler.jsonc`).
   Zum Zurücksetzen oder Erhöhen `BUDGET_USD` anheben und neu deployen.
+
+## Konten und Geräte-Abgleich
+
+Ohne Anmeldung läuft alles wie bisher im **Gastmodus**: Daten bleiben nur im Browser (localStorage/IndexedDB).
+Mit Konto (Name + Passwort, optional mit chess.com-Name verknüpft) werden Training, Lernpfad, Eröffnungen,
+zuletzt analysierte Partien, Fehler-Merkmale je Partie, bezahlte Haiku-Erklärungen und Einstellungen
+über den Worker auf alle Geräte verteilt. Engine-Bewertungen bleiben lokal (groß, jederzeit neu berechenbar).
+
+- Server: `src/accounts.js` (Routen `/api/account/*`, `/api/sync`), Tabellen in `src/schema.js`, Speicher: Cloudflare D1.
+- App: `src/app/sync.js` (Konto-Dialog, Abgleich). Welche Daten abgeglichen werden und wie zwei Stände
+  zusammengeführt werden, steht in `src/sync-merge.js` (von Worker und App gemeinsam genutzt).
+- Abgleich: Jede Änderung wird vorgemerkt und nach wenigen Sekunden hochgeladen; beim Öffnen, beim Zurückkehren
+  in den Tab und alle 5 Minuten werden neue Daten abgeholt. Fortschritt (Training, Eröffnungen, Lernpfad,
+  „Zuletzt analysiert“) wird zusammengeführt statt überschrieben, alles andere gilt „neuester Stand gewinnt“.
+  Gast-Daten werden bei der ersten Anmeldung ins Konto übernommen.
+- chess.com-Bestätigung: Die App zeigt einen Code (`afterchess-xxxxxx`), der kurz im chess.com-Profil unter „Ort“
+  stehen muss. Der Worker prüft das über die öffentliche chess.com-API.
+- Sicherheit: Passwörter mit PBKDF2-SHA256 (100 000 Runden), Sitzungs-Token nur als Hash gespeichert (180 Tage gültig),
+  Bremse nach 10 Fehlversuchen je Name (15 Minuten) und 10 neuen Konten je IP und Stunde. Keine E-Mail, daher keine
+  Passwort-Wiederherstellung. Konto löschen entfernt alle Server-Daten.
+
+**Einrichten (einmalig):**
+
+1. `npx wrangler d1 create afterchess` (oder im Cloudflare-Dashboard unter Storage & Databases → D1 → Create).
+2. In `wrangler.jsonc` den vorbereiteten `d1_databases`-Block einkommentieren und die ausgegebene `database_id` eintragen.
+3. Deployen. Die Tabellen werden beim ersten Aufruf automatisch angelegt.
+
+Solange das Binding `DB` fehlt, ist der Konto-Knopf ausgeblendet und die App läuft im Gastmodus.
+
+Tests: `npm test` (Node 22+, nutzt `node:sqlite` als D1-Ersatz).

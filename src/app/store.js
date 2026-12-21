@@ -1,7 +1,11 @@
 // Speicher: kleine Metadaten in localStorage, Analysen in IndexedDB
 const LS = 'schachanalyse:';
 export function lsGet(k, def) { try { const v = localStorage.getItem(LS + k); return v == null ? def : JSON.parse(v); } catch { return def; } }
-export function lsSet(k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch {} }
+export function lsSet(k, v, quiet) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch {} if (!quiet) syncHook?.('ls:' + k); }
+
+// Geräte-Abgleich (sync.js) erfährt hier von jeder Änderung; `quiet` = vom Abgleich selbst geschrieben
+let syncHook = null;
+export function setSyncHook(fn) { syncHook = fn; }
 
 let dbp;
 function db() {
@@ -19,11 +23,12 @@ export async function idbGet(key) {
     return await new Promise((res, rej) => { const q = d.transaction('analyses').objectStore('analyses').get(key); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
   } catch { return undefined; }
 }
-export async function idbSet(key, val) {
+export async function idbSet(key, val, quiet) {
   try {
     const d = await db();
     await new Promise((res, rej) => { const t = d.transaction('analyses', 'readwrite'); t.objectStore('analyses').put(val, key); t.oncomplete = res; t.onerror = () => rej(t.error); });
-  } catch {}
+  } catch { return; }
+  if (!quiet) syncHook?.('idb:' + key);
 }
 
 // Alle Einträge, deren Schlüssel mit `prefix` beginnt: [[key, value], …]
