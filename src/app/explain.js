@@ -47,9 +47,22 @@ export function factsFor(t) {
 
 // Alle Züge, die in einer Antwort vorkommen dürfen (ohne Schach-/Mattzeichen)
 const strip = s => s.replace(/[+#]/g, '');
+// Erlaubt ist jeder legale Zug in einer Stellung, die in den Fakten vorkommt
+// (Ausgangsstellung, nach dem gespielten Zug, entlang der beiden Linien).
+// Erfundene oder unmögliche Züge fallen damit weiterhin durch.
 export function allowedMoves(t) {
   const m = material(t);
-  return new Set([...m.best, m.played, ...m.refut].map(strip));
+  const set = new Set([...m.best, m.played, ...m.refut].map(strip));
+  const add = fen => { try { for (const x of new Chess(fen).moves()) set.add(strip(x)); } catch {} };
+  const walk = (fen, ucis) => {
+    add(fen);
+    const c = new Chess(fen);
+    for (const u of (ucis || []).slice(0, 6)) { try { c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); } catch { break; } add(c.fen()); }
+  };
+  walk(t.fen, t.bestPv?.length ? t.bestPv : [t.best]);
+  const fa = after(t.fen, t.uci);
+  if (fa) walk(fa, t.refut);
+  return set;
 }
 const SAN_RE = /(?<![A-Za-zÄÖÜäöüß])(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|O-O(?:-O)?)(?:=[QRBN])?[+#]?/g;
 // Nennt der Text einen Zug, der nicht in den Fakten steht? Dann ist er unbrauchbar.
@@ -95,7 +108,7 @@ export async function explain(gid, t) {
     if (r.status === 402) return { text: fallbackText(t), source: 'standard', note: 'Das Haiku-Budget ist aufgebraucht.', budget: d };
     if (!r.ok) return { text: fallbackText(t), source: 'standard', note: d.message || 'Haiku ist gerade nicht erreichbar.' };
     const bad = invalidMoves(d.text || '', allowedMoves(t));
-    if (!d.text || bad.length) out = { text: fallbackText(t), source: 'standard', note: 'Haikus Antwort nannte unbekannte Züge und wurde verworfen.', budget: d };
+    if (!d.text || bad.length) out = { text: fallbackText(t), source: 'standard', note: `Haiku nannte nicht passende Züge (${bad.slice(0, 3).join(', ')}) und wurde verworfen.`, budget: d };
     else out = { text: d.text, source: 'haiku', cost: d.cost, budget: d };
   } catch {
     return { text: fallbackText(t), source: 'standard', note: 'Keine Verbindung zu Haiku.' };

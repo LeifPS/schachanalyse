@@ -113,7 +113,7 @@ export function initTrain(api) {
       <div class="boardcol"><div class="boardbox"><div id="tboard" class="cg-wrap-host"></div></div></div>
       <aside class="panel tpanel"><div id="tinfo"></div></aside></div>`;
     T.cg = Chessground($('#tboard'), {
-      coordinates: true, animation: { enabled: true, duration: 200 },
+      coordinates: false, animation: { enabled: true, duration: 200 },
       highlight: { lastMove: true, check: true },
       movable: { free: false, showDests: true, events: { after: (o, d) => answer(o, d) } },
       premovable: { enabled: false },

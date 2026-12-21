@@ -6,14 +6,22 @@ import { $, $$, esc } from './ui.js';
 import { lsGet, lsSet, idbList } from './store.js';
 
 export const THEMES = [
-  { id: 'hangingPiece', name: 'Hängende Figuren', icon: '◉', desc: 'Ungedeckte Figuren erkennen und kassieren.', motifs: ['haengend', 'figur_verpasst'] },
-  { id: 'fork', name: 'Gabeln', icon: 'Ψ', desc: 'Ein Zug, zwei Ziele.', motifs: ['gabel_erlaubt', 'gabel_verpasst'] },
-  { id: 'pin', name: 'Fesselungen', icon: '⌁', desc: 'Figuren, die sich nicht bewegen dürfen.', motifs: ['fesselung_verpasst'] },
-  { id: 'skewer', name: 'Spieße', icon: '➶', desc: 'Die wertvolle Figur zuerst, dahinter wartet die Beute.', motifs: [] },
-  { id: 'discoveredAttack', name: 'Abzugsangriffe', icon: '❯', desc: 'Eine Figur weicht, die dahinter schlägt zu.', motifs: [] },
-  { id: 'deflection', name: 'Ablenkung', icon: '↯', desc: 'Den Verteidiger weglocken.', motifs: [] },
-  { id: 'backRankMate', name: 'Grundreihenmatt', icon: '▭', desc: 'Der König sitzt hinter eigenen Bauern fest.', motifs: ['grundreihe'] },
-  { id: 'mateIn2', name: 'Matt in 2', icon: '♚', desc: 'Matt in zwei Zügen finden.', motifs: ['matt_verpasst', 'matt_erlaubt'] },
+  { id: 'hangingPiece', name: 'Hängende Figuren', icon: '◉', color: '#58cc02', desc: 'Ungedeckte Figuren erkennen und kassieren.', motifs: ['haengend', 'figur_verpasst'],
+    tip: 'Prüfe vor jedem Zug: Welche Figuren stehen ungedeckt? Zähle Angreifer und Verteidiger. Eine Figur, die niemand schützt, ist Beute.' },
+  { id: 'fork', name: 'Gabeln', icon: 'Ψ', color: '#1cb0f6', desc: 'Ein Zug, zwei Ziele.', motifs: ['gabel_erlaubt', 'gabel_verpasst'],
+    tip: 'Eine Gabel greift zwei Ziele auf einmal an, der Gegner kann nur eins retten. Springer sind die besten Gabler. Besonders stark: Schach plus eine Figur.' },
+  { id: 'pin', name: 'Fesselungen', icon: '⌁', color: '#ce82ff', desc: 'Figuren, die sich nicht bewegen dürfen.', motifs: ['fesselung_verpasst'],
+    tip: 'Bei einer Fesselung darf die Figur nicht ziehen, sonst fällt dahinter etwas Wertvolleres. Greife die gefesselte Figur gleich noch einmal an.' },
+  { id: 'skewer', name: 'Spieße', icon: '➶', color: '#ff9600', desc: 'Die wertvolle Figur zuerst, dahinter wartet die Beute.', motifs: [],
+    tip: 'Beim Spieß steht die wertvolle Figur vorn und muss weichen. Danach fällt, was dahinter steht. Das Gegenteil der Fesselung.' },
+  { id: 'discoveredAttack', name: 'Abzugsangriffe', icon: '❯', color: '#ff4b4b', desc: 'Eine Figur weicht, die dahinter schlägt zu.', motifs: [],
+    tip: 'Ziehe eine Figur weg und gib dahinter Dame, Turm oder Läufer freie Bahn. Am stärksten ist es, wenn der Zug der ersten Figur selbst droht.' },
+  { id: 'deflection', name: 'Ablenkung', icon: '↯', color: '#2b70c9', desc: 'Den Verteidiger weglocken.', motifs: [],
+    tip: 'Frage dich: Wer verteidigt das Ziel? Locke diesen Verteidiger mit einem Opfer oder Schach weg von seiner Aufgabe.' },
+  { id: 'backRankMate', name: 'Grundreihenmatt', icon: '▭', color: '#00cd9c', desc: 'Der König sitzt hinter eigenen Bauern fest.', motifs: ['grundreihe'],
+    tip: 'Steht der König hinter drei Bauern, hat er keine Fluchtfelder. Ein Turm oder eine Dame auf der Grundreihe ist dann Matt. Schaffe auch für den eigenen König ein Luftloch.' },
+  { id: 'mateIn2', name: 'Matt in 2', icon: '♚', color: '#ffc800', desc: 'Matt in zwei Zügen finden.', motifs: ['matt_verpasst', 'matt_erlaubt'],
+    tip: 'Suche zuerst alle Schachs. Oft ist der erste Zug ein stiller Zug, der jede Verteidigung nimmt, und das Matt folgt.' },
 ];
 const LESSON = 5, HEARTS = 3;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -26,7 +34,7 @@ async function puzzles() {
 
 export function initPath(api) {
   const root = $('#path');
-  const P = lsGet('path', { done: {}, xp: 0, streak: 0, last: '', dayCount: 0 });
+  const P = lsGet('path', { done: {}, xp: 0, streak: 0, last: '', dayCount: 0, seenIntro: {} });
   const save = () => lsSet('path', P);
   let L = null; // laufende Lektion
   let cg = null;
@@ -43,25 +51,42 @@ export function initPath(api) {
   }
 
   // ---------- Pfad ----------
+  const ROW = 96, NODE = 68, OFF = [0, 52, 78, 52, 0, -52, -78, -52];
+  const LOCK = '<svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
+  const STAR = '<svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6 6.6 19.5l1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
+
+  function drawLines() {
+    $$('#path .unitpath').forEach(box => {
+      const w = box.clientWidth || 340, n = +box.dataset.n, cur = +box.dataset.cur;
+      const pts = Array.from({ length: n }, (_, k) => [w / 2 + OFF[k % 8], 20 + NODE / 2 + k * ROW]);
+      const curve = (arr) => arr.map((p, i) => i === 0 ? `M${p[0]} ${p[1]}` : `C${arr[i - 1][0]} ${(arr[i - 1][1] + p[1]) / 2} ${p[0]} ${(arr[i - 1][1] + p[1]) / 2} ${p[0]} ${p[1]}`).join(' ');
+      box.querySelector('svg').innerHTML = `<path d="${curve(pts)}" class="pl-bg"/>` + (cur > 0 ? `<path d="${curve(pts.slice(0, cur + 1))}" class="pl-fg"/>` : '');
+    });
+  }
+
   async function overview() {
     L = null;
     const data = await puzzles();
     const focus = await focusTheme();
     const streakOn = P.last === today() || P.last === new Date(Date.now() - 864e5).toISOString().slice(0, 10);
     const lessons = id => Math.floor((data.themes[id]?.length || 0) / LESSON);
-    root.innerHTML = `<div class="tpad">
-      <div class="thead"><div><h1>Lernpfad</h1><p class="muted">Aufgaben aus echten Partien, Thema für Thema. Jede Lektion hat fünf Aufgaben und drei Herzen.</p></div>
-        <div class="tstats"><div class="tstat"><b>${streakOn ? P.streak : 0}</b><span>Tage in Serie</span></div><div class="tstat"><b>${P.xp}</b><span>XP</span></div></div></div>
+    root.innerHTML = `<div class="pathpage">
+      <div class="pathtop"><div class="ptstat" title="Tage in Serie"><i>🔥</i><b>${streakOn ? P.streak : 0}</b></div><div class="ptstat" title="XP"><i>⚡</i><b>${P.xp}</b></div></div>
       ${THEMES.map((th, ti) => {
         const n = lessons(th.id), done = Math.min(P.done[th.id] || 0, n);
-        return `<div class="card pth${focus === th.id ? ' focus' : ''}" style="animation-delay:${ti * 40}ms">
-          <div class="pthhead"><span class="pthicon">${th.icon}</span><div><h3>${esc(th.name)}${focus === th.id ? ' <span class="tag warn">Fokus der Woche</span>' : ''}</h3><p class="muted small">${esc(th.desc)} · ${done} von ${n} Lektionen</p></div></div>
-          <div class="pthnodes">${Array.from({ length: n }, (_, k) => {
-            const st = k < done ? 'done' : k === done ? 'cur' : 'lock';
-            return `<button class="node ${st}" data-t="${th.id}" data-k="${k}" ${st === 'lock' ? 'disabled' : ''} style="margin-left:${[0, 18, 30, 18][k % 4]}px" title="Lektion ${k + 1}">${st === 'done' ? '✓' : k + 1}</button>`;
-          }).join('')}</div></div>`;
+        const nodes = Array.from({ length: n }, (_, k) => {
+          const st = k < done ? 'done' : k === done ? 'cur' : 'lock';
+          const x = `calc(50% + ${OFF[k % 8]}px - ${NODE / 2}px)`;
+          return `<button class="pnode ${st}" data-t="${th.id}" data-k="${k}" ${st === 'lock' ? 'disabled' : ''} style="left:${x};top:${20 + k * ROW}px;animation-delay:${Math.min(k, 8) * 45}ms" aria-label="Lektion ${k + 1}">${st === 'done' ? STAR : st === 'cur' ? '▶' : LOCK}${st === 'cur' ? '<span class="startbub">START</span>' : ''}</button>`;
+        }).join('');
+        return `<section class="unit" style="--uc:${th.color}">
+          <div class="unitbanner${focus === th.id ? ' focus' : ''}"><div><small>EINHEIT ${ti + 1}${focus === th.id ? ' · FOKUS DER WOCHE' : ''}</small><h2>${esc(th.name)}</h2><p>${esc(th.desc)}</p></div><div class="unitprog"><b>${done}</b>/${n}</div></div>
+          <div class="unitpath" data-n="${n}" data-cur="${done}" style="height:${n * ROW + 40}px"><svg class="unitsvg"></svg>${nodes}</div>
+        </section>`;
       }).join('')}</div>`;
-    $$('#path .node:not(:disabled)').forEach(b => b.onclick = () => startLesson(b.dataset.t, +b.dataset.k));
+    $$('#path .pnode:not(:disabled)').forEach(b => b.onclick = () => startLesson(b.dataset.t, +b.dataset.k));
+    requestAnimationFrame(() => { drawLines(); const c = $('#path .pnode.cur'); c?.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    if (!overview.ro) { overview.ro = new ResizeObserver(() => drawLines()); overview.ro.observe(root); }
   }
 
   // ---------- Lektion ----------
@@ -73,12 +98,19 @@ export function initPath(api) {
       <div class="boardcol"><div class="boardbox"><div id="pboard" class="cg-wrap-host"></div></div></div>
       <aside class="panel tpanel"><div id="pinfo"></div></aside></div>`;
     cg = Chessground($('#pboard'), {
-      coordinates: true, animation: { enabled: true, duration: 220 }, highlight: { lastMove: true, check: true },
+      coordinates: false, animation: { enabled: true, duration: 220 }, highlight: { lastMove: true, check: true },
       movable: { free: false, showDests: true, events: { after: (o, d) => userMove(o, d) } }, premovable: { enabled: false },
       drawable: { enabled: true, visible: true, brushes: { best: { key: 'best', color: '#81b64c', opacity: 0.9, lineWidth: 11 } } },
     });
     new ResizeObserver(() => cg?.redrawAll()).observe($('#pboard'));
+    if (k === 0 && !P.seenIntro?.[theme]) return intro();
     loadPuzzle();
+  }
+
+  function intro() {
+    const th = THEMES.find(t => t.id === L.theme);
+    $('#pinfo').innerHTML = `<div class="tpanelin"><div class="pthead2"><span>${esc(th.name)}</span></div><div class="introicon" style="--uc:${th.color}">${th.icon}</div><p class="tq">So geht das Thema</p><p>${esc(th.tip)}</p><div class="row" style="margin-top:16px"><button class="btn primary" id="pGo">Los geht’s</button></div></div>`;
+    $('#pGo').onclick = () => { (P.seenIntro ||= {})[L.theme] = true; save(); loadPuzzle(); };
   }
 
   const dests = fen => { const c = new Chess(fen), m = new Map(); for (const mv of c.moves({ verbose: true })) { if (!m.has(mv.from)) m.set(mv.from, []); m.get(mv.from).push(mv.to); } return m; };
@@ -88,7 +120,7 @@ export function initPath(api) {
     const [id, fen, moves, rating] = L.list[L.idx];
     L.chess = new Chess(fen);
     L.moves = moves.split(' ');
-    L.ply = 0; L.firstTry = true; L.busy = true; L.done = false; L.msg = '';
+    L.ply = 0; L.firstTry = true; L.busy = true; L.done = false; L.msg = ''; L.hint = false;
     cg.set({ fen, orientation: L.chess.turn() === 'w' ? 'black' : 'white', turnColor: L.chess.turn() === 'w' ? 'white' : 'black', movable: { color: undefined }, lastMove: undefined, drawable: { shapes: [] }, check: false });
     info();
     // Der Gegner macht den ersten Zug, danach bist du dran
@@ -156,8 +188,10 @@ export function initPath(api) {
     else if (L.done) {
       const last = L.idx + 1 >= L.list.length;
       body = `<div class="tmsg good pop">${esc(L.msg)}</div><div class="row" style="margin-top:16px"><button class="btn primary" id="pNext">${last ? 'Lektion abschließen' : 'Weiter'}</button></div>`;
-    } else body = `<p class="tq">${L.chess.turn() === 'w' ? 'Weiß' : 'Schwarz'} ist am Zug.</p><p class="muted small">${L.busy ? 'Der Gegner zieht …' : `Finde ${L.moves.length - L.ply > 2 ? 'die Zugfolge' : 'den besten Zug'}.`}</p>${L.msg ? `<div class="tmsg bad">${esc(L.msg)}</div>` : ''}`;
+    } else body = `<p class="tq">${L.chess.turn() === 'w' ? 'Weiß' : 'Schwarz'} ist am Zug.</p><p class="muted small">${L.busy ? 'Der Gegner zieht …' : `Finde ${L.moves.length - L.ply > 2 ? 'die Zugfolge' : 'den besten Zug'}.`}</p>${L.msg ? `<div class="tmsg bad">${esc(L.msg)}</div>` : ''}${L.hint ? `<div class="tmsg hint">Tipp: ${esc(th.tip)}</div>` : ''}<div class="row" style="margin-top:14px"><button class="btn ghost" id="pHint" ${L.hint ? 'disabled' : ''}>Tipp</button><button class="btn ghost" id="pQuit">Beenden</button></div>`;
     $('#pinfo').innerHTML = `<div class="tpanelin"><div class="pthead2"><span>${esc(th.name)} · Lektion ${L.k + 1}</span><span class="hearts">${hearts}</span></div><div class="tdots">${dots}</div><div class="tcount muted small">Aufgabe ${L.idx + 1} von ${L.list.length} · Schwierigkeit ${rating}</div>${body}</div>`;
+    $('#pHint')?.addEventListener('click', () => { L.hint = true; info(); });
+    $('#pQuit')?.addEventListener('click', overview);
     $('#pNext')?.addEventListener('click', () => { L.idx++; L.idx >= L.list.length ? finish() : loadPuzzle(); });
     $('#pRetry')?.addEventListener('click', () => startLesson(L.theme, L.k));
     $('#pBack')?.addEventListener('click', overview);
