@@ -32,6 +32,8 @@ import { loadProfile as loadTrainingProfile } from './training/profile.js';
 import { rankThemes } from './training/plan.js';
 import { initRepertoire } from './repertoire/view.js';
 import { initExplorerPage, initReviewTab } from './explorer/view.js';
+import * as explorer from './explorer/index.js';
+import { setExplorer } from './repertoire/explorer-bridge.js';
 import { onUserMove } from './review/control.js';
 import { curFen } from './review/board.js';
 
@@ -95,7 +97,8 @@ onShow('play', () => playApi.open());
 setExtraRecords(extraProfileRecords);
 const puzzlesApi = initPuzzles({ profile: () => loadTrainingProfile(), ranking: async () => rankThemes(await loadTrainingProfile()) });
 onShow('puzzles', () => puzzlesApi.open());
-// Explorer: eigene Seite und Reiter im Analysebrett
+// Explorer: eigene Seite und Reiter im Analysebrett; die Repertoire-Werkstatt nutzt sein Buch
+setExplorer(explorer);
 const explorerApi = initExplorerPage({ openings: () => S.openings, show });
 onShow('explorer', () => explorerApi.open());
 initReviewTab({
