@@ -40,6 +40,7 @@ export function initOpenings() {
     O.d = null;
     root.innerHTML = '<div class="tpad"><p class="muted">Lade Eröffnungen …</p></div>';
     await load();
+    if (O.pending) { const [l, side] = O.pending; O.pending = null; return startDrill(l, side, []); }
     const dueKeys = due();
     const lineByKey = new Map();
     for (const l of O.lines) for (const s of ['w', 'b']) lineByKey.set(lkey(l, s), [l, s]);
@@ -151,5 +152,6 @@ export function initOpenings() {
     $('#oHome').onclick = overview;
   }
 
-  return { show: overview };
+  // drill: beim nächsten Öffnen direkt diese Linie üben (für den Tagesplan)
+  return { show: overview, drill(l, side) { O.pending = [l, side]; } };
 }

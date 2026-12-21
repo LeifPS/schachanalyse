@@ -3,7 +3,9 @@
 import { Chessground } from '@lichess-org/chessground';
 import { Chess } from 'chess.js';
 import { $, $$, esc } from './ui.js';
-import { lsGet, lsSet, idbList } from './store.js';
+import { lsGet, lsSet } from './store.js';
+import { loadProfile } from './training/profile.js';
+import { rankThemes } from './training/plan.js';
 
 export const THEMES = [
   { id: 'hangingPiece', name: 'Hängende Figuren', icon: '◉', color: '#58cc02', desc: 'Ungedeckte Figuren erkennen und kassieren.', motifs: ['haengend', 'figur_verpasst'],
@@ -39,15 +41,9 @@ export function initPath(api) {
   let L = null; // laufende Lektion
   let cg = null;
 
-  async function focusTheme() {
-    const recs = await idbList('tags|');
-    const n = {};
-    for (const [, r] of recs) if (r?.side) for (const t of r.tags || []) {
-      const th = THEMES.find(x => x.motifs.includes(t.motif));
-      if (th) n[th.id] = (n[th.id] || 0) + 1;
-    }
-    const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
-    return top ? top[0] : null;
+  // Reihenfolge der Einheiten nach deinen eigenen Schwächen (siehe training/plan.js)
+  async function ranking() {
+    try { return rankThemes(await loadProfile()); } catch { return []; }
   }
 
   // ---------- Pfad ----------
@@ -67,12 +63,16 @@ export function initPath(api) {
   async function overview() {
     L = null;
     const data = await puzzles();
-    const focus = await focusTheme();
+    const rank = await ranking();
+    const focus = rank[0]?.share > 0 ? rank[0].id : null;
+    const pos = id => { const k = rank.findIndex(r => r.id === id); return k < 0 ? 99 : k; };
+    // Angefangene Einheiten bleiben vorn, danach die nach deinen Schwächen
+    const order = THEMES.slice().sort((a, b) => ((P.done[b.id] || 0) > 0) - ((P.done[a.id] || 0) > 0) || pos(a.id) - pos(b.id));
     const streakOn = P.last === today() || P.last === new Date(Date.now() - 864e5).toISOString().slice(0, 10);
     const lessons = id => Math.floor((data.themes[id]?.length || 0) / LESSON);
     root.innerHTML = `<div class="pathpage">
       <div class="pathtop"><div class="ptstat" title="Tage in Serie"><i>🔥</i><b>${streakOn ? P.streak : 0}</b></div><div class="ptstat" title="XP"><i>⚡</i><b>${P.xp}</b></div></div>
-      ${THEMES.map((th, ti) => {
+      ${order.map((th, ti) => {
         const n = lessons(th.id), done = Math.min(P.done[th.id] || 0, n);
         const nodes = Array.from({ length: n }, (_, k) => {
           const st = k < done ? 'done' : k === done ? 'cur' : 'lock';
@@ -80,7 +80,7 @@ export function initPath(api) {
           return `<button class="pnode ${st}" data-t="${th.id}" data-k="${k}" ${st === 'lock' ? 'disabled' : ''} style="left:${x};top:${20 + k * ROW}px;animation-delay:${Math.min(k, 8) * 45}ms" aria-label="Lektion ${k + 1}">${st === 'done' ? STAR : st === 'cur' ? '▶' : LOCK}${st === 'cur' ? '<span class="startbub">START</span>' : ''}</button>`;
         }).join('');
         return `<section class="unit" style="--uc:${th.color}">
-          <div class="unitbanner${focus === th.id ? ' focus' : ''}"><div><small>EINHEIT ${ti + 1}${focus === th.id ? ' · FOKUS DER WOCHE' : ''}</small><h2>${esc(th.name)}</h2><p>${esc(th.desc)}</p></div><div class="unitprog"><b>${done}</b>/${n}</div></div>
+          <div class="unitbanner${focus === th.id ? ' focus' : ''}"><div><small>EINHEIT ${ti + 1}${focus === th.id ? ' · DEINE GRÖSSTE SCHWÄCHE' : ''}</small><h2>${esc(th.name)}</h2><p>${esc(th.desc)}</p></div><div class="unitprog"><b>${done}</b>/${n}</div></div>
           <div class="unitpath" data-n="${n}" data-cur="${done}" style="height:${n * ROW + 40}px"><svg class="unitsvg"></svg>${nodes}</div>
         </section>`;
       }).join('')}</div>`;

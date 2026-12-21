@@ -21,6 +21,9 @@ import { initSettings } from './pages/settings.js';
 import { initHome } from './pages/home.js';
 import { initAccount } from './sync.js';
 import { initProfile } from './profile/view.js';
+import { initToday } from './today.js';
+import { setProfileSource } from './training/profile.js';
+import { cachedProfile, toTrainingProfile } from './profile/index.js';
 
 export { getEngine, settings };
 
@@ -41,6 +44,13 @@ const trainApi = initTrain({
 const pathApi = initPath({});
 initAccount();
 const progressApi = initProgress();
+const todayApi = initToday({
+  mistakesDue: () => trainApi.dueCount(),
+  openMistakes: () => { trainApi.autostart(); show('train'); },
+  openDrill: (line, side) => { openApi.drill(line, side); show('openings'); },
+});
+// Der Tagesplan nutzt das chess.com-Spielerprofil, sobald es berechnet ist; sonst die lokal analysierten Partien
+setProfileSource(async () => toTrainingProfile(await cachedProfile()));
 const profileApi = initProfile({ openings: () => S.openings, train: () => show('train') });
 
 onShow('review', () => requestAnimationFrame(() => { cg?.redrawAll(); renderGraph(); }));
@@ -50,6 +60,7 @@ onShow('openings', () => openApi.show());
 onShow('path', () => pathApi.open());
 onShow('progress', () => progressApi.open());
 onShow('profile', () => profileApi.open());
+onShow('today', () => todayApi.open());
 setReviewAvailable(() => !!S.game);
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben
@@ -72,5 +83,5 @@ initRouter();
 document.addEventListener('afterchess:auto', async e => {
   show('stats');
   const ok = await statsApi.auto(e.detail);
-  if (ok) show('train');
+  if (ok) show('today');
 });

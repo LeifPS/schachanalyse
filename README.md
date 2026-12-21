@@ -51,6 +51,7 @@ GitHub Actions (`.github/workflows/ci.yml`) führt bei jedem Push und Pull Reque
 
 ## Lernfunktionen
 
+- **Heute**: persönlicher Tagesplan aus chess.com-Wertung, eigenen Fehlern und Repertoire: Fehler wiederholen, Taktik zur größten Schwäche, eine Eröffnungslinie, eine Herausforderung. Die Schwierigkeit folgt einer eigenen Trainings-Wertung. Logik in `src/app/training/` (Profil-Schnittstelle in `profile.js`, austauschbar über `setProfileSource`), Tests mit `npm test`.
 - **Training**: eigene Fehler als Aufgaben, Wiederholung nach 1, 3, 7, 21, 60 Tagen (lokal im Browser).
 - **Lernpfad**: Taktikaufgaben nach Themen aus der Lichess-Aufgaben-Datenbank (CC0, `public/puzzles.json`).
 - **Spielerprofil** (`src/app/profile/`): lädt alle chess.com-Partien eines Spielers (Monatsarchive, abgeschlossene Monate bleiben im Browser gespeichert) und rechnet daraus Wertungsverläufe je Modus, Eröffnungsrepertoire mit Varianten und Leistung, Fehlermotive aus den eigenen Stockfish-Analysen, Zeitnot, Tageszeit, Tilt, Stärken und Schwächen. `trainingFocus(profil)` liefert die Schwerpunkte fürs Training; jede Neuberechnung löst das Ereignis `afterchess:profile` aus, „üben“ löst `afterchess:train` aus.
