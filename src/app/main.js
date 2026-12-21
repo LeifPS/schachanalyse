@@ -36,6 +36,9 @@ import * as explorer from './explorer/index.js';
 import { setExplorer } from './repertoire/explorer-bridge.js';
 import { onUserMove } from './review/control.js';
 import { curFen } from './review/board.js';
+import { initRewards } from './rewards/index.js';
+import { initRewardsPage } from './rewards/view.js';
+import { initChip } from './rewards/chip.js';
 
 export { getEngine, settings };
 
@@ -108,6 +111,11 @@ initReviewTab({
   onPosition: fn => document.addEventListener('afterchess:position', () => fn()),
 });
 setReviewAvailable(() => !!S.game);
+
+// Erfolge: XP, Level, Tagesziel, Serie, Abzeichen (beobachtet den Speicher, vergibt XP für alles)
+const rewardsApi = initRewardsPage({ show });
+onShow('rewards', () => rewardsApi.open());
+initRewards().then(() => initChip(show));
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben
 new MutationObserver(() => {
