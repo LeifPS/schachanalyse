@@ -1,0 +1,47 @@
+{
+ "id": "turm-hinter-freibauer",
+ "title": "Türme gehören hinter Freibauern",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Siegbert Tarrasch: **Türme gehören hinter die Freibauern**, hinter die eigenen wie hinter die gegnerischen. Von hinten wird der Turm mit jedem Bauernzug aktiver. Steht er vor dem Bauern, wird er immer passiver.",
+   "arrows": [
+    "a1a5"
+   ],
+   "fen": "r7/5pk1/6p1/P7/8/6P1/5PK1/R7 w - - 0 1",
+   "title": "Die Regel"
+  },
+  {
+   "type": "quiz",
+   "text": "Wo steht der weiße Turm am besten?",
+   "options": [
+    {
+     "t": "Hinter dem Bauern auf der a-Linie (wie jetzt).",
+     "ok": true,
+     "why": "Richtig. Er schiebt den Bauern und bindet den schwarzen Turm."
+    },
+    {
+     "t": "Vor dem Bauern auf a8.",
+     "ok": false,
+     "why": "Dort blockiert er den eigenen Bauern, und der weiße König muss ihn befreien."
+    },
+    {
+     "t": "Auf der 7. Reihe, um Bauern zu holen.",
+     "ok": false,
+     "why": "Das kann später gut sein, aber der Freibauer ist die Hauptsache."
+    }
+   ],
+   "fen": "r7/5pk1/6p1/P7/8/6P1/5PK1/R7 w - - 0 1"
+  },
+  {
+   "type": "info",
+   "text": "Bei Schwarz ist es umgekehrt schwer: Sein Turm muss **vor** dem Bauern bleiben und wird passiv. Der a-Bauer bindet ihn.",
+   "fen": "r7/P4pk1/6p1/8/8/6P1/5PK1/R7 b - - 0 1",
+   "title": "Der passive Turm"
+  }
+ ],
+ "takeaways": [
+  "Türme hinter Freibauern, eigene wie fremde.",
+  "Ein Turm vor dem Bauern wird passiv."
+ ]
+}

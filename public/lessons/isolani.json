@@ -1,0 +1,59 @@
+{
+ "id": "isolani",
+ "title": "Der isolierte Damenbauer",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Ein **Isolani** hat keine Nachbarbauern auf den Linien daneben. Kein Bauer kann ihn schützen. Der isolierte **Damenbauer** (d-Bauer) ist der häufigste.\n\nHier entsteht er nach dxc5 Bxc5: Schwarz hat einen Isolani auf **d5**.",
+   "marks": [
+    "d5"
+   ],
+   "setup": "d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 g3 Nf6 Bg2 Be7 O-O O-O dxc5 Bxc5",
+   "title": "Was ist ein Isolani?"
+  },
+  {
+   "type": "quiz",
+   "text": "Was ist gegen den Isolani der klassische Plan?",
+   "options": [
+    {
+     "t": "Das Feld vor ihm (d4) mit einer Figur blockieren und ihn dann angreifen.",
+     "ok": true,
+     "why": "Genau. Ein Springer auf d4 blockiert, und kein Bauer kann ihn vertreiben. Danach sammeln sich die Figuren gegen d5."
+    },
+    {
+     "t": "Schnell alle Bauern am Königsflügel vorziehen.",
+     "ok": false,
+     "why": "Das schwächt nur deinen König."
+    },
+    {
+     "t": "Möglichst wenig tauschen.",
+     "ok": false,
+     "why": "Im Gegenteil: Jeder Tausch macht den Isolani im Endspiel schwächer."
+    }
+   ],
+   "setup": "d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 g3 Nf6 Bg2 Be7 O-O O-O dxc5 Bxc5"
+  },
+  {
+   "type": "quiz",
+   "text": "Und wenn **du** den Isolani hast?",
+   "options": [
+    {
+     "t": "Aktiv spielen: Figuren aufs Zentrum, Angriff am Königsflügel, Vorstoß d4-d5 wenn möglich.",
+     "ok": true,
+     "why": "Richtig. Der Isolani gibt dir Raum und freie Linien. Tausche wenig und spiele auf Angriff, bevor das Endspiel kommt."
+    },
+    {
+     "t": "Möglichst schnell alle Figuren tauschen.",
+     "ok": false,
+     "why": "Im Endspiel ist der Isolani nur eine Schwäche."
+    }
+   ],
+   "orient": "black",
+   "setup": "d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 g3 Nf6 Bg2 Be7 O-O O-O dxc5 Bxc5"
+  }
+ ],
+ "takeaways": [
+  "Gegen den Isolani: blockieren, tauschen, angreifen.",
+  "Mit dem Isolani: aktiv spielen, wenig tauschen."
+ ]
+}

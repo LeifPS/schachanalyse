@@ -1,0 +1,43 @@
+{
+ "id": "lucena",
+ "title": "Die Lucena-Stellung",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Die wichtigste Gewinnstellung im Turmendspiel. Dein Bauer steht auf der 7. Reihe, dein König davor auf dem Umwandlungsfeld, der gegnerische König ist **abgeschnitten**. Das Problem: Dein König kommt nicht heraus, weil der schwarze Turm von der Seite Schach gibt.",
+   "fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+   "title": "Das Problem"
+  },
+  {
+   "type": "info",
+   "text": "Die Lösung heißt **Brückenbau**: Erst den schwarzen König mit Schach weiter abdrängen, dann den Turm auf die **4. Reihe** stellen. Später schiebt er sich zwischen König und Schachgebote und bildet eine Brücke.",
+   "play": "Rd1+ Ke7 Rd4 Ra1 Kc7 Rc1+ Kb6 Rb1+ Kc6 Rc1+ Kb5 Rb1+ Rb4",
+   "fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+   "title": "Die Idee"
+  },
+  {
+   "type": "move",
+   "text": "Jetzt du. Bau die Brücke: erst Schach, dann der Turm auf die 4. Reihe.",
+   "line": [
+    "Rd1+",
+    "Ke7",
+    "Rd4"
+   ],
+   "fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+   "done": "Genau so. Jetzt kann der König heraus. Kommen die Schachs, stellt sich der Turm auf b4 dazwischen.",
+   "hint": "Zuerst Schach auf der d-Linie."
+  },
+  {
+   "type": "drill",
+   "text": "Spiel die Lucena-Stellung gegen die Tablebase durch, bis du umgewandelt hast.",
+   "fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+   "goal": "promote",
+   "max": 25,
+   "title": "Drill: Lucena"
+  }
+ ],
+ "takeaways": [
+  "Erst den König abdrängen (Schach), dann Turm auf die 4. Reihe.",
+  "Der Turm blockiert die Seitenschachs: die Brücke."
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "id": "laeuferpaar-matt",
+ "title": "Matt mit zwei Läufern",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Zwei Läufer **nebeneinander** bilden eine diagonale Wand, die der König nicht überqueren kann. Zusammen mit deinem König drängst du ihn in eine **Ecke**. Nur dort ist Matt möglich.",
+   "arrows": [
+    "c1h6",
+    "f1a6"
+   ],
+   "fen": "8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1",
+   "title": "Die Wand"
+  },
+  {
+   "type": "info",
+   "text": "So sieht das Matt aus: Der König steht in der Ecke, ein Läufer gibt Schach, der andere und dein König nehmen die Fluchtfelder.",
+   "fen": "k7/2K5/1B6/3B4/8/8/8/8 b - - 0 1",
+   "title": "Das Mattbild"
+  },
+  {
+   "type": "drill",
+   "text": "Zwei Läufer gegen König. Bleib geduldig: Läufer nebeneinander, König mit Abstand eines Springerzugs. Vorsicht vor Patt in der Ecke!",
+   "fen": "8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1",
+   "goal": "mate",
+   "par": 24,
+   "max": 50,
+   "title": "Drill: Läuferpaar"
+  }
+ ],
+ "takeaways": [
+  "Läufer nebeneinander = Wand.",
+  "Matt geht nur in der Ecke.",
+  "In der Ecke immer auf Patt achten."
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "id": "guter-schlechter-laeufer",
+ "title": "Guter und schlechter Läufer",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Ein Läufer ist **schlecht**, wenn viele eigene Bauern auf Feldern seiner Farbe stehen. Dann blockieren sie ihn. In der Französischen Verteidigung ist das oft der Läufer auf **c8**: Die Bauern e6 und d5 stehen auf hellen Feldern.",
+   "orient": "black",
+   "marks": [
+    "c8",
+    "d5",
+    "e6"
+   ],
+   "setup": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3",
+   "title": "Der Französisch-Läufer"
+  },
+  {
+   "type": "quiz",
+   "text": "Welcher schwarze Läufer ist hier der schlechte?",
+   "options": [
+    {
+     "t": "Der Läufer auf c8.",
+     "ok": true,
+     "why": "Richtig. e6 und d5 stehen auf hellen Feldern und versperren ihm den Weg."
+    },
+    {
+     "t": "Der Läufer auf f8.",
+     "ok": false,
+     "why": "Der Läufer f8 läuft auf dunklen Feldern. Die schwarzen Bauern stehen auf hellen, also hat er Platz."
+    }
+   ],
+   "orient": "black",
+   "setup": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3"
+  },
+  {
+   "type": "quiz",
+   "text": "Was ist ein guter Plan mit dem schlechten Läufer?",
+   "options": [
+    {
+     "t": "Ihn tauschen oder vor die Bauernkette bringen (z. B. über d7 nach b5 oder a6).",
+     "ok": true,
+     "why": "Genau. Ein schlechter Läufer wird gut, wenn er vor seine Bauern kommt oder gegen einen guten gegnerischen Läufer getauscht wird."
+    },
+    {
+     "t": "Ihn auf c8 stehen lassen, er schützt b7.",
+     "ok": false,
+     "why": "Dann spielt Schwarz praktisch mit einer Figur weniger."
+    },
+    {
+     "t": "Die eigenen Bauern auf helle Felder ziehen.",
+     "ok": false,
+     "why": "Das macht ihn noch schlechter."
+    }
+   ],
+   "orient": "black",
+   "setup": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3"
+  }
+ ],
+ "takeaways": [
+  "Eigene Bauern auf der Farbe des Läufers machen ihn schlecht.",
+  "Schlechte Läufer tauschen oder vor die Bauern bringen.",
+  "Stelle deine Bauern auf die Farbe, die dein Läufer nicht hat."
+ ]
+}

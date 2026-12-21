@@ -1,0 +1,76 @@
+{
+ "id": "eroeffnungsprinzipien",
+ "title": "Die drei Eröffnungsregeln",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Drei Regeln tragen dich durch jede Eröffnung:\n- **Zentrum**: Bauern und Figuren auf e4, d4, e5, d5 kontrollieren das Brett.\n- **Entwicklung**: Springer und Läufer schnell ins Spiel, jede Figur möglichst nur einmal ziehen.\n- **Königssicherheit**: früh rochieren.",
+   "marks": [
+    "d4",
+    "e4",
+    "d5",
+    "e5"
+   ],
+   "setup": "e4 e5 Nf3 Nc6",
+   "title": "Die Regeln"
+  },
+  {
+   "type": "move",
+   "text": "Weiß am Zug. Spiel einen Zug, der die Regeln befolgt.",
+   "line": [
+    [
+     "Bc4",
+     "Bb5",
+     "d4",
+     "Nc3"
+    ]
+   ],
+   "setup": "e4 e5 Nf3 Nc6",
+   "done": "Gut! Bc4, Bb5, Nc3 und d4 entwickeln oder kämpfen ums Zentrum. Alle vier sind Hauptvarianten.",
+   "hint": "Entwickle eine Figur oder greife das Zentrum an.",
+   "wrong": {
+    "h4": "Ein Randbauernzug tut nichts für Zentrum und Entwicklung.",
+    "a4": "Ein Randbauernzug tut nichts für Zentrum und Entwicklung.",
+    "Qe2": "Die Dame früh zu ziehen blockiert hier den Läufer f1.",
+    "Ng5": "Dieselbe Figur zweimal zu ziehen kostet Zeit, und hier droht nichts."
+   }
+  },
+  {
+   "type": "quiz",
+   "text": "Schwarz hat schon zweimal die Dame gezogen, Weiß hat drei Figuren entwickelt. Was ist das größte Problem von Schwarz?",
+   "options": [
+    {
+     "t": "Zu wenig Raum am Damenflügel.",
+     "ok": false,
+     "why": "Das ist hier nebensächlich."
+    },
+    {
+     "t": "Rückstand in der Entwicklung.",
+     "ok": true,
+     "why": "Genau. Weiß ist mehrere Tempi voraus. Solche Stellungen enden oft schnell mit einem Angriff."
+    },
+    {
+     "t": "Schwarz hat zu viele Bauern gezogen.",
+     "ok": false,
+     "why": "Schwarz hat sogar wenige Bauern gezogen. Das Problem sind die Damenzüge."
+    }
+   ],
+   "setup": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 Bf5 Bc4 e6 Bd2 c6 Nd5 Qd8"
+  },
+  {
+   "type": "move",
+   "text": "Diese Stellung kommt oft vor. Sorge für die Sicherheit deines Königs.",
+   "line": [
+    "O-O"
+   ],
+   "setup": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6",
+   "done": "Rochiert! Der König steht sicher, der Turm kommt ins Spiel.",
+   "hint": "Der König ist noch in der Mitte."
+  }
+ ],
+ "takeaways": [
+  "Zentrum, Entwicklung, Rochade.",
+  "Jede Figur möglichst nur einmal ziehen.",
+  "Die Dame nicht zu früh ins Spiel bringen."
+ ]
+}

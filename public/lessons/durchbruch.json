@@ -1,0 +1,44 @@
+{
+ "id": "durchbruch",
+ "title": "Der Bauerndurchbruch",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Stehen sich Bauern blockiert gegenüber, kann ein **Durchbruch** einen Freibauern erzwingen. Das klassische Beispiel: drei weiße gegen drei schwarze Bauern, die Könige weit weg.",
+   "fen": "7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1",
+   "title": "Die Stellung"
+  },
+  {
+   "type": "move",
+   "text": "Weiß am Zug. Finde den Durchbruch!",
+   "line": [
+    [
+     "b6"
+    ],
+    "axb6",
+    "c6",
+    "bxc6",
+    "a6"
+   ],
+   "fen": "7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1",
+   "done": "Durchbruch! Nach b6 und dem zweiten Opfer c6 läuft der a-Bauer durch. Schwarz konnte auch anders schlagen, aber es endet immer gleich.",
+   "hint": "Opfere den mittleren Bauern.",
+   "wrong": {
+    "a6": "Nach a6 bxa6 bxa6 b6 (oder cxb6) läuft nichts mehr. Der mittlere Bauer muss vorgehen.",
+    "c6": "Nach c6 bxc6 bxc6 ist die Sache vorbei. Der mittlere Bauer muss vorgehen."
+   }
+  },
+  {
+   "type": "drill",
+   "text": "Spiel den Durchbruch gegen Stockfish durch, bis du eine Dame hast.",
+   "fen": "7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1",
+   "goal": "promote",
+   "max": 10,
+   "title": "Drill: Durchbruch"
+  }
+ ],
+ "takeaways": [
+  "Mittleren Bauern opfern, dann den nächsten.",
+  "Vorher zählen: Sind die Könige zu weit weg?"
+ ]
+}
