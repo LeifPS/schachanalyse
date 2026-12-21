@@ -30,6 +30,7 @@ import { initPlay } from './play/index.js';
 import { initPuzzles } from './puzzles/view.js';
 import { loadProfile as loadTrainingProfile } from './training/profile.js';
 import { rankThemes } from './training/plan.js';
+import { initRepertoire } from './repertoire/view.js';
 
 export { getEngine, settings };
 
@@ -67,6 +68,8 @@ onShow('path', () => pathApi.open());
 onShow('progress', () => progressApi.open());
 onShow('profile', () => profileApi.open());
 onShow('today', () => todayApi.open());
+const repApi = initRepertoire({ openings: () => S.openings, getEngine, show, openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); show('review'); } });
+onShow('repertoire', () => repApi.show());
 const trainersApi = initTrainers({
   openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); },
 });
