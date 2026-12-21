@@ -1,8 +1,10 @@
 // Cloudflare Worker: liefert statische Dateien, setzt die nötigen Header für
 // Multi-Thread-Stockfish (SharedArrayBuffer), setzt den großen Stockfish aus
-// Teilen zusammen und leitet chess.com-API-Anfragen weiter.
+// Teilen zusammen, leitet chess.com-API-Anfragen weiter und verwaltet Konten
+// samt Geräte-Abgleich (src/accounts.js).
 import manifest from './engine-manifest.js';
 import { DurableObject } from 'cloudflare:workers';
+import { handleAccount } from './accounts.js';
 
 const ISO = {
   'Cross-Origin-Opener-Policy': 'same-origin',
@@ -18,6 +20,7 @@ export default {
     if (url.pathname.startsWith('/api/cc/')) return chesscom(req, url, ctx);
     if (url.pathname === '/api/explain') return explain(req, env);
     if (url.pathname === '/api/explain/status') return status(env);
+    if (url.pathname === '/api/account' || url.pathname.startsWith('/api/account/') || url.pathname === '/api/sync') return handleAccount(req, env, url);
     return env.ASSETS.fetch(req);
   },
 };

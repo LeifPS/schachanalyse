@@ -645,3 +645,26 @@ cg-board square.fresh { animation: tintflash 1.6s ease-out; }
 .tdots { display: flex; flex-wrap: wrap; gap: 3px; margin: 8px 0; } .tdots i { width: 14px; height: 5px; border-radius: 3px; background: #ffffff1f; transition: background .25s; } .tdots i.on { background: #81b64c; }
 .obform { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; max-width: 420px; }
 .obform input { padding: 12px 14px; border-radius: 10px; border: 1px solid #ffffff22; background: var(--bg3); color: inherit; font-size: 16px; }
+
+/* Konto und Geräte-Abgleich */
+.mtop-act { display: flex; gap: 6px; align-items: center; }
+.acct-mob.on { color: var(--green); }
+.acct-chip .dot { display: none; }
+.acct-chip.on .dot { display: block; background: var(--green); }
+.acct-chip.on.busy .dot { background: var(--c-C); animation: pulse 1s infinite alternate; }
+.acct-chip.on.err .dot { background: var(--c-F); }
+@media (max-width: 700px) { .acct-chip #acctName { max-width: 9ch; overflow: hidden; text-overflow: ellipsis; } }
+.acctform { display: grid; gap: 10px; margin: 8px 0 14px; }
+.acctform label { display: grid; gap: 4px; font-size: 13px; color: var(--ink2); }
+.acctform input, #ccForm2 input { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; min-height: 44px; }
+#ccForm2 { gap: 8px; margin: 8px 0; } #ccForm2 input { flex: 1; min-width: 0; }
+#account .row { display: flex; gap: 8px; flex-wrap: wrap; }
+#account .row.end { justify-content: flex-end; }
+#account code { background: #ffffff14; padding: 2px 6px; border-radius: 6px; user-select: all; }
+.okbadge { background: var(--green); color: #1b1b1b; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+.acctmore { margin-top: 10px; } .acctmore summary { cursor: pointer; color: var(--ink2); font-size: 14px; padding: 6px 0; }
+.btn.danger { background: var(--c-F); color: #fff; }
+.syncbar { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 12px; background: var(--bg2); border-bottom: 1px solid var(--line); font-size: 14px; }
+.syncbar[hidden] { display: none; }
+.syncbar .btn { min-height: 32px; padding: 4px 12px; }
+#account h2:not(:first-child) { margin-top: 20px; }

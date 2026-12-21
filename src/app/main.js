@@ -19,6 +19,7 @@ import { loadGame } from './review/analysis.js';
 import { initImport, renderRecent } from './pages/import.js';
 import { initSettings } from './pages/settings.js';
 import { initHome } from './pages/home.js';
+import { initAccount } from './sync.js';
 
 export { getEngine, settings };
 
@@ -37,6 +38,7 @@ const trainApi = initTrain({
   openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); },
 });
 const pathApi = initPath({});
+initAccount();
 const progressApi = initProgress();
 
 onShow('review', () => requestAnimationFrame(() => { cg?.redrawAll(); renderGraph(); }));

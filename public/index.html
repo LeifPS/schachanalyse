@@ -38,6 +38,9 @@
     <button class="engine-chip" id="engineChip" data-open="settings" title="Engine-Einstellungen">
       <i class="dot"></i><span id="engineName">Stockfish 19</span>
     </button>
+    <button class="engine-chip acct-chip" id="acctChip" title="Konto" hidden>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9m0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5"/></svg><span id="acctName">Anmelden</span><i class="dot"></i>
+    </button>
   </div>
 </aside>
 
@@ -48,8 +51,12 @@
     <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><use href="#logo"/></svg>
     <span id="pageTitle">Afterchess</span>
   </a>
+  <div class="mtop-act">
+  <button class="iconbtn acct-mob" data-account aria-label="Konto" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9m0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5"/></svg></button>
   <button class="iconbtn" data-open="settings" aria-label="Einstellungen"><svg class="ic"><use href="#i-gear"/></svg></button>
+  </div>
 </header>
+<div class="syncbar" id="syncBar" hidden>Neue Daten von einem anderen Gerät. <button class="btn ghost" id="syncReload">Neu laden</button></div>
 
 <main id="main">
   <!-- START (persönliches Cockpit) -->
@@ -205,6 +212,11 @@
     <p class="muted small" id="engineInfo"></p>
     <div class="row end"><button class="btn primary" value="ok">Fertig</button></div>
   </form>
+</dialog>
+
+<dialog id="account" class="dialog">
+  <div id="acctBody"></div>
+  <form method="dialog" class="row end"><button class="btn ghost" value="ok">Schließen</button></form>
 </dialog>
 
 <!-- Symbole (eigene, schlicht, 24er-Raster, Strich) -->
