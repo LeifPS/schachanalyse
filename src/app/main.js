@@ -26,7 +26,8 @@ import { initTrainers } from './trainers/view.js';
 import { setProfileSource } from './training/profile.js';
 import { cachedProfile, toTrainingProfile, loadProfile, setExtraRecords } from './profile/index.js';
 import { initSources, extraProfileRecords } from './sources/index.js';
-import { initPlay } from './play/index.js';
+import { initPlay, botReply } from './play/index.js';
+import { setOpponent } from './trainers/opponent.js';
 import { initLessons } from './lessons/view.js';
 import { initPuzzles } from './puzzles/view.js';
 import { loadProfile as loadTrainingProfile } from './training/profile.js';
@@ -97,6 +98,9 @@ onShow('sources', () => sourcesApi.open());
 // Spielen gegen menschenähnliche Bots (playFrom für andere Bereiche in play/index.js)
 const playApi = initPlay({ openGame: (pgn, meta) => loadGame(gameFromPgn(pgn, meta)) });
 onShow('play', () => playApi.open());
+// Trainer: menschenähnlicher, aber zäher Gegner (Maia etwas über deiner Wertung, Stockfish verhindert grobe Fehler)
+let myRating = null;
+setOpponent(async fen => botReply(fen, { elo: (await (myRating ||= loadTrainingProfile().then(p => p?.rating || 1500, () => 1500))) + 200 }));
 setExtraRecords(extraProfileRecords);
 const puzzlesApi = initPuzzles({ profile: () => loadTrainingProfile(), ranking: async () => rankThemes(await loadTrainingProfile()) });
 onShow('puzzles', () => puzzlesApi.open());
