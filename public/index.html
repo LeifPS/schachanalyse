@@ -30,6 +30,7 @@
     <a href="#/lernpfad" class="sitem" data-view="path"><svg class="ic"><use href="#i-path"/></svg><span>Lernpfad</span></a>
     <a href="#/eroeffnungen" class="sitem" data-view="openings"><svg class="ic"><use href="#i-book"/></svg><span>Eröffnungen</span></a>
     <p class="sgroup">Du</p>
+    <a href="#/profil" class="sitem" data-view="profile"><svg class="ic"><use href="#i-user"/></svg><span>Profil</span></a>
     <a href="#/fortschritt" class="sitem" data-view="progress"><svg class="ic"><use href="#i-trend"/></svg><span>Fortschritt</span></a>
     <a href="#/statistik" class="sitem" data-view="stats"><svg class="ic"><use href="#i-stats"/></svg><span>Statistik</span></a>
   </nav>
@@ -170,6 +171,11 @@
     <div class="train" id="progressView"></div>
   </section>
 
+  <!-- PROFIL -->
+  <section class="view" id="view-profile" hidden>
+    <div class="stats" id="profileView"></div>
+  </section>
+
   <!-- STATS -->
   <section class="view" id="view-stats" hidden>
     <div class="stats" id="stats"></div>
@@ -188,6 +194,7 @@
 </nav>
 <div class="sheet" id="moreSheet" hidden>
   <div class="sheet-in" role="menu">
+    <a href="#/profil" class="sitem" data-view="profile"><svg class="ic"><use href="#i-user"/></svg><span>Profil</span></a>
     <a href="#/eroeffnungen" class="sitem" data-view="openings"><svg class="ic"><use href="#i-book"/></svg><span>Eröffnungen</span></a>
     <a href="#/fortschritt" class="sitem" data-view="progress"><svg class="ic"><use href="#i-trend"/></svg><span>Fortschritt</span></a>
     <a href="#/statistik" class="sitem" data-view="stats"><svg class="ic"><use href="#i-stats"/></svg><span>Statistik</span></a>
@@ -228,6 +235,7 @@
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17 9 11.5l3.5 3.5 8-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h5.5v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>

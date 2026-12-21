@@ -20,6 +20,7 @@ import { initImport, renderRecent } from './pages/import.js';
 import { initSettings } from './pages/settings.js';
 import { initHome } from './pages/home.js';
 import { initAccount } from './sync.js';
+import { initProfile } from './profile/view.js';
 
 export { getEngine, settings };
 
@@ -40,6 +41,7 @@ const trainApi = initTrain({
 const pathApi = initPath({});
 initAccount();
 const progressApi = initProgress();
+const profileApi = initProfile({ openings: () => S.openings, train: () => show('train') });
 
 onShow('review', () => requestAnimationFrame(() => { cg?.redrawAll(); renderGraph(); }));
 onShow('stats', () => statsApi.open());
@@ -47,6 +49,7 @@ onShow('train', () => trainApi.open());
 onShow('openings', () => openApi.show());
 onShow('path', () => pathApi.open());
 onShow('progress', () => progressApi.open());
+onShow('profile', () => profileApi.open());
 setReviewAvailable(() => !!S.game);
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben

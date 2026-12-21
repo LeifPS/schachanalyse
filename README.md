@@ -22,6 +22,8 @@ Für die Zeit nach der Partie: Schachpartien analysieren, Fehler verstehen und b
 - Flaggen: flag-icons (Panayiotis Lipiridis, MIT).
 - App-Symbol/Favicon: goldene Dame, abgeleitet von „Staunty“ (sadsnake1, CC BY-NC-SA 4.0).
 
+Tests: `npm test` (Node, ohne Browser).
+
 Deploy: `npx wrangler deploy` (bzw. automatisch über Cloudflare Workers Builds).
 
 ## Entwicklung
@@ -51,6 +53,7 @@ GitHub Actions (`.github/workflows/ci.yml`) führt bei jedem Push und Pull Reque
 
 - **Training**: eigene Fehler als Aufgaben, Wiederholung nach 1, 3, 7, 21, 60 Tagen (lokal im Browser).
 - **Lernpfad**: Taktikaufgaben nach Themen aus der Lichess-Aufgaben-Datenbank (CC0, `public/puzzles.json`).
+- **Spielerprofil** (`src/app/profile/`): lädt alle chess.com-Partien eines Spielers (Monatsarchive, abgeschlossene Monate bleiben im Browser gespeichert) und rechnet daraus Wertungsverläufe je Modus, Eröffnungsrepertoire mit Varianten und Leistung, Fehlermotive aus den eigenen Stockfish-Analysen, Zeitnot, Tageszeit, Tilt, Stärken und Schwächen. `trainingFocus(profil)` liefert die Schwerpunkte fürs Training; jede Neuberechnung löst das Ereignis `afterchess:profile` aus, „üben“ löst `afterchess:train` aus.
 - **Fortschritt**: Spielstärke-Verlauf, Wochenbericht, Eröffnungs-Bericht.
 - **Erklärungen mit Haiku**: Worker-Route `/api/explain`. Der Schlüssel liegt als Secret `API_KEY` im Worker.
   Eine Durable Object (`CostBrake`) zählt die geschätzten Kosten mit und sperrt ab `BUDGET_USD` (Standard 0,05 US-Dollar, in `wrangler.jsonc`).
