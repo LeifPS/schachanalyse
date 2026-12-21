@@ -179,17 +179,51 @@ describe('Genauigkeit, Elo, Phasen', () => {
     assert.deepEqual(gameAccuracy([{ acc: 90 }], [{ color: 'w' }]).b, null);
   });
 
-  test('estimateElo: zu kurze Partie null, Wertung als Anker, gerundet auf 50, Grenzen', () => {
-    assert.equal(estimateElo(90, 7, 1500), null);
-    assert.equal(estimateElo(null, 30, 1500), null);
-    // Genauigkeit genau wie üblich bei 1600 (80 %) und Remis -> 1600
-    assert.equal(estimateElo(80, 30, 1600, 0), 1600);
-    assert.equal(estimateElo(80, 30, 1600, 1), 2050);
-    assert.equal(estimateElo(80, 30, 1600, -1), 1150);
-    for (const e of [estimateElo(99, 30, 3400, 1), estimateElo(0, 30, 100, -1), estimateElo(70, 30)]) {
-      assert.ok(e >= 100 && e <= 3400 && e % 50 === 0, String(e));
+  test('estimateElo: zu kurze Partie null, Grenzen, auf 10 gerundet', () => {
+    assert.equal(estimateElo({ acc: 90, acpl: 20, moves: 7, rating: 1500 }), null);
+    assert.equal(estimateElo({ acc: null, acpl: 20, moves: 30, rating: 1500 }), null);
+    for (const p of [{ acc: 100, acpl: 0, oppAcc: 100, moves: 99 }, { acc: 0, acpl: 600, oppAcc: 0, moves: 8 }, { acc: 99, acpl: 0, moves: 60, rating: 3400 }]) {
+      const e = estimateElo(p);
+      assert.ok(e >= 100 && e <= 3200 && e % 10 === 0, String(e));
     }
-    assert.ok(estimateElo(90, 30) > estimateElo(70, 30));
+  });
+
+  test('estimateElo: ohne Wertung realistische Spanne aus der Spielqualität', () => {
+    const gm = estimateElo({ acc: 93, acpl: 12, oppAcc: 92, moves: 40 });
+    const club = estimateElo({ acc: 78, acpl: 45, oppAcc: 76, moves: 35 });
+    const beginner = estimateElo({ acc: 60, acpl: 120, oppAcc: 58, moves: 30 });
+    assert.ok(gm > 2000 && gm < 3000, String(gm));
+    assert.ok(club > 1200 && club < 1800, String(club));
+    assert.ok(beginner > 400 && beginner < 1100, String(beginner));
+    assert.ok(gm > club && club > beginner);
+    // weniger Bauernverlust bei sonst Gleichem -> höher
+    assert.ok(estimateElo({ acc: 80, acpl: 30, oppAcc: 75, moves: 35 }) > estimateElo({ acc: 80, acpl: 60, oppAcc: 75, moves: 35 }));
+  });
+
+  test('estimateElo: Wertung ist der Anker, Abweichung höchstens ±350', () => {
+    for (const R of [400, 1000, 1600, 2200]) {
+      for (const acpl of [0, 20, 60, 150, 400]) {
+        const e = estimateElo({ acc: 75, acpl, oppAcc: 75, moves: 35, rating: R });
+        assert.ok(Math.abs(e - R) <= 350, `${R} ${acpl} -> ${e}`);
+      }
+      // typische Partie für die Wertung bleibt nahe an der Wertung
+      const typical = estimateElo({ acc: 72, acpl: 65, oppAcc: 72, moves: 35, rating: 1000 });
+      assert.ok(Math.abs(typical - 1000) <= 150, String(typical));
+    }
+    // ohne eigene Wertung dient die des Gegners als Anker
+    const viaOpp = estimateElo({ acc: 75, acpl: 50, oppAcc: 75, moves: 35, oppRating: 1500 });
+    assert.ok(Math.abs(viaOpp - 1500) <= 350);
+  });
+
+  test('summarize: Sieger und Verlierer nicht mehr ±450 durchs Ergebnis', () => {
+    const plies = makePlies(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'c3', 'Nf6', 'd3', 'd6', 'O-O', 'O-O', 'h3', 'h6', 'Re1', 'a6', 'a4', 'Ba7', 'Nbd2', 'Re8']);
+    const classes = plies.map(() => ({ cls: 'A', acc: 85, cpLoss: 30 }));
+    const ph = plies.map(() => 'open');
+    const win = summarize(plies, classes, null, ph, { w: 600, b: 600 }, '1-0');
+    const loss = summarize(plies, classes, null, ph, { w: 600, b: 600 }, '0-1');
+    assert.equal(win.w.elo, win.b.elo); // gleich gut gespielt -> gleiche Schätzung
+    assert.equal(win.w.elo, loss.w.elo);
+    assert.ok(Math.abs(win.w.elo - 600) <= 350);
   });
 
   test('phaseOf', () => {
