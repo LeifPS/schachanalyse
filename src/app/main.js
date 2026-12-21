@@ -23,6 +23,7 @@ import { initAccount } from './sync.js';
 import { initProfile } from './profile/view.js';
 import { initToday } from './today.js';
 import { initTrainers } from './trainers/view.js';
+import { initInsights } from './insights/view.js';
 import { setProfileSource } from './training/profile.js';
 import { cachedProfile, toTrainingProfile, loadProfile, setExtraRecords } from './profile/index.js';
 import { initSources, extraProfileRecords } from './sources/index.js';
@@ -86,6 +87,12 @@ const trainersApi = initTrainers({
   openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); },
 });
 onShow('trainers', () => trainersApi.open());
+// Insights: sechs Kategorien im Vergleich zu Spielern gleicher Wertung, Wochenplan
+const insightsApi = initInsights({
+  openings: () => S.openings,
+  openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); },
+});
+onShow('insights', () => insightsApi.open());
 
 // Konten & Massenanalyse: Lichess als zweite Quelle, bis 1000 Partien im Hintergrund
 const sourcesApi = initSources({
