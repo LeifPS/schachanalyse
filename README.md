@@ -25,6 +25,7 @@ Deploy: `npx wrangler deploy` (bzw. automatisch über Cloudflare Workers Builds)
 
 ## Lernfunktionen
 
+- **Heute**: persönlicher Tagesplan aus chess.com-Wertung, eigenen Fehlern und Repertoire: Fehler wiederholen, Taktik zur größten Schwäche, eine Eröffnungslinie, eine Herausforderung. Die Schwierigkeit folgt einer eigenen Trainings-Wertung. Logik in `src/app/training/` (Profil-Schnittstelle in `profile.js`, austauschbar über `setProfileSource`), Tests mit `npm test`.
 - **Training**: eigene Fehler als Aufgaben, Wiederholung nach 1, 3, 7, 21, 60 Tagen (lokal im Browser).
 - **Lernpfad**: Taktikaufgaben nach Themen aus der Lichess-Aufgaben-Datenbank (CC0, `public/puzzles.json`).
 - **Fortschritt**: Spielstärke-Verlauf, Wochenbericht, Eröffnungs-Bericht.

@@ -226,6 +226,9 @@ export function initTrain(api) {
   }
 
   return {
-    async open() { await load(); overview(); },
+    async open() { await load(); if (T.autostart) { T.autostart = false; T.motif = null; start(false); } else overview(); },
+    // Für den Tagesplan: beim nächsten Öffnen direkt eine Runde starten
+    autostart() { T.autostart = true; },
+    async dueCount() { await load(); T.motif = null; return new Set(pool().filter(isDue).map(it => it.fen)).size; },
   };
 }

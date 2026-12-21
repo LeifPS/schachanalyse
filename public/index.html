@@ -22,6 +22,7 @@
   <nav class="nav">
     <button class="navbtn" data-view="start" id="navStart">Laden</button>
     <button class="navbtn" data-view="review" id="navReview" disabled>Analyse</button>
+    <button class="navbtn" data-view="today" id="navToday">Heute</button>
     <button class="navbtn" data-view="path" id="navPath">Lernpfad</button>
     <button class="navbtn" data-view="openings" id="navOpenings">Eröffnung</button>
     <button class="navbtn" data-view="train" id="navTrain">Training</button>
@@ -118,6 +119,11 @@
         </div>
       </aside>
     </div>
+  </section>
+
+  <!-- HEUTE: persönlicher Tagesplan -->
+  <section class="view" id="view-today" hidden>
+    <div class="train" id="today"></div>
   </section>
 
   <!-- LERNPFAD -->
