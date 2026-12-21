@@ -1,21 +1,18 @@
 // Gezeichnete Rang-Embleme (SVG) für den Ranked-Modus. Keine Bilder, alles aus Pfaden.
 // Je höher die Stufe, desto mehr kommt dazu: Form, Flügel, Lorbeer, Edelstein, Krone, Strahlen.
-// rankEmblem('gold', 2) → SVG-Text. Division 3/2/1 = ein, zwei, drei Punkte unter dem Emblem.
+// rankEmblem('laeufer', 2) → SVG-Text für Läufer II. Stufe I/II/III = ein, zwei, drei Rauten unter dem Emblem.
 import { TIER } from './ranks.js';
 
 let uid = 0;
 
-// Farben je Stufe: hell, mittel, dunkel, Rand
+// Farben je Rang: hell, mittel, dunkel, Rand
 const PAL = {
-  holz: ['#e2b07a', '#a8703e', '#5b3618', '#3a220e'],
-  bronze: ['#f3c193', '#c47a45', '#6e3a18', '#40200c'],
-  silber: ['#ffffff', '#b8c4d2', '#5f6b7c', '#2c3440'],
-  gold: ['#fff1b0', '#f2b53a', '#9a5f08', '#4d2e02'],
-  platin: ['#e4fffb', '#5fd3c6', '#1d7d76', '#0b3a37'],
-  diamant: ['#eef7ff', '#6aa8ff', '#2349a8', '#0f2152'],
-  elite: ['#f1e8ff', '#a77bff', '#5428b0', '#26105a'],
-  champion: ['#ffe2d0', '#ff5d6c', '#9c1230', '#4a0716'],
-  legende: ['#fffbe6', '#ffd76a', '#6b3cc9', '#3a1a4a'],
+  bauer: ['#f3c193', '#c47a45', '#6e3a18', '#40200c'],
+  springer: ['#ffffff', '#b8c4d2', '#5f6b7c', '#2c3440'],
+  laeufer: ['#fff1b0', '#f2b53a', '#9a5f08', '#4d2e02'],
+  turm: ['#e4fffb', '#4fd1c5', '#16706a', '#0b3a37'],
+  dame: ['#f1e8ff', '#a77bff', '#5428b0', '#26105a'],
+  koenig: ['#fffbe6', '#ffd76a', '#6b3cc9', '#3a1a4a'],
 };
 
 // Figuren als gefüllte Silhouetten im Feld 0..40 (Mitte 20, Fuß bei 37)
@@ -28,29 +25,29 @@ const PIECE = {
   king: 'M18.8 1.8 H21.2 V5 H24 V7.4 H21.2 V10.6 H18.8 V7.4 H16 V5 H18.8Z M20 11.4 C27.6 11.4 29.6 15.4 26.6 21.6 H13.4 C10.4 15.4 12.4 11.4 20 11.4Z M13.6 23 H26.4 L27.8 32.5 H12.2Z M8.5 33.5 H31.5 V37 H8.5Z',
 };
 
-// Grundformen, Mitte (60, 58)
+// Grundformen, Mitte (60, 58). Jeder Rang hat seine eigene Form.
 const SHAPE = {
   disc: 'M60 26a32 32 0 1 1 0 64a32 32 0 1 1 0-64Z',
   shield: 'M60 22 L89 31 V57 C89 76 77 89 60 97 C43 89 31 76 31 57 V31Z',
   hex: 'M60 21 L92 39.5 V76.5 L60 95 L28 76.5 V39.5Z',
+  tower: 'M30 22 H40 V29 H50 V22 H70 V29 H80 V22 H90 V58 C90 77 77 90 60 98 C43 90 30 77 30 58Z',
   crystal: 'M60 18 L90 38 L84 78 L60 98 L36 78 L30 38Z',
   crest: 'M60 16 L72 24 L91 26 V58 C91 78 77 91 60 99 C43 91 29 78 29 58 V26 L48 24Z',
   star: 'M60 14 L71 30 L90 28 L86 48 L96 60 L84 72 L86 92 L68 88 L60 102 L52 88 L34 92 L36 72 L24 60 L34 48 L30 28 L49 30Z',
 };
-const FORM = { holz: 'disc', bronze: 'shield', silber: 'shield', gold: 'shield', platin: 'hex', diamant: 'crystal', elite: 'crest', champion: 'crest', legende: 'crest' };
+const FORM = { bauer: 'disc', springer: 'shield', laeufer: 'hex', turm: 'tower', dame: 'crystal', koenig: 'crest' };
 
-// Was jede Stufe zusätzlich bekommt
+// Was jede Stufe zusätzlich bekommt: I schlicht, II mit Schmuck, III mit mehr Schmuck und Edelstein.
+// Wie bei Rocket League sieht man die Stufe am Logo, nicht nur an der Zahl.
 const DECOR = {
-  holz: { grain: true },
-  bronze: { rivets: true },
-  silber: { wings: 1 },
-  gold: { laurel: 1, wings: 1 },
-  platin: { laurel: 1, gem: 1 },
-  diamant: { wings: 2, gem: 2, facets: true },
-  elite: { wings: 3, gem: 2, rays: 1, star: true },
-  champion: { laurel: 2, crown: true, rays: 2, gem: 1 },
-  legende: { wings: 3, crown: true, rays: 3, aura: true },
+  bauer: [{ grain: true }, { grain: true, rivets: true, laurel: 1 }, { grain: true, rivets: true, laurel: 2, gem: 1 }],
+  springer: [{ rivets: true }, { rivets: true, wings: 1 }, { wings: 2, gem: 1, facets: true }],
+  laeufer: [{}, { laurel: 1, gem: 1 }, { laurel: 2, wings: 1, gem: 2 }],
+  turm: [{ rivets: true }, { wings: 2, rivets: true }, { wings: 3, gem: 2, rays: 1 }],
+  dame: [{ facets: true }, { facets: true, wings: 2, gem: 1 }, { facets: true, wings: 3, laurel: 2, gem: 2, rays: 2 }],
+  koenig: [{ wings: 3, crown: true, rays: 3, aura: true, burst: true }],
 };
+const decorFor = (tier, div) => { const l = DECOR[tier] || [{}]; return l[Math.max(0, Math.min(l.length - 1, (div || 1) - 1))]; };
 
 /** Ein Blatt/eine Feder entlang der x-Achse, Länge l, Breite w */
 const leaf = (l, w) => `M0 0 Q${l * 0.45} ${-w} ${l} 0 Q${l * 0.45} ${w} 0 0Z`;
@@ -105,7 +102,7 @@ function gem(level, p, y = 22) {
 
 function pips(div, p) {
   if (!div) return '';
-  const n = 4 - div; // III → 1, II → 2, I → 3
+  const n = div; // I → 1, II → 2, III → 3
   let g = '';
   for (let i = 0; i < n; i++) {
     const x = 60 + (i - (n - 1) / 2) * 12;
@@ -114,14 +111,14 @@ function pips(div, p) {
   return g;
 }
 
-/** Emblem einer Stufe als SVG-Text. div: 3, 2, 1 (oder 0 für ohne). */
+/** Emblem als SVG-Text. div: 1, 2, 3 für I, II, III (0 beim König). */
 export function rankEmblem(tier, div = 0, { size = 96, animate = true, title = '' } = {}) {
   const id = 'rk' + (++uid);
-  const p = PAL[tier] || PAL.holz;
-  const d = DECOR[tier] || {};
+  const p = PAL[tier] || PAL.bauer;
+  const d = decorFor(tier, div);
   const shape = SHAPE[FORM[tier]];
   const piece = PIECE[TIER[tier]?.piece || 'pawn'];
-  const legend = tier === 'legende';
+  const legend = tier === 'koenig';
   const metal = legend
     ? `<linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".3" stop-color="#ffd76a"/><stop offset=".55" stop-color="#ff8fb8"/><stop offset=".8" stop-color="#9b8bff"/><stop offset="1" stop-color="#5fe0ff"/>${animate ? '<animateTransform attributeName="gradientTransform" type="rotate" values="0 .5 .5;360 .5 .5" dur="9s" repeatCount="indefinite"/>' : ''}</linearGradient>`
     : `<linearGradient id="${id}m" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset=".45" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></linearGradient>`;
@@ -132,12 +129,12 @@ export function rankEmblem(tier, div = 0, { size = 96, animate = true, title = '
 
   const parts = [];
   if (d.aura) parts.push(`<circle cx="60" cy="58" r="50" fill="url(#${id}m)" opacity=".22">${animate ? '<animate attributeName="r" values="46;54;46" dur="3.2s" repeatCount="indefinite"/>' : ''}</circle>`);
-  if (legend) parts.push(`<path d="${SHAPE.star}" transform="translate(60 58) scale(1.32) translate(-60 -58)" fill="url(#${id}m)" stroke="${p[3]}" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/>`);
+  if (d.burst) parts.push(`<path d="${SHAPE.star}" transform="translate(60 58) scale(1.32) translate(-60 -58)" fill="url(#${id}m)" stroke="${p[3]}" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/>`);
   if (d.rays) parts.push(rays(d.rays, legend ? '#ffe39a' : p[1], id, animate));
   if (d.wings) parts.push(wings(d.wings, `url(#${id}m)`, p[3]));
   if (d.laurel) parts.push(laurel(d.laurel, legend ? '#ffd76a' : d.laurel === 2 ? '#f2b53a' : p[1], p[3]));
   // Hauptform mit Rand, dunkler Innenfläche und Glanz
-  parts.push(`<path d="${shape}" fill="url(#${id}m)" stroke="${p[3]}" stroke-width="2.4" stroke-linejoin="round"/>`);
+  parts.push(`<path d="${shape}" fill="url(#${id}m)" stroke="${div === 3 || legend ? p[0] : p[3]}" stroke-width="${div === 3 || legend ? 3 : 2.4}" stroke-linejoin="round"/>`);
   parts.push(`<path d="${shape}" transform="translate(60 58) scale(.8) translate(-60 -58)" fill="url(#${id}i)" stroke="${p[3]}" stroke-width="1.5" stroke-linejoin="round"/>`);
   if (d.grain) parts.push(`<g clip-path="url(#${id}c)" fill="none" stroke="${p[2]}" stroke-width="1.1" opacity=".55"><path d="M30 40 C45 36 52 46 66 40 S84 34 92 38"/><path d="M28 80 C42 76 50 84 64 80 S84 74 92 78"/><path d="M40 90 C52 86 62 94 78 88"/></g>`);
   if (d.rivets) parts.push([[38, 36], [82, 36], [60, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.1" fill="${p[0]}" stroke="${p[3]}" stroke-width="1"/>`).join(''));
