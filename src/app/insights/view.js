@@ -8,6 +8,7 @@ import { insightReport, timeClasses, focusOf, metricLine, TC_LABEL, MIN_GAMES } 
 import { CATS, CAT_ORDER, METRICS, levelOf, LEVEL_TEXT } from './metrics.js';
 import { weekPlan, catName } from './plan.js';
 import { CSS } from './style.js';
+import { sym } from '../core/icons.js';
 
 const OFFSETS = [[0, 'Meine Wertung'], [200, 'Ziel: +200'], [400, 'Ziel: +400']];
 const fmtDate = d => (d ? String(d).replace(/^(\d{4})\.(\d{2})\.(\d{2})$/, '$3.$2.$1') : '');
@@ -132,11 +133,11 @@ export function initInsights(api) {
   function emptyState(n) {
     return `<div class="ins"><div class="thead"><div><h1>Insights</h1><p class="muted">Deine Stärken und Schwächen im Vergleich zu Spielern deiner Wertung.</p></div></div>
       <div class="card ins-empty">
-        <div class="ins-empty-ic">📊</div>
+        <div class="ins-empty-ic">${sym('chart')}</div>
         <h3>Noch ${n ? `nur ${n} analysierte Partie${n === 1 ? '' : 'n'}` : 'keine analysierten Partien'}</h3>
         <p class="muted">Für einen aussagekräftigen Vergleich brauchen wir mindestens ${MIN_GAMES} mit Stockfish analysierte Partien in einer Zeitklasse, besser 30 oder mehr. Lade deine chess.com-Partien in der Statistik und lass sie analysieren.</p>
         <div class="row"><button class="btn primary" data-route="stats">Partien analysieren</button><button class="btn ghost" data-route="start">Einzelne Partie laden</button></div>
-        <div class="ins-preview">${CAT_ORDER.map(id => `<div><span>${CATS[id].icon}</span><b>${CATS[id].name}</b><span class="muted small">${CATS[id].text}</span></div>`).join('')}</div>
+        <div class="ins-preview">${CAT_ORDER.map(id => `<div><span>${sym(CATS[id].icon)}</span><b>${CATS[id].name}</b><span class="muted small">${CATS[id].text}</span></div>`).join('')}</div>
       </div></div>`;
   }
 
@@ -198,7 +199,7 @@ function catCard(rep, id, on) {
   const main = CATS[id].metrics.map(k => [k, rep.metrics[k]]).find(([, m]) => m.v != null) || [CATS[id].metrics[0], rep.metrics[CATS[id].metrics[0]]];
   const ml = metricLine(main[0], main[1]);
   return `<button class="card ins-cat${on ? ' on' : ''}" data-cat="${id}">
-    <div class="ins-cat-top"><span class="ins-ic">${CATS[id].icon}</span><span class="ins-cname">${CATS[id].name}</span>${trendTag(rep, id)}</div>
+    <div class="ins-cat-top"><span class="ins-ic">${sym(CATS[id].icon)}</span><span class="ins-cname">${CATS[id].name}</span>${trendTag(rep, id)}</div>
     <div class="ins-score" style="color:${colorOf(s)}">${s == null ? '–' : `${pct(s)}<small> %</small>`}</div>
     <div class="ins-lv">${s == null ? 'Zu wenig Daten' : LEVEL_TEXT[lv]}</div>
     <div class="ins-bar"><i style="width:${s ?? 0}%;background:${colorOf(s)}"></i><b></b></div>
@@ -229,10 +230,10 @@ function detail(rep, id) {
   const route = { tac: ['path', 'Taktik üben'], open: ['openings', 'Eröffnungen üben'], end: ['train', 'Eigene Fehler üben'], conv: ['train', 'Eigene Fehler üben'], def: ['train', 'Eigene Fehler üben'], time: ['train', 'Eigene Fehler üben'] }[id];
   const special = { tac: 'puzzles', end: 'lessons', conv: 'trainers', def: 'trainers', open: 'repertoire' }[id];
   const r = special && ROUTES.some(x => x.id === special) ? [special, ROUTES.find(x => x.id === special).title] : route;
-  return `<div class="ins-dhead"><div><h3>${cat.icon} ${cat.name}</h3><p class="muted small">${cat.text}</p></div>
+  return `<div class="ins-dhead"><div><h3>${sym(cat.icon)} ${cat.name}</h3><p class="muted small">${cat.text}</p></div>
       <button class="btn primary sm" data-route="${r[0]}">${esc(r[1])}</button></div>
     <table class="otable stack ins-table"><thead><tr><th>Kennzahl</th><th>Du</th><th>Gruppe (Mitte)</th><th>Ziel +200</th><th>Besser als</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="ins-advice">💡 ${ADVICE[id]}</p>
+    <p class="ins-advice">${sym('bulb')} ${ADVICE[id]}</p>
     <h4>Aus deinen Partien</h4>
     ${ex.length ? `<div class="ins-exs">${ex.map(e => `<button class="ins-ex${e.good ? ' good' : ''}" data-id="${esc(e.id)}" data-i="${e.i}">
       <span class="ins-exw">${esc(e.what)}</span>

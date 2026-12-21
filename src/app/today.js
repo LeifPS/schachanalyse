@@ -13,6 +13,7 @@ import {
   dailyPlan, bumpStreak, THEME_NAMES,
 } from './training/plan.js';
 import { onboardCard, wireOnboard } from './onboard.js';
+import { sym } from './core/icons.js';
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const sideName = s => (s === 'w' ? 'Weiß' : 'Schwarz');
@@ -54,7 +55,7 @@ export function initToday(api) {
     const maxS = Math.max(...ranked.map(t => t.score), 0.01);
     const topMotifs = Object.entries(profile.motifs).sort((a, b) => b[1].loss - a[1].loss).slice(0, 3);
     const streakOn = D.last === today() || bumpStreak({ last: D.last, streak: D.streak }, today()).streak > 1;
-    const icon = { mistakes: '↺', puzzles: '✦', mixed: '★', opening: '♞' };
+    const icon = { mistakes: sym('retry'), puzzles: sym('sparkle'), mixed: sym('star'), opening: sym('knight') };
 
     root.innerHTML = `<div class="tpad today">
       <div class="thead"><div><h1>Dein Training heute</h1><p class="muted">${profile.username ? `Für <b>${esc(profile.username)}</b>, zugeschnitten auf deine Partien.` : 'Zugeschnitten auf dein Spiel.'}</p></div>
@@ -69,7 +70,7 @@ export function initToday(api) {
           <div class="pbar2"><i style="width:${Math.round(doneN / plan.blocks.length * 100)}%"></i></div>
           ${all ? '<div class="tmsg good pop" style="margin-top:12px">Alles erledigt. Morgen gibt es einen neuen Plan.</div>' : ''}
           <ol class="dblocks">${plan.blocks.map((b, i) => `<li class="dblock${dd.done[b.id] ? ' done' : ''}">
-            <span class="dicon">${dd.done[b.id] ? '✓' : icon[b.kind]}</span>
+            <span class="dicon">${dd.done[b.id] ? sym('check') : icon[b.kind]}</span>
             <div class="dtext"><b>${esc(b.title)}</b><span class="muted small">${esc(b.why)}</span>
               <span class="small dmeta">${b.kind === 'opening' ? `${sideName(b.opening.side)} · ${b.opening.line[2].split(' ').length} Halbzüge${b.opening.due ? ' · Wiederholung' : ' · neu'}` : `${b.n} ${b.n === 1 ? 'Aufgabe' : 'Aufgaben'}${b.target ? ` · um ${Math.round(b.target / 50) * 50}` : ''}`}</span></div>
             <button class="btn ${dd.done[b.id] || i !== plan.blocks.findIndex(x => !dd.done[x.id]) ? 'ghost' : 'primary'} sm" data-b="${b.id}">${dd.done[b.id] ? 'Nochmal' : 'Start'}</button></li>`).join('')}</ol>

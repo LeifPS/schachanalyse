@@ -10,6 +10,7 @@ import { THEMES } from '../path.js';
 import { getMe, setMe, onMe } from '../core/me.js';
 import { show, onShow } from '../core/router.js';
 import { loadGame } from '../review/analysis.js';
+import { sym } from '../core/icons.js';
 
 const TCS = [
   { k: 'rapid', name: 'Schnellschach', icon: 'i-rapid' },
@@ -134,7 +135,7 @@ export function initHome() {
         <h2 class="sec">Dein Plan für heute</h2>
         <div class="plan-grid">
           ${planCard('train', 'i-train', 'Fehler trainieren', local.n ? `${local.open} Stellungen aus ${local.n} Partien${local.top[0] ? `, Schwerpunkt ${esc(MOTIVES[local.top[0][0]].name)}` : ''}` : 'Erst Partien analysieren, dann trainierst du deine eigenen Fehler.', local.n ? 'Training starten' : 'Partien analysieren', local.n ? '' : 'auto', 'tone-a')}
-          ${planCard('path', 'i-path', 'Lernpfad', `${streak ? `🔥 ${streak} ${streak === 1 ? 'Tag' : 'Tage'} in Serie · ` : ''}${lessons} Lektionen geschafft. Als Nächstes: ${esc(nextTheme.name)}`, 'Weiterlernen', '', 'tone-b')}
+          ${planCard('path', 'i-path', 'Lernpfad', `${streak ? `${sym('flame')} ${streak} ${streak === 1 ? 'Tag' : 'Tage'} in Serie · ` : ''}${lessons} Lektionen geschafft. Als Nächstes: ${esc(nextTheme.name)}`, 'Weiterlernen', '', 'tone-b')}
           ${lastGame ? planCard('last', 'i-analyse', 'Letzte Partie ansehen', `${resultWord(cc.resultFor(lastGame, name))} gegen ${esc((mine(lastGame) === lastGame.white ? lastGame.black : lastGame.white).username)} · ${esc(cc.timeClass(lastGame.time_class))}`, 'Analysieren', '', 'tone-c') : ''}
           ${planCard('openings', 'i-book', 'Eröffnung üben', 'Spiele eine Linie aus dem Kopf. Kurze Wiederholung, große Wirkung.', 'Üben', '', 'tone-d')}
         </div>

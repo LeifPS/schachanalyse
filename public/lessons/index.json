@@ -68,7 +68,7 @@
  "lessons": {
   "dame-matt": {
    "title": "Matt mit der Dame",
-   "icon": "♛",
+   "icon": "queen",
    "level": 1,
    "minutes": 6,
    "summary": "König und Dame gegen König: die Kastenmethode und die Pattfalle.",
@@ -76,7 +76,7 @@
   },
   "turm-matt": {
    "title": "Matt mit dem Turm",
-   "icon": "♜",
+   "icon": "rook",
    "level": 1,
    "minutes": 8,
    "summary": "König und Turm gegen König: abschneiden, Opposition, Matt am Rand.",
@@ -84,7 +84,7 @@
   },
   "treppenmatt": {
    "title": "Treppenmatt mit zwei Türmen",
-   "icon": "♖",
+   "icon": "rook",
    "level": 1,
    "minutes": 4,
    "summary": "Zwei Türme setzen ohne den König matt, Reihe für Reihe.",
@@ -92,7 +92,7 @@
   },
   "laeuferpaar-matt": {
    "title": "Matt mit zwei Läufern",
-   "icon": "♝",
+   "icon": "bishop",
    "level": 2,
    "minutes": 8,
    "summary": "Die Läufer bilden eine Wand, der König drängt in die Ecke.",
@@ -100,7 +100,7 @@
   },
   "laeufer-springer-matt": {
    "title": "Matt mit Läufer und Springer",
-   "icon": "♞",
+   "icon": "knight",
    "level": 3,
    "minutes": 10,
    "summary": "Das schwerste Grundmatt: die richtige Ecke und das W-Manöver.",
@@ -108,7 +108,7 @@
   },
   "quadratregel": {
    "title": "Die Quadratregel",
-   "icon": "⬚",
+   "icon": "square",
    "level": 1,
    "minutes": 5,
    "summary": "Holt der König den Freibauern ein? Rechnen ohne Rechnen.",
@@ -116,7 +116,7 @@
   },
   "opposition": {
    "title": "Die Opposition",
-   "icon": "⇕",
+   "icon": "updown",
    "level": 1,
    "minutes": 8,
    "summary": "Wer muss weichen? Der wichtigste Begriff im Bauernendspiel.",
@@ -124,7 +124,7 @@
   },
   "schluesselfelder": {
    "title": "Schlüsselfelder",
-   "icon": "⚿",
+   "icon": "key",
    "level": 2,
    "minutes": 6,
    "summary": "Erreicht dein König diese Felder, ist der Bauer nicht mehr zu halten.",
@@ -132,7 +132,7 @@
   },
   "randbauer": {
    "title": "Der Randbauer",
-   "icon": "⇣",
+   "icon": "down",
    "level": 2,
    "minutes": 5,
    "summary": "Warum der a- und h-Bauer so oft nur Remis bringen.",
@@ -140,7 +140,7 @@
   },
   "durchbruch": {
    "title": "Der Bauerndurchbruch",
-   "icon": "⚡",
+   "icon": "bolt",
    "level": 2,
    "minutes": 5,
    "summary": "Drei gegen drei: Ein Opfer macht den Weg frei.",
@@ -148,7 +148,7 @@
   },
   "reti": {
    "title": "Das Réti-Manöver",
-   "icon": "↗",
+   "icon": "upright",
    "level": 3,
    "minutes": 6,
    "summary": "Zwei Ziele mit einem Zug: wie ein König zwei Dinge gleichzeitig tut.",
@@ -156,7 +156,7 @@
   },
   "entfernter-freibauer": {
    "title": "Der entfernte Freibauer",
-   "icon": "⇠",
+   "icon": "left",
    "level": 2,
    "minutes": 6,
    "summary": "Ein Freibauer weit weg lenkt den König ab, dein König räumt den Rest ab.",
@@ -164,7 +164,7 @@
   },
   "lucena": {
    "title": "Die Lucena-Stellung",
-   "icon": "🌉",
+   "icon": "bridge",
    "level": 2,
    "minutes": 8,
    "summary": "Der Brückenbau: So gewinnst du Turm und Bauer gegen Turm.",
@@ -172,7 +172,7 @@
   },
   "philidor": {
    "title": "Die Philidor-Verteidigung",
-   "icon": "🛡",
+   "icon": "shield",
    "level": 2,
    "minutes": 8,
    "summary": "Turm auf die 3. Reihe: das wichtigste Remis im Turmendspiel.",
@@ -180,7 +180,7 @@
   },
   "turm-hinter-freibauer": {
    "title": "Türme gehören hinter Freibauern",
-   "icon": "♖",
+   "icon": "rook",
    "level": 2,
    "minutes": 5,
    "summary": "Die Tarrasch-Regel: hinter den Bauern, ob eigener oder fremder.",
@@ -188,7 +188,7 @@
   },
   "dame-gegen-bauer": {
    "title": "Dame gegen Bauer",
-   "icon": "♕",
+   "icon": "queen",
    "level": 3,
    "minutes": 7,
    "summary": "Dame gegen Bauern auf der 7. Reihe: wann sie gewinnt und wann nicht.",
@@ -196,7 +196,7 @@
   },
   "eroeffnungsprinzipien": {
    "title": "Die drei Eröffnungsregeln",
-   "icon": "♘",
+   "icon": "knight",
    "level": 1,
    "minutes": 5,
    "summary": "Zentrum, Entwicklung, Königssicherheit: die Grundlage jeder Partie.",
@@ -204,7 +204,7 @@
   },
   "offene-linien": {
    "title": "Türme auf offene Linien",
-   "icon": "⇡",
+   "icon": "up",
    "level": 1,
    "minutes": 5,
    "summary": "Ein Turm entfaltet seine Kraft erst auf einer offenen Linie.",
@@ -212,7 +212,7 @@
   },
   "guter-schlechter-laeufer": {
    "title": "Guter und schlechter Läufer",
-   "icon": "♗",
+   "icon": "bishop",
    "level": 2,
    "minutes": 6,
    "summary": "Ein Läufer hinter den eigenen Bauern ist oft nur ein großer Bauer.",
@@ -220,7 +220,7 @@
   },
   "vorposten": {
    "title": "Vorposten für den Springer",
-   "icon": "♞",
+   "icon": "knight",
    "level": 2,
    "minutes": 5,
    "summary": "Ein Feld, das kein Bauer angreifen kann, ist der beste Platz für einen Springer.",
@@ -228,7 +228,7 @@
   },
   "isolani": {
    "title": "Der isolierte Damenbauer",
-   "icon": "♙",
+   "icon": "pawn",
    "level": 3,
    "minutes": 6,
    "summary": "Stärke und Schwäche zugleich: wie man mit und gegen den Isolani spielt.",
@@ -236,7 +236,7 @@
   },
   "koenig-im-endspiel": {
    "title": "Der König im Endspiel",
-   "icon": "♚",
+   "icon": "king",
    "level": 1,
    "minutes": 5,
    "summary": "Im Mittelspiel versteckt, im Endspiel eine starke Figur.",
@@ -244,7 +244,7 @@
   },
   "grundreihe": {
    "title": "Die Grundreihe",
-   "icon": "▭",
+   "icon": "backrank",
    "level": 1,
    "minutes": 5,
    "summary": "Das Luftloch rettet Partien: Grundreihenmatt erkennen und vermeiden.",
@@ -252,7 +252,7 @@
   },
   "bauernmehrheit": {
    "title": "Die Bauernmehrheit",
-   "icon": "⇑",
+   "icon": "upup",
    "level": 2,
    "minutes": 6,
    "summary": "Mehr Bauern auf einem Flügel bedeuten einen Freibauern.",

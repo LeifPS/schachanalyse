@@ -34,12 +34,12 @@ export const METRICS = {
 };
 
 export const CATS = {
-  open: { name: 'Eröffnung', icon: '📖', text: 'Wie gut du aus der Eröffnung kommst.', metrics: ['openLoss', 'openEdge'] },
-  tac:  { name: 'Taktik', icon: '⚡', text: 'Patzer vermeiden und Fehler des Gegners bestrafen.', metrics: ['blunders', 'punish'] },
-  end:  { name: 'Endspiel', icon: '♔', text: 'Genauigkeit im Endspiel und bessere Endspiele gewinnen.', metrics: ['endLoss', 'endConv'] },
-  conv: { name: 'Vorteil verwerten', icon: '🎯', text: 'Gewonnene Stellungen auch wirklich gewinnen.', metrics: ['convert', 'convLoss'] },
-  def:  { name: 'Verteidigung', icon: '🛡', text: 'Schlechte Stellungen zäh verteidigen und retten.', metrics: ['save', 'defLoss'] },
-  time: { name: 'Zeitmanagement', icon: '⏱', text: 'Die Uhr im Griff behalten.', metrics: ['timeouts', 'trouble', 'rushLoss'] },
+  open: { name: 'Eröffnung', icon: 'book', text: 'Wie gut du aus der Eröffnung kommst.', metrics: ['openLoss', 'openEdge'] },
+  tac:  { name: 'Taktik', icon: 'bolt', text: 'Patzer vermeiden und Fehler des Gegners bestrafen.', metrics: ['blunders', 'punish'] },
+  end:  { name: 'Endspiel', icon: 'king', text: 'Genauigkeit im Endspiel und bessere Endspiele gewinnen.', metrics: ['endLoss', 'endConv'] },
+  conv: { name: 'Vorteil verwerten', icon: 'target', text: 'Gewonnene Stellungen auch wirklich gewinnen.', metrics: ['convert', 'convLoss'] },
+  def:  { name: 'Verteidigung', icon: 'shield', text: 'Schlechte Stellungen zäh verteidigen und retten.', metrics: ['save', 'defLoss'] },
+  time: { name: 'Zeitmanagement', icon: 'timer', text: 'Die Uhr im Griff behalten.', metrics: ['timeouts', 'trouble', 'rushLoss'] },
 };
 export const CAT_ORDER = ['open', 'tac', 'end', 'conv', 'def', 'time'];
 

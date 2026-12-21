@@ -61,7 +61,7 @@ test('Tagesrätsel: Tageszählung, Serie, Teilen', () => {
   assert.equal(dailyStreak(res, '2026-12-21'), 2);
   assert.equal(dailyStreak({ '2026-12-20': { solved: true } }, '2026-12-21'), 1);
   const t = shareText({ day: '2026-12-21', marks: ['ok', 'bad', 'ok'], solved: true, streak: 3 });
-  assert.match(t, /21\.12\.2026/); assert.match(t, /🟩🟥🟩/); assert.match(t, /3 Tage/);
+  assert.match(t, /21\.12\.2026/); assert.match(t, /\[ \+ x \+ \]/); assert.doesNotMatch(t, /\p{Extended_Pictographic}/u); assert.match(t, /3 Tage/);
 });
 
 test('Karten-Stufen und Themen-Stärken', () => {
