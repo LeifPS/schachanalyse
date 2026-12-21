@@ -11,6 +11,7 @@ export const ROUTES = [
   { id: 'train', slug: 'training', title: 'Training' },
   { id: 'path', slug: 'lernpfad', title: 'Lernpfad' },
   { id: 'openings', slug: 'eroeffnungen', title: 'Eröffnungen' },
+  { id: 'repertoire', slug: 'repertoire', title: 'Repertoire' },
   { id: 'profile', slug: 'profil', title: 'Profil' },
   { id: 'progress', slug: 'fortschritt', title: 'Fortschritt' },
   { id: 'stats', slug: 'statistik', title: 'Statistik' },
@@ -36,7 +37,7 @@ export function show(id, { push = true } = {}) {
     b.classList.toggle('active', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  const more = ['path', 'openings', 'profile', 'progress', 'stats'].includes(navId);
+  const more = ['path', 'openings', 'repertoire', 'profile', 'progress', 'stats'].includes(navId);
   $('#tabMore')?.classList.toggle('active', more);
   $('#pageTitle') && ($('#pageTitle').textContent = r.title);
   document.title = r.id === 'home' ? 'Afterchess' : `${r.title} · Afterchess`;

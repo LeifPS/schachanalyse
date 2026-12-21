@@ -24,6 +24,7 @@ import { initProfile } from './profile/view.js';
 import { initToday } from './today.js';
 import { setProfileSource } from './training/profile.js';
 import { cachedProfile, toTrainingProfile } from './profile/index.js';
+import { initRepertoire } from './repertoire/view.js';
 
 export { getEngine, settings };
 
@@ -61,6 +62,8 @@ onShow('path', () => pathApi.open());
 onShow('progress', () => progressApi.open());
 onShow('profile', () => profileApi.open());
 onShow('today', () => todayApi.open());
+const repApi = initRepertoire({ openings: () => S.openings, getEngine, show, openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); show('review'); } });
+onShow('repertoire', () => repApi.show());
 setReviewAvailable(() => !!S.game);
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben
