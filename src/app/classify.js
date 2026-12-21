@@ -198,27 +198,36 @@ export function gameAccuracy(classes, plies) {
   return res;
 }
 
-// Geschätzte Elo für eine Partie – wie bei chess.com ausgehend von der Wertung des
-// Spielers: Wer genauer spielt als für seine Wertung üblich, bekommt mehr, wer
-// ungenauer spielt, weniger. Ohne Wertung zählt nur die Genauigkeit.
-const EXPECTED_ACC = [[0, 58], [400, 68], [800, 72], [1200, 76], [1600, 80], [2000, 84], [2400, 87], [2800, 90], [3200, 92.5], [3600, 94]];
-const lerp = (tab, x) => {
-  if (x <= tab[0][0]) return tab[0][1];
-  for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) return tab[i - 1][1] + (tab[i][1] - tab[i - 1][1]) * (x - tab[i - 1][0]) / (tab[i][0] - tab[i - 1][0]);
-  return tab.at(-1)[1];
-};
-export function estimateElo(acc, moves, rating, result = 0) {
-  if (acc == null || moves < 8) return null;
-  const R = Number(rating);
-  let e;
-  if (R > 0) {
-    // Abgeglichen mit chess.com: Der Sieger bekommt deutlich mehr, der Verlierer deutlich
-    // weniger (±450), Genauigkeit über/unter dem Üblichen für die Wertung verschiebt weiter
-    e = R + 450 * result + 10 * (acc - lerp(EXPECTED_ACC, R));
-  } else {
-    e = lerp(EXPECTED_ACC.map(([r, a]) => [a, r]), acc) + 250 * result;
-  }
-  return Math.round(Math.max(100, Math.min(3400, e)) / 50) * 50;
+// Geschätzte Spielstärke für eine Partie.
+// Kalibriert an ~50 000 Spielerpartien der Lichess-Datenbank (November 2026) mit
+// Computeranalyse und bekannter Wertung (umgerechnet auf chess.com): eine Regression
+// der Wertung auf den eigenen Ø-Bauernverlust (ACPL, stärkstes Signal), die Genauigkeit
+// des Gegners und die Partielänge, gleich gewichtet über alle Wertungsbänder.
+// Das Ergebnis der Partie fließt bewusst NICHT ein: Bei gleicher Spielqualität sagt es
+// kaum etwas über die Stärke (Sieger und Verlierer lagen im Mittel nur ~60 Elo auseinander).
+// Mit bekannter Wertung ist sie der Anker; die Partie verschiebt nur um das, was sie
+// besser oder schlechter war als für diese Wertung üblich (gedämpft, höchstens ±350).
+const PERF = { c: 1003.73, acpl: -417.73, opp: 10.38, n: 389.54 };
+const PERF_AT = { c: 1049.3, r: 0.262 };  // erwartete Leistung je Wertung (gleiche Daten)
+const PERF_K = 0.5, PERF_MAX = 350;
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+export function gamePerformance({ acc, acpl, oppAcc, moves }) {
+  // Genauigkeit des Gegners: wer gegen genaues Spiel bestehen muss, verliert leichter Material
+  const o = clamp(oppAcc ?? acc ?? 75, 0, 100);
+  return PERF.c + PERF.acpl * Math.log1p(clamp(acpl, 0, 300)) + PERF.opp * o + PERF.n * Math.log(clamp(moves, 8, 100));
+}
+/**
+ * @param {{acc:number, acpl:number, oppAcc?:number, moves:number, rating?:number|string, oppRating?:number|string}} p
+ * @returns {number|null} geschätzte Spielstärke (chess.com-Skala), auf 10 gerundet
+ */
+export function estimateElo(p) {
+  const { acc, acpl, moves } = p || {};
+  if (acc == null || acpl == null || !(moves >= 8)) return null;
+  const perf = gamePerformance(p);
+  // Ohne eigene Wertung: die des Gegners als Anker (Paarungen liegen meist nah beieinander)
+  const R = Number(p.rating) > 0 ? Number(p.rating) : Number(p.oppRating) > 0 ? Number(p.oppRating) : 0;
+  const e = R > 0 ? R + clamp(PERF_K * (perf - (PERF_AT.c + PERF_AT.r * R)), -PERF_MAX, PERF_MAX) : perf;
+  return Math.round(clamp(e, 100, 3200) / 10) * 10;
 }
 
 // Phase je Halbzug: Eröffnung, Mittelspiel, Endspiel
@@ -252,7 +261,10 @@ export function summarize(plies, classes, winsWhite, phases, ratings = {}, resul
       const mean = a.reduce((s, c) => s + c.acc, 0) / a.length;
       phase[k] = { acc: mean, cls: phaseClass(mean) };
     }
-    sum[color] = { acc: acc[color], acpl, counts, moves: idx.length, elo: estimateElo(acc[color], idx.length, ratings[color], result === '1-0' ? (color === 'w' ? 1 : -1) : result === '0-1' ? (color === 'b' ? 1 : -1) : 0), phase };
+    sum[color] = { acc: acc[color], acpl, counts, moves: idx.length, elo: null, phase };
+  }
+  for (const [c, o] of [['w', 'b'], ['b', 'w']]) {
+    sum[c].elo = estimateElo({ acc: sum[c].acc, acpl: sum[c].acpl, oppAcc: sum[o].acc, moves: sum[c].moves, rating: ratings[c], oppRating: ratings[o] });
   }
   return sum;
 }

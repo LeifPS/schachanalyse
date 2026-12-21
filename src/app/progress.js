@@ -85,7 +85,7 @@ export function initProgress() {
         <div class="tstats"><div class="tstat"><b>${f0(est)}</b><span>Spielstärke (Schätzung)</span></div><div class="tstat"><b>${f0(acc)} %</b><span>Genauigkeit</span></div><div class="tstat"><b>${pc(score)}</b><span>Punkte</span></div></div></div>
       <div class="tgrid">
         <div class="card"><h3>Spielstärke im Verlauf</h3>${line(trend, null, { vals2: real })}
-          <p class="muted small">Grün: geschätzte Stärke je Partie. Gestrichelt: deine chess.com-Wertung${elo ? `, im Schnitt ${f0(elo)}` : ''}. Die Schätzung hängt an Wertung und Ergebnis und ist ein Anhaltspunkt, kein Messwert.</p></div>
+          <p class="muted small">Grün: geschätzte Stärke je Partie. Gestrichelt: deine chess.com-Wertung${elo ? `, im Schnitt ${f0(elo)}` : ''}. Die Schätzung beruht auf deinem Bauernverlust je Zug (mit deiner Wertung als Anker), nicht auf dem Ergebnis, und ist ein Anhaltspunkt, kein Messwert.</p></div>
         <div class="card"><h3>Diese Woche</h3>
           <div class="wrow"><span>Partien</span><b>${cur.length}${prev.length ? delta(cur.length, prev.length) : ''}</b></div>
           <div class="wrow"><span>Genauigkeit</span><b>${f0(avg(cur.map(r => r.sum.acc).filter(v => v != null)))} %${delta(avg(cur.map(r => r.sum.acc).filter(v => v != null)), avg(prev.map(r => r.sum.acc).filter(v => v != null)), ' %')}</b></div>
