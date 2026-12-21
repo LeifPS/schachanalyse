@@ -22,3 +22,12 @@ Für die Zeit nach der Partie: Schachpartien analysieren, Fehler verstehen und b
 - App-Symbol/Favicon: goldene Dame, abgeleitet von „Staunty“ (sadsnake1, CC BY-NC-SA 4.0).
 
 Deploy: `npx wrangler deploy` (bzw. automatisch über Cloudflare Workers Builds).
+
+## Lernfunktionen
+
+- **Training**: eigene Fehler als Aufgaben, Wiederholung nach 1, 3, 7, 21, 60 Tagen (lokal im Browser).
+- **Lernpfad**: Taktikaufgaben nach Themen aus der Lichess-Aufgaben-Datenbank (CC0, `public/puzzles.json`).
+- **Fortschritt**: Spielstärke-Verlauf, Wochenbericht, Eröffnungs-Bericht.
+- **Erklärungen mit Haiku**: Worker-Route `/api/explain`. Der Schlüssel liegt als Secret `API_KEY` im Worker.
+  Eine Durable Object (`CostBrake`) zählt die geschätzten Kosten mit und sperrt ab `BUDGET_USD` (Standard 0,05 US-Dollar, in `wrangler.jsonc`).
+  Zum Zurücksetzen oder Erhöhen `BUDGET_USD` anheben und neu deployen.
