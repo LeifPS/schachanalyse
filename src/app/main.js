@@ -45,6 +45,7 @@ import { initChip } from './rewards/chip.js';
 import { openYear } from './rewards/year.js';
 import { shareCard } from './rewards/share.js';
 import { pushPanel, initPushSync } from './rewards/push.js';
+import { initExportButton } from './rewards/export-ui.js';
 
 export { getEngine, settings };
 
@@ -133,6 +134,7 @@ setReviewAvailable(() => !!S.game);
 const rewardsApi = initRewardsPage({ show, openYear, shareCard, pushPanel });
 onShow('rewards', () => rewardsApi.open());
 initRewards().then(() => { initChip(show); initPushSync(); });
+initExportButton({ game: () => S.game, evals: () => S.evals, rv: () => S.rv, fen: curFen, flipped: () => S.orient === 'black' });
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben
 new MutationObserver(() => {

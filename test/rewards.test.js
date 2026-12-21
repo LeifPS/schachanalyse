@@ -169,3 +169,23 @@ test('Jahresrückblick: leeres Jahr und Schach-Typen', () => {
   assert.equal(persona({ games: 100, tcs: [{ tc: 'rapid', n: 100 }], w: 50, winsByMate: 0, night: 0, rating: { delta: 250 }, train: {} }), PERSONAS.climber);
   assert.ok(gameMinutes({ plies: 80, clock: { avg: 3 } }) === 4);
 });
+
+import { annotatedPgn, pvSan, evalTag } from '../src/app/rewards/export.js';
+import { gameFromPgn, review } from '../src/app/game.js';
+
+test('Kommentierte PGN mit Bewertung, Zeichen und besserer Fortsetzung', () => {
+  const g = gameFromPgn('[White "A"]\n[Black "B"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0');
+  const evals = [
+    { lines: [{ cp: 30, pv: ['e2e4'] }] }, { lines: [{ cp: -30, pv: ['e7e5'] }] }, { lines: [{ cp: 30, pv: ['g1f3'] }] }, { lines: [{ cp: -10, pv: ['b8c6'] }] },
+    { lines: [{ cp: 20, pv: ['f1c4'] }] }, { lines: [{ cp: -20, pv: ['g7g6', 'h5f3'] }] }, { lines: [{ mate: 1, pv: ['h5f7'] }] }, { terminal: { mate: 0 } }];
+  const pgn = annotatedPgn(g, evals, review(g, evals, null));
+  assert.match(pgn, /\[White "A"\]/);
+  assert.match(pgn, /\[Annotator "Afterchess/);
+  assert.match(pgn, /Nf6 \$4 \{ \[%eval #1\] Patzer\. Besser\s+war g6/);
+  assert.match(pgn, /\(3\.\.\. g6 4\. Qf3\)/);
+  assert.match(pgn, /1-0\n$/);
+  assert.equal(pvSan('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', ['e2e4', 'e7e5', 'zz']), '1. e4 e5');
+  assert.equal(evalTag({ cp: -125 }), '[%eval -1.25]');
+  // Ohne Analyse: reine Züge
+  assert.match(annotatedPgn(g, [], null), /1\. e4 1\.\.\. e5|1\. e4 e5/);
+});
