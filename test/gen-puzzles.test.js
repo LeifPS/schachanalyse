@@ -28,3 +28,15 @@ test('selectPuzzles filtert, verteilt über Wertungen und sortiert', async () =>
   assert.deepEqual(res.mateIn2.map(p => p[0]), ['pin1']);
   assert.equal(res.skewer.length, 0);
 });
+
+test('zstdFrames trennt Frames und überspringt Sprung-Frames (Lichess-Format)', async () => {
+  const zlib = await import('node:zlib');
+  const { zstdFrames } = await import('../scripts/gen-puzzles.mjs');
+  const skip = n => { const b = Buffer.alloc(8 + n); b.writeUInt32LE(0x184d2a50, 0); b.writeUInt32LE(n, 4); return b; };
+  const a = zlib.zstdCompressSync(Buffer.from('erste Zeile\n'.repeat(1000)));
+  const b = zlib.zstdCompressSync(Buffer.from('zweite\n'));
+  const frames = [...zstdFrames(Buffer.concat([skip(4), a, skip(10), b, skip(0)]))];
+  assert.equal(frames.length, 2);
+  assert.equal(zlib.zstdDecompressSync(frames[1]).toString(), 'zweite\n');
+  assert.equal(zlib.zstdDecompressSync(frames[0]).length, 12000);
+});
