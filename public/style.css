@@ -679,6 +679,14 @@ cg-board square.fresh { animation: tintflash 1.6s ease-out; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } }
 @keyframes grow { from { transform: scaleX(0); } }
 
+/* Erklärungen */
+.coachexpl { margin-top: 10px; }
+.explain { background: #ffffff0d; border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.5; animation: fadeUp .3s ease-out both; border-left: 3px solid var(--c-SS); }
+.explain.standard { border-left-color: var(--ink3); }
+.explain.wait { color: var(--ink2); display: flex; align-items: center; gap: 8px; }
+.emeta { margin-top: 6px; }
+.spinner.sm { width: 14px; height: 14px; border-width: 2px; margin: 0; flex: none; }
+
 /* Figurensets */
 body[data-pieces="staunty"] .cg-wrap piece.king.white, body[data-pieces="staunty"] .pc.king.white { background-image: url(/pieces/staunty/wK.svg); }
 body[data-pieces="staunty"] .cg-wrap piece.queen.white, body[data-pieces="staunty"] .pc.queen.white { background-image: url(/pieces/staunty/wQ.svg); }

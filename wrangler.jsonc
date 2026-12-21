@@ -7,5 +7,10 @@
     "directory": "./public",
     "binding": "ASSETS"
   },
+  "durable_objects": {
+    "bindings": [{ "name": "BRAKE", "class_name": "CostBrake" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CostBrake"] }],
+  "vars": { "BUDGET_USD": "0.05" },
   "observability": { "enabled": true }
 }

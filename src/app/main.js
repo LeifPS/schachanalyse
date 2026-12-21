@@ -10,6 +10,7 @@ import { initStats } from './stats.js';
 import { SAMPLE } from './sample.js';
 import { tagGame, mySide, MOTIVES, saveGameTags } from './tags.js';
 import { initTrain } from './train.js';
+import { explainBox } from './explain.js';
 
 const DEPTHS = [
   { d: 14, name: 'Schnell', note: 'max. 0,4 s pro Stellung' },
@@ -355,9 +356,11 @@ function renderCoach() {
     if (tg.flags.includes('hastig')) bits.push('sehr schnell gezogen');
     if (tg.flags.includes('zeitnot')) bits.push('Zeitnot');
     extra += `<div class="motif" title="${esc(MOTIVES[tg.motif].hint)}">Motiv: <b>${esc(bits[0])}</b>${bits.length > 1 ? ' · ' + esc(bits.slice(1).join(' · ')) : ''}</div>`;
+    if (S.topIds?.has(tg.i)) extra += '<div class="coachexpl" id="coachExpl"></div>';
   }
   el.innerHTML = `<div class="cmain cls-${c.cls}">${badge(c.cls, 'big')}<div><b>${fig(p.san, p.color)}</b> ${CLASSES[c.cls].text}${extra}</div>
     ${ws ? `<span class="score ${winProb(ws) >= 0.5 ? 'w' : 'b'}">${Math.abs(ws.cp) >= 10000 ? '#' : fmtScore(ws)}</span>` : ''}</div>`;
+  if (tg && S.topIds?.has(tg.i)) explainBox($('#coachExpl'), g.id, tg);
 }
 
 function renderVariation() {
@@ -586,6 +589,7 @@ function updateTags() {
     const side = mySide(g);
     const tags = tagGame(g, S.evals, S.rv, side);
     for (const t of tags || []) S.tags.set(t.i, t);
+    S.topIds = new Set((tags || []).slice().sort((a, b) => b.loss - a.loss).slice(0, 5).map(t => t.i));
     saveGameTags(g, S.rv, tags, side);
   } catch (e) { console.warn('Tagging fehlgeschlagen', e); }
 }

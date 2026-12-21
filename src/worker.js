@@ -2,6 +2,7 @@
 // Multi-Thread-Stockfish (SharedArrayBuffer), setzt den großen Stockfish aus
 // Teilen zusammen und leitet chess.com-API-Anfragen weiter.
 import manifest from './engine-manifest.js';
+import { DurableObject } from 'cloudflare:workers';
 
 const ISO = {
   'Cross-Origin-Opener-Policy': 'same-origin',
@@ -15,6 +16,8 @@ export default {
     if (url.pathname === '/engine/stockfish-19.wasm') return engine(req, env, url);
     if (url.pathname.startsWith('/api/avatar/')) return avatar(url, ctx);
     if (url.pathname.startsWith('/api/cc/')) return chesscom(req, url, ctx);
+    if (url.pathname === '/api/explain') return explain(req, env);
+    if (url.pathname === '/api/explain/status') return status(env);
     return env.ASSETS.fetch(req);
   },
 };
@@ -104,4 +107,86 @@ async function avatar(url, ctx) {
 
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', ...ISO } });
+}
+
+// ---------- Erklärungen mit Claude Haiku und Kostenbremse ----------
+// Der API-Schlüssel liegt als Secret API_KEY im Worker. Eine Durable Object zählt
+// die geschätzten Kosten mit und lehnt Anfragen ab, sobald das Budget aufgebraucht ist.
+const MODEL = 'claude-haiku-5-5';
+const PRICE_IN = 0.10 / 1e6, PRICE_OUT = 0.50 / 1e6; // Dollar je Token (Haiku 5.5, Stand Dez 2026)
+const MAX_OUT = 300;
+const RESERVE = 0.0005; // Höchstkosten einer Anfrage, wird vorab reserviert
+const budget = env => { const v = parseFloat(env.BUDGET_USD); return v > 0 ? v : 0.05; };
+
+const SYSTEM = `Du bist ein freundlicher Schachtrainer und erklärst einem Spieler, warum sein Zug ein Fehler war.
+Regeln:
+- Nutze NUR die Fakten aus der Nachricht. Erfinde keine Züge, Figuren oder Felder.
+- Nenne nur Züge, die in den Fakten stehen, genau in der dortigen Schreibweise (z. B. Nf3, Qh5).
+- Erkläre die Idee dahinter, nicht die Zahlen: Was hat der Zug übersehen, und warum ist der bessere Zug besser?
+- 2 bis 3 kurze Sätze, auf Deutsch, in der Du-Form, ohne Markdown und ohne Bewertungszahlen.`;
+
+export class CostBrake extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS cost (id INTEGER PRIMARY KEY CHECK (id = 1), usd REAL NOT NULL, calls INTEGER NOT NULL)');
+    this.sql.exec('INSERT OR IGNORE INTO cost (id, usd, calls) VALUES (1, 0, 0)');
+  }
+  state() { return this.sql.exec('SELECT usd, calls FROM cost WHERE id = 1').one(); }
+  // Reserviert die Höchstkosten; false, wenn das Budget nicht mehr reicht
+  reserve(limit) {
+    const { usd } = this.state();
+    if (usd + RESERVE > limit) return false;
+    this.sql.exec('UPDATE cost SET usd = usd + ?, calls = calls + 1 WHERE id = 1', RESERVE);
+    return true;
+  }
+  // Reservierung durch die echten Kosten ersetzen
+  settle(actual) { this.sql.exec('UPDATE cost SET usd = MAX(0, usd - ? + ?) WHERE id = 1', RESERVE, actual); }
+  info() { return this.state(); }
+}
+
+const brake = env => env.BRAKE.getByName('global');
+const view = (usd, calls, limit) => ({ spent: usd, calls, limit, left: Math.max(0, limit - usd) });
+
+async function status(env) {
+  const { usd, calls } = await brake(env).info();
+  return json(view(usd, calls, budget(env)));
+}
+
+async function explain(req, env) {
+  if (req.method !== 'POST') return json({ error: 'Nur POST' }, 405);
+  // Nur von der eigenen Seite aus
+  const site = req.headers.get('Sec-Fetch-Site');
+  if (site && site !== 'same-origin') return json({ error: 'Nicht erlaubt' }, 403);
+  if (!env.API_KEY) return json({ error: 'kein_schluessel', message: 'Das Secret API_KEY fehlt im Worker.' }, 503);
+  let facts;
+  try { facts = (await req.json()).facts; } catch { return json({ error: 'Ungültige Anfrage' }, 400); }
+  if (typeof facts !== 'string' || facts.length < 20 || facts.length > 2500) return json({ error: 'Ungültige Fakten' }, 400);
+  const limit = budget(env);
+  const b = brake(env);
+  if (!(await b.reserve(limit))) {
+    const { usd, calls } = await b.info();
+    return json({ error: 'budget', message: 'Das Haiku-Budget ist aufgebraucht.', ...view(usd, calls, limit) }, 402);
+  }
+  let cost = 0;
+  try {
+    const up = await fetch(`${env.ANTHROPIC_URL || 'https://api.anthropic.com'}/v1/messages`, {
+      method: 'POST',
+      headers: { 'x-api-key': env.API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: MODEL, max_tokens: MAX_OUT, system: SYSTEM, messages: [{ role: 'user', content: facts }] }),
+    });
+    const data = await up.json().catch(() => null);
+    if (!up.ok || !data) {
+      await b.settle(0);
+      return json({ error: 'api', message: data?.error?.message || `Anthropic antwortete mit ${up.status}` }, 502);
+    }
+    cost = (data.usage?.input_tokens || 0) * PRICE_IN + (data.usage?.output_tokens || 0) * PRICE_OUT;
+    await b.settle(cost);
+    const text = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join(' ').trim();
+    const { usd, calls } = await b.info();
+    return json({ text, cost, ...view(usd, calls, limit) });
+  } catch (e) {
+    await b.settle(0);
+    return json({ error: 'api', message: String(e.message || e) }, 502);
+  }
 }

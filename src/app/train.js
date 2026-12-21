@@ -5,6 +5,7 @@ import { Chess } from 'chess.js';
 import { $, $$, esc, fig } from './ui.js';
 import { lsGet, lsSet, idbList } from './store.js';
 import { MOTIVES } from './tags.js';
+import { explainBox, budget } from './explain.js';
 
 const DAY = 86400000;
 const GAPS = [DAY, 3 * DAY, 7 * DAY, 21 * DAY, 60 * DAY]; // Abstand nach Fach 0..4
@@ -80,6 +81,7 @@ export function initTrain(api) {
           <div class="chips" id="tChips"><button class="chip${T.motif ? '' : ' on'}" data-m="">Alle</button>${motifs.map(([m, o]) => `<button class="chip${T.motif === m ? ' on' : ''}" data-m="${m}">${esc(MOTIVES[m].name)}${o.due ? ` · ${o.due}` : ''}</button>`).join('')}</div>
           <p class="muted small" style="margin:12px 0 16px">${dueN ? `${Math.min(dueN, SESSION)} Aufgaben in dieser Runde${dueN > SESSION ? `, ${dueN} fällig` : ''}.` : 'Für heute ist alles erledigt. Morgen kommen die nächsten dran.'}</p>
           <button class="btn primary" id="tStart" ${dueN ? '' : 'disabled'}>Runde starten</button>
+          <p class="muted small" id="tBudget" style="margin-top:14px"></p>
           ${!dueN && pool_.length ? '<button class="btn ghost" id="tAny" style="margin-left:8px">Trotzdem üben</button>' : ''}
         </div>
         <div class="card"><h3>Wo deine Fehler passieren</h3>
@@ -87,6 +89,7 @@ export function initTrain(api) {
           <p class="small muted" style="margin-top:12px">${top && top[0] !== 'sonst' ? `Dein häufigstes Muster: <b>${esc(MOTIVES[top[0]].name)}</b> (${Math.round(top[1].n / all.length * 100)} % aller Fehler). ` : ''}Phase: ${phases.map(([p, v]) => `${PHASE[p]} ${v} %`).join(' · ')}.${fast != null ? ` Bei ${fast} % deiner Fehler hast du unter 2 Sekunden überlegt.` : ''}</p>
         </div>
       </div></div>`;
+    budget().then(b => { const el = $('#tBudget'); if (el && b) el.textContent = `Haiku-Erklärungen: noch ${(b.left * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} von ${(b.limit * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} ct übrig (${b.calls} Anfragen bisher).`; });
     $$('#tChips .chip').forEach(b => b.onclick = () => { T.motif = b.dataset.m || null; overview(); });
     $('#tStart')?.addEventListener('click', () => start(false));
     $('#tAny')?.addEventListener('click', () => start(true));
@@ -158,9 +161,11 @@ export function initTrain(api) {
         <p class="small"><span class="tag">${esc(MOTIVES[it.motif].name)}</span> <span class="tag">${PHASE[it.phase]}</span>${it.spent != null ? ` <span class="tag">${Math.round(it.spent)} s überlegt</span>` : ''}${it.flags.includes('zeitnot') ? ' <span class="tag warn">Zeitnot</span>' : ''}</p>
         <p class="muted small">${esc(MOTIVES[it.motif].hint)}</p>
         ${it.bestPv?.length > 1 ? `<p class="muted small">Weiter ging es so: ${esc(line(it.fen, it.bestPv))}</p>` : ''}
+        <div class="coachexpl" id="tExpl"></div>
         <div class="row" style="margin-top:16px"><button class="btn primary" id="tNext">${T.idx + 1 >= n ? 'Fertig' : 'Weiter'}</button><button class="btn ghost" id="tOpen">Partie öffnen</button></div>`;
     }
     $('#tinfo').innerHTML = `<div class="tpanelin"><div class="tdots">${dots}</div><div class="tcount muted small">Aufgabe ${Math.min(T.idx + 1, n)} von ${n}</div>${body}</div>`;
+    if (s.done) explainBox($('#tExpl'), it.gid, it);
     $('#tHint')?.addEventListener('click', () => { s.hint = true; info(); });
     $('#tShow')?.addEventListener('click', () => resolve(false));
     $('#tNext')?.addEventListener('click', () => { T.idx++; next(); });

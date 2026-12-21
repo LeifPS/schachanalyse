@@ -191,6 +191,8 @@ export function tagGame(game, evals, rv, side = null) {
       i, move: ply.san, color: col, cls: c.cls, motif, phase: rv.phases[i],
       loss: +c.loss.toFixed(3), spent: t.spent, left: t.left, flags,
       fen: ply.fen, uci: ply.uci, best: c.best, alt, bestPv: bestPv.slice(0, 6),
+      refut: (evals[i + 1]?.lines?.[0]?.pv || []).slice(0, 5), wb: +c.Wbefore.toFixed(3), wa: +c.Wafter.toFixed(3),
+      mb: c.bestScore.mate ?? null, mp: c.playedScore.mate ?? null,
     });
   });
   return tags;
