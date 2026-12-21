@@ -813,3 +813,10 @@ const trainApi = initTrain({
 
 const pathApi = initPath({});
 const progressApi = initProgress();
+
+// Onboarding: Name eingeben → Partien laden und automatisch analysieren → danach Training
+document.addEventListener('afterchess:auto', async e => {
+  show('stats');
+  const ok = await statsApi.auto(e.detail);
+  if (ok) show('train');
+});

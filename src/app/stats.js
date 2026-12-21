@@ -273,6 +273,15 @@ export function initStats(api) {
 
   let built = false;
   return {
+    async auto(user) {
+      if (!built) { built = true; shell(); }
+      st.n = 25; st.tc = 'all'; lsSet('statsN', 25); lsSet('statsTc', 'all');
+      shell();
+      await load(user);
+      if (st.err || !st.games?.length) return false;
+      await analyzeAll();
+      return !st.cancel;
+    },
     open() {
       if (!built) { built = true; shell(); if (st.user) load(st.user); return; }
       // Inzwischen einzeln analysierte Partien übernehmen

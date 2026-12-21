@@ -6,6 +6,7 @@ import { $, $$, esc, fig } from './ui.js';
 import { lsGet, lsSet, idbList } from './store.js';
 import { MOTIVES } from './tags.js';
 import { explainBox, budget } from './explain.js';
+import { onboardCard, wireOnboard } from './onboard.js';
 
 const DAY = 86400000;
 const GAPS = [DAY, 3 * DAY, 7 * DAY, 21 * DAY, 60 * DAY]; // Abstand nach Fach 0..4
@@ -58,9 +59,8 @@ export function initTrain(api) {
     T.cur = null; T.state = null;
     const all = T.items, due = all.filter(isDue), done = all.filter(mastered);
     if (!all.length) {
-      root.innerHTML = `<div class="tpad"><h1>Training</h1>
-        <div class="card tempty"><h3>Noch keine Fehler gespeichert</h3>
-        <p class="muted">Sobald du Partien analysiert hast, erscheinen deine Fehler hier als Aufgaben. Am schnellsten geht es über <b>Statistik</b>: Benutzernamen laden und „Alle analysieren“. Auch einzelne Partien aus <b>Partie laden</b> zählen, wenn du sie über chess.com geladen hast.</p></div></div>`;
+      root.innerHTML = `<div class="tpad"><h1>Training</h1>${onboardCard('Dein Training startet mit deinen Partien', 'Gib einmal deinen chess.com-Namen ein. Afterchess analysiert deine letzten Partien und baut daraus Aufgaben aus deinen eigenen Fehlern, mit Wiederholung.')}</div>`;
+      wireOnboard(root);
       return;
     }
     const by = {};

@@ -1,5 +1,6 @@
 // Fortschritt: Spielstärke, Fehlerquote je Motiv, Eröffnungs-Bericht und Wochenbericht.
 // Alles aus den gespeicherten Partie-Kennzahlen, ohne Netz und ohne Engine.
+import { onboardCard, wireOnboard } from './onboard.js';
 import { $, esc } from './ui.js';
 import { idbList } from './store.js';
 import { MOTIVES } from './tags.js';
@@ -37,8 +38,8 @@ export function initProgress() {
   async function open() {
     const R = await load();
     if (!R.length) {
-      root.innerHTML = `<div class="tpad"><h1>Fortschritt</h1><div class="card tempty"><h3>Noch keine Daten</h3>
-        <p class="muted">Hier erscheinen deine Spielstärke, deine Fehlerentwicklung und ein Eröffnungs-Bericht, sobald Partien von dir analysiert sind. Lade unter <b>Statistik</b> deinen chess.com-Namen und starte „Alle analysieren“.</p></div></div>`;
+      root.innerHTML = `<div class="tpad"><h1>Fortschritt</h1>${onboardCard('Noch keine Daten', 'Hier erscheinen deine Spielstärke, deine Fehlerentwicklung und ein Eröffnungs-Bericht. Gib dafür einmal deinen chess.com-Namen ein.')}</div>`;
+      wireOnboard(root);
       return;
     }
     const last = R.slice(-20);
