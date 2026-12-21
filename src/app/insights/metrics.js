@@ -3,6 +3,8 @@
 // im Skript scripts/gen-benchmarks.mjs (Vergleichswerte aus der Lichess-Datenbank) läuft.
 // Nur so sind die Perzentile fair: beide Seiten werden exakt gleich gemessen.
 
+import { lichessToChesscom } from '../sources/rating.js';
+
 // Gewinnchance aus Zentibauern, dieselbe Kurve wie classify.js und Lichess
 export const wpOf = cp => 1 / (1 + Math.exp(-0.00368208 * cp));
 
@@ -153,23 +155,18 @@ export function metricsOf(c) {
 
 // ---------- Vergleich mit den Referenzwerten ----------
 
-// Wertungs-Umrechnung chess.com → Lichess (grobe Näherung aus veröffentlichten
-// Vergleichen von Spielern mit Konten auf beiden Seiten; Lichess liegt unten deutlich höher).
-const CC2LI = {
-  bullet: [[100, 700], [400, 900], [800, 1150], [1000, 1300], [1500, 1650], [2000, 2050], [2500, 2480], [3200, 3150]],
-  blitz:  [[100, 750], [400, 950], [800, 1200], [1000, 1350], [1200, 1480], [1500, 1700], [1800, 1920], [2000, 2080], [2300, 2330], [2600, 2600], [3200, 3150]],
-  rapid:  [[100, 900], [400, 1100], [800, 1350], [1050, 1550], [1250, 1665], [1550, 1850], [1750, 1970], [2050, 2150], [2275, 2310], [2600, 2600], [3200, 3150]],
-};
+// Wertungs-Umrechnung chess.com → Lichess: Umkehrung der Tabelle aus sources/rating.js,
+// damit die ganze App dieselbe Näherung benutzt (monoton, daher per Halbierungssuche).
 export function toLichess(rating, tc, site = 'chess.com') {
   if (rating == null) return null;
   if (site === 'lichess') return rating;
-  const t = CC2LI[tc] || CC2LI.blitz;
-  if (rating <= t[0][0]) return t[0][1];
-  for (let i = 1; i < t.length; i++) {
-    const [x1, y1] = t[i], [x0, y0] = t[i - 1];
-    if (rating <= x1) return Math.round(y0 + (y1 - y0) * (rating - x0) / (x1 - x0));
+  const t = tc === 'daily' ? 'rapid' : tc;
+  let lo = 0, hi = 3600;
+  for (let k = 0; k < 30; k++) {
+    const mid = (lo + hi) / 2;
+    if (lichessToChesscom(mid, t) < rating) lo = mid; else hi = mid;
   }
-  return t[t.length - 1][1];
+  return Math.round((lo + hi) / 2);
 }
 
 // Wertungsband (Lichess-Skala, 100er-Schritte)

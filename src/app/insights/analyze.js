@@ -101,7 +101,11 @@ export function examplesOf(R) {
       ex.def.push({ ...ref, i: low.i, w: r.score > 0 ? 1 + r.score : 1 - low.w, good: r.score > 0, what: r.score > 0 ? `Gerettet aus ${Math.round(low.w * 100)} %` : `Verlorene Stellung (${Math.round(low.w * 100)} %)` });
     }
   }
-  for (const k in ex) ex[k] = ex[k].sort((a, b) => b.w - a.w).slice(0, 8);
+  // Schlimmste zuerst, je Partie nur ein Beispiel, damit verschiedene Partien zu sehen sind
+  for (const k in ex) {
+    const seen = new Set();
+    ex[k] = ex[k].sort((a, b) => b.w - a.w).filter(e => !seen.has(e.id) && seen.add(e.id)).slice(0, 8);
+  }
   return ex;
 }
 

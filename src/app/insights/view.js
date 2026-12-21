@@ -170,7 +170,7 @@ function ring(s) {
 }
 
 function radar(rep) {
-  const W = 300, cx = W / 2, cy = 140, R = 100;
+  const W = 340, cx = W / 2, cy = 140, R = 98;
   const pt = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; };
   const poly = vals => vals.map((v, i) => pt(i, v).map(x => x.toFixed(1)).join(',')).join(' ');
   const rings = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${poly(CAT_ORDER.map(() => f))}" fill="none" stroke="var(--line2)" stroke-width="${f === 0.5 ? 1.5 : 1}" ${f === 0.5 ? 'stroke-dasharray="4 3"' : ''}/>`).join('');

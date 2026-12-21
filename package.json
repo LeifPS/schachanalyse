@@ -8,6 +8,7 @@
     "sources": "node scripts/sources.mjs",
     "gen:lines": "node scripts/gen-lines.mjs",
     "gen:puzzles": "node scripts/gen-puzzles.mjs",
+    "gen:benchmarks": "node scripts/gen-benchmarks.mjs",
     "test": "node --test test/*.test.js test/*.test.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"

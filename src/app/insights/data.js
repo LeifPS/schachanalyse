@@ -3,7 +3,8 @@
 import { idbList, idbGet, idbSet, findAnalysis } from '../store.js';
 import { gameFromPgn, review } from '../game.js';
 import { recordFromReview } from './record.js';
-import { profileGames } from '../profile/index.js';
+import { profileGames, profileUser } from '../profile/index.js';
+import { extraProfileRecords } from '../sources/index.js';
 
 const V = 1; // bei Änderungen an record.js/metrics.js erhöhen
 let BENCH = null;
@@ -47,5 +48,9 @@ export async function collectRecords({ openings = null, onProgress } = {}) {
 
 // Profil-Partien (auch ohne Analyse) für Uhr-Kennzahlen; ohne Profil leer
 export async function clockRecords() {
-  try { return await profileGames(); } catch { return []; }
+  const [a, b] = await Promise.all([
+    profileGames().catch(() => []),
+    extraProfileRecords(profileUser()).catch(() => []),
+  ]);
+  return [...(a || []), ...(b || [])];
 }
