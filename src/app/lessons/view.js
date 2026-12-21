@@ -12,6 +12,7 @@ import {
 } from './core.js';
 import { judge, opponentMove } from './oracle.js';
 import { injectStyles } from './style.js';
+import { sym } from '../core/icons.js';
 
 const KEY = 'lessons';
 let COURSE = null;
@@ -69,7 +70,7 @@ export function initLessons() {
         <div class="tstats"><div class="tstat"><b>${st.done}/${st.total}</b><span>Lektionen</span></div><div class="tstat"><b>${st.stars}</b><span>Sterne</span></div><div class="tstat"><b>${P.xp || 0}</b><span>XP</span></div></div>
       </header>
       ${recL ? `<button class="card lrec" data-l="${rec.id}">
-        <div class="lrec-ic">${esc(recL.icon || '♔')}</div>
+        <div class="lrec-ic">${sym(recL.icon || 'king')}</div>
         <div><small>${P.steps?.[rec.id] ? 'WEITERMACHEN' : 'EMPFOHLEN FÜR DICH'}</small><h3>${esc(recL.title)}</h3><p class="muted small">${esc(rec.why)} ${esc(recL.summary)}</p></div>
         <span class="btn primary">${P.steps?.[rec.id] ? 'Fortsetzen' : 'Starten'}</span></button>` : `<div class="card"><b>Alles geschafft!</b> <span class="muted">Hol dir in jeder Lektion drei Sterne.</span></div>`}
       ${C.chapters.map(ch => {
@@ -82,7 +83,7 @@ export function initLessons() {
             const open = unlocked(C, P, id), d = P.done[id];
             return `<button class="lcard${d ? ' done' : ''}" data-l="${id}" ${open ? '' : 'disabled'}>
               <span class="lnum">${k + 1}</span>
-              <span class="lic">${esc(l.icon || '♔')}</span>
+              <span class="lic">${sym(l.icon || 'king')}</span>
               <span class="lbody"><b>${esc(l.title)}</b><span class="muted small">${esc(l.summary)}</span>
               <span class="lmeta">${LEVEL[l.level] || ''} · ${l.minutes || 5} Min.${l.drills ? ` · ${l.drills} Drill${l.drills > 1 ? 's' : ''}` : ''}</span></span>
               <span class="lstate">${d ? starRow(d.stars) : open ? (P.steps?.[id] ? '<span class="lpill">angefangen</span>' : '') : '<span class="lpill">gesperrt</span>'}</span>

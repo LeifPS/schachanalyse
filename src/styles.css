@@ -871,3 +871,6 @@ div.pfrating { cursor: default; }
 .pl-edpanel { padding: 16px; gap: 12px; height: auto; } .pl-edpanel h2 { margin: 0; }
 .bad { color: #e0665a; }
 @media (max-width: 760px) { .pl-hrow { grid-template-columns: 32px minmax(0, 1fr) 80px; } .pl-hrow .pl-acc { display: none; } .pl-who { flex-direction: column; } }
+
+/* Eigene Symbole (core/icons.js), Größe folgt der Schrift */
+.sym { width: 1em; height: 1em; display: inline-block; vertical-align: -.14em; flex: none; overflow: visible; }

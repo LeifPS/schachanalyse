@@ -122,11 +122,11 @@ export function dailyStreak(results, today) {
   return n;
 }
 
-/** Teilen-Text wie bei Wordle: ein Kästchen je eigenem Zug */
+/** Teilen-Text: reiner Text ohne Emojis, ein Zeichen je eigenem Zug (+ richtig, ? mit Tipp, x falsch) */
 export function shareText({ day, marks, solved, streak, url }) {
-  const sq = marks.map(m => m === 'ok' ? '🟩' : m === 'hint' ? '🟨' : '🟥').join('');
+  const sq = marks.map(m => m === 'ok' ? '+' : m === 'hint' ? '?' : 'x').join(' ');
   const [y, mo, d] = day.split('-');
-  return `Afterchess Tagesrätsel ${d}.${mo}.${y}\n${sq} ${solved ? (marks.every(m => m === 'ok') ? 'auf Anhieb gelöst' : 'gelöst') : 'nicht gelöst'}${streak > 1 ? `\n🔥 ${streak} Tage in Folge` : ''}${url ? `\n${url}` : ''}`;
+  return `Afterchess Tagesrätsel ${d}.${mo}.${y}\nZüge: [ ${sq} ] ${solved ? (marks.every(m => m === 'ok') ? 'auf Anhieb gelöst' : 'gelöst') : 'nicht gelöst'}${streak > 1 ? `\nSerie: ${streak} Tage in Folge` : ''}${url ? `\n${url}` : ''}`;
 }
 
 // ---------- Mattbilder-Karten ----------

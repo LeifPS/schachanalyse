@@ -8,6 +8,7 @@ import { query, setOwnGames, bandFor, openingName } from './explorer-bridge.js';
 import { myGames, myRating, resetGames } from './games.js';
 import { makeBoard, arrow } from './board.js';
 import { injectStyle } from './style.js';
+import { sym } from '../core/icons.js';
 
 const SIDE_NAME = { w: 'Weiß', b: 'Schwarz' };
 const pct = v => (v == null ? '–' : Math.round(v * 100) + ' %');
@@ -125,7 +126,7 @@ export function initRepertoire(deps = {}) {
     const note = X.rep[X.side].notes[key] || '';
     $('#rpEd').innerHTML = `
       <div><h4>Stellung</h4><div class="rp-crumbs"><button data-ply="0" class="${path.length ? '' : 'cur'}">Start</button>${crumbs}</div>${op ? `<p class="muted small" style="margin:6px 0 0">${esc(op[0])} · ${esc(op[1])}</p>` : ''}</div>
-      <div class="rp-nav"><button class="btn ghost sm" id="rpFirst">⏮</button><button class="btn ghost sm" id="rpBack">◀</button><button class="btn ghost sm" id="rpFwd">▶</button></div>
+      <div class="rp-nav"><button class="btn ghost sm" id="rpFirst" aria-label="Zum Anfang">${sym('first')}</button><button class="btn ghost sm" id="rpBack" aria-label="Zurück">${sym('back')}</button><button class="btn ghost sm" id="rpFwd" aria-label="Vor">${sym('forward')}</button></div>
       <div><h4>${mine ? 'Dein Zug hier' : 'Vorbereitete Gegnerzüge'}</h4>
         ${list.length ? list.map((m, i) => `<div class="rp-mv"><span class="san" data-goto="${esc(m.san)}">${esc(m.san)}</span>${i === 0 && mine ? '<span class="rp-pill main">Hauptzug</span>' : ''}<span class="rp-grow"></span>
           ${i > 0 && mine ? `<button class="btn ghost sm" data-main="${esc(m.san)}">Hauptzug</button>` : ''}<button class="btn ghost sm" data-del="${esc(m.san)}" title="Zug und alles danach entfernen">✕</button></div>`).join('')
