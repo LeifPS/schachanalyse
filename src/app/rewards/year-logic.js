@@ -135,15 +135,15 @@ function longestRun(keys) {
 
 // Schach-Typ aus dem Jahr (für die letzte Karte)
 export const PERSONAS = {
-  marathon: { name: 'Der Marathonläufer', icon: '🏃', text: 'Du spielst unermüdlich. Kaum jemand hat so viele Partien auf dem Konto.' },
-  blitz: { name: 'Der Blitzkrieger', icon: '⚡', text: 'Schnell, schneller, du. Bullet und Blitz sind dein Zuhause.' },
-  thinker: { name: 'Der Denker', icon: '🧠', text: 'Du nimmst dir Zeit, und das sieht man an deiner Genauigkeit.' },
-  attacker: { name: 'Der Angreifer', icon: '⚔', text: 'Viele deiner Siege enden mit Matt. Du gehst auf den König.' },
-  climber: { name: 'Der Aufsteiger', icon: '📈', text: 'Deine Wertung kennt dieses Jahr nur eine Richtung.' },
-  nightowl: { name: 'Die Nachteule', icon: '🦉', text: 'Wenn andere schlafen, spielst du deine besten Züge.' },
-  student: { name: 'Der Lernende', icon: '📚', text: 'Du trainierst fast jeden Tag. Das zahlt sich aus.' },
-  fighter: { name: 'Der Kämpfer', icon: '🛡', text: 'Lange Partien, zähe Verteidigung. Du gibst nie auf.' },
-  allround: { name: 'Der Allrounder', icon: '✦', text: 'Ausgewogen in allem: Eröffnung, Mittelspiel, Endspiel.' },
+  marathon: { name: 'Der Marathonläufer', icon: 'infinity', text: 'Du spielst unermüdlich. Kaum jemand hat so viele Partien auf dem Konto.' },
+  blitz: { name: 'Der Blitzkrieger', icon: 'bolt', text: 'Schnell, schneller, du. Bullet und Blitz sind dein Zuhause.' },
+  thinker: { name: 'Der Denker', icon: 'bulb', text: 'Du nimmst dir Zeit, und das sieht man an deiner Genauigkeit.' },
+  attacker: { name: 'Der Angreifer', icon: 'swords', text: 'Viele deiner Siege enden mit Matt. Du gehst auf den König.' },
+  climber: { name: 'Der Aufsteiger', icon: 'chart', text: 'Deine Wertung kennt dieses Jahr nur eine Richtung.' },
+  nightowl: { name: 'Die Nachteule', icon: 'moon', text: 'Wenn andere schlafen, spielst du deine besten Züge.' },
+  student: { name: 'Der Lernende', icon: 'books', text: 'Du trainierst fast jeden Tag. Das zahlt sich aus.' },
+  fighter: { name: 'Der Kämpfer', icon: 'shield', text: 'Lange Partien, zähe Verteidigung. Du gibst nie auf.' },
+  allround: { name: 'Der Allrounder', icon: 'spark', text: 'Ausgewogen in allem: Eröffnung, Mittelspiel, Endspiel.' },
 };
 export function persona(y) {
   if (!y.games && !y.train?.days) return PERSONAS.allround;

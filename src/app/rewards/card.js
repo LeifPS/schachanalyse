@@ -1,6 +1,7 @@
 // Teilen-Karten als Bild (Canvas → PNG): Level, Serie, Abzeichen, Jahresrückblick.
 // Auf dem Handy über das Teilen-Menü, sonst als Download.
 import { BADGES, SPECIALS, TIERS } from './logic.js';
+import { drawIcon } from './icons.js';
 
 const W = 1080, H = 1350;
 const FONT = 'Inter, system-ui, -apple-system, Segoe UI, sans-serif';
@@ -19,7 +20,8 @@ function base(accent = '#f2b53a', accent2 = '#8b7cff') {
   g.globalAlpha = 1;
   // Kopf
   g.fillStyle = accent; g.font = `800 34px ${FONT}`; g.textBaseline = 'alphabetic';
-  g.fillText('♞ AFTERCHESS', 80, 110);
+  drawIcon(g, 'knight', 98, 98, 38, accent, 2.2);
+  g.fillText('AFTERCHESS', 128, 110);
   return { c, g };
 }
 function text(g, s, x, y, { size = 40, weight = 600, color = '#e8ecf3', align = 'left', max = 0 } = {}) {
@@ -44,8 +46,7 @@ function hex(g, x, y, r, col, glyph, locked) {
   const lg = g.createLinearGradient(x - r, y - r, x + r, y + r);
   lg.addColorStop(0, col + (locked ? '30' : 'f0')); lg.addColorStop(1, col + (locked ? '10' : '60'));
   g.fillStyle = lg; g.fill(); g.lineWidth = 4; g.strokeStyle = col + (locked ? '50' : 'ff'); g.stroke();
-  g.font = `${r * 0.85}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = locked ? 0.3 : 1;
-  g.fillStyle = '#fff'; g.fillText(glyph, x, y + 2); g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  drawIcon(g, glyph, x, y, r * 0.95, locked ? '#5a6475' : '#fff', 2);
 }
 function footer(g, s) {
   text(g, s || 'Analyse & Training aus deinen eigenen Partien', 80, H - 70, { size: 26, weight: 500, color: '#8b95a7' });
@@ -55,13 +56,14 @@ export function levelCard(sum, user) {
   const { c, g } = base();
   text(g, user ? `${user}` : 'Mein Schach-Training', 80, 210, { size: 44, weight: 700, color: '#aab3c2', max: 900 });
   ringArc(g, W / 2, 560, 230, sum.pct, '#f2b53a', 34);
-  text(g, 'LEVEL', W / 2, 500, { size: 40, weight: 700, color: '#8b95a7', align: 'center' });
-  text(g, String(sum.level), W / 2, 640, { size: 190, weight: 800, align: 'center' });
-  text(g, `${sum.title.icon} ${sum.title.name}`, W / 2, 880, { size: 64, weight: 800, color: '#f2b53a', align: 'center' });
+  text(g, 'LEVEL', W / 2, 445, { size: 40, weight: 700, color: '#8b95a7', align: 'center' });
+  text(g, String(sum.level), W / 2, 650, { size: 170, weight: 800, align: 'center' });
+  text(g, sum.title.name, W / 2, 880, { size: 64, weight: 800, color: '#f2b53a', align: 'center' });
   text(g, `${sum.xp.toLocaleString('de-DE')} XP gesammelt`, W / 2, 960, { size: 44, weight: 600, align: 'center' });
   rrect(g, 140, 1030, 380, 150, 28, '#ffffff0c', '#ffffff18');
   rrect(g, 560, 1030, 380, 150, 28, '#ffffff0c', '#ffffff18');
-  text(g, `🔥 ${sum.streak}`, 330, 1110, { size: 58, weight: 800, align: 'center' });
+  drawIcon(g, 'flame', 270, 1090, 48, '#ff8a3d', 2.2);
+  text(g, `${sum.streak}`, 350, 1110, { size: 58, weight: 800, align: 'center' });
   text(g, 'Tage Serie', 330, 1155, { size: 28, color: '#8b95a7', align: 'center' });
   text(g, `${sum.badges}`, 750, 1110, { size: 58, weight: 800, align: 'center' });
   text(g, 'Abzeichen-Stufen', 750, 1155, { size: 28, color: '#8b95a7', align: 'center' });
@@ -71,7 +73,7 @@ export function levelCard(sum, user) {
 
 export function streakCard(sum, days) {
   const { c, g } = base('#ff7a59', '#f2b53a');
-  text(g, '🔥', W / 2, 480, { size: 260, align: 'center' });
+  drawIcon(g, 'flame', W / 2, 380, 260, '#ff8a3d', 1.4);
   text(g, String(sum.streak), W / 2, 720, { size: 220, weight: 800, align: 'center' });
   text(g, sum.streak === 1 ? 'Tag in Serie' : 'Tage in Serie', W / 2, 800, { size: 56, weight: 700, color: '#ffb48a', align: 'center' });
   // Letzte 5 Wochen als Punkte
@@ -111,7 +113,7 @@ export function yearCard(y, user) {
   text(g, `Mein Schachjahr ${y.year}`, 80, 220, { size: 76, weight: 800, max: 920 });
   if (user) text(g, user, 80, 285, { size: 36, color: '#aab3c2' });
   const p = y.persona;
-  text(g, p.icon, 80, 420, { size: 90 });
+  drawIcon(g, p.icon, 125, 392, 86, '#f2b53a', 1.6);
   text(g, p.name, 200, 400, { size: 54, weight: 800, color: '#f2b53a', max: 800 });
   text(g, 'mein Schach-Typ', 200, 445, { size: 28, color: '#8b95a7' });
   const tiles = [

@@ -4,7 +4,7 @@
 // Alles andere gilt „der neueste Stand gewinnt“.
 
 // Welche Daten abgeglichen werden. localStorage-Schlüssel (ohne Präfix):
-export const SYNC_LS = ['train', 'oplearn', 'path', 'lessons', 'recent', 'ccUser', 'statsUser', 'statsN', 'statsTc', 'statsDepth', 'trainerCards', 'trainerHist', 'engine', 'depth', 'pieces', 'arrow', 'sources', 'puz', 'rep', 'repcards', 'repSide', 'rewards'];
+export const SYNC_LS = ['train', 'oplearn', 'path', 'lessons', 'recent', 'ccUser', 'statsUser', 'statsN', 'statsTc', 'statsDepth', 'trainerCards', 'trainerHist', 'engine', 'depth', 'pieces', 'arrow', 'sources', 'puz', 'rep', 'repcards', 'repSide', 'rewards', 'studies'];
 // IndexedDB-Präfixe: Fehler-Merkmale je Partie (füllen Training und Fortschritt)
 // und bereits bezahlte Haiku-Erklärungen. Engine-Bewertungen bleiben lokal
 // (groß, lassen sich jederzeit neu berechnen).
@@ -72,6 +72,13 @@ function mergeRewards(a, b) {
   };
 }
 
+// Studien: Vereinigung nach id, bei Konflikt gewinnt die zuletzt geänderte
+function mergeStudies(a, b) {
+  const m = new Map();
+  for (const s of [...a, ...b]) if (s?.id && (!m.has(s.id) || (s.updated || 0) >= (m.get(s.id).updated || 0))) m.set(s.id, s);
+  return [...m.values()];
+}
+
 // a = bisheriger Stand, b = neuer Stand. Ergebnis: zusammengeführter Wert.
 export function mergeValue(key, a, b) {
   if (a === undefined || a === null) return b;
@@ -80,8 +87,9 @@ export function mergeValue(key, a, b) {
     case 'ls:train': case 'ls:oplearn': case 'ls:trainerCards': case 'ls:repcards': return obj(a) && obj(b) ? mergeCards(a, b) : b;
     case 'ls:path': return obj(a) && obj(b) ? mergePath(a, b) : b;
     case 'ls:recent': return Array.isArray(a) && Array.isArray(b) ? mergeRecent(a, b) : b;
+    case 'ls:studies': return Array.isArray(a) && Array.isArray(b) ? mergeStudies(a, b) : b;
     case 'ls:rewards': return obj(a) && obj(b) ? mergeRewards(a, b) : b;
     default: return b;
   }
 }
-export const MERGEABLE = new Set(['ls:trainerCards', 'ls:train', 'ls:oplearn', 'ls:path', 'ls:recent', 'ls:rewards']);
+export const MERGEABLE = new Set(['ls:trainerCards', 'ls:train', 'ls:oplearn', 'ls:path', 'ls:recent', 'ls:rewards', 'ls:studies']);

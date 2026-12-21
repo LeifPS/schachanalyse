@@ -24,11 +24,12 @@ export const AREAS = [
     ],
   },
   {
-    group: 'Eröffnungen',
+    group: 'Eröffnungen und Studien',
     items: [
       { view: 'openings', title: 'Eröffnungen', what: 'Eröffnungslinien ansehen und dann aus dem Kopf nachspielen, mit Wiederholung.', gain: 'Du kommst sicherer und mit weniger Zeitverbrauch aus der Eröffnung.' },
       { view: 'repertoire', title: 'Repertoire', what: 'Dein eigenes Repertoire für Weiß und Schwarz aufbauen und mit Karteikarten trainieren. Abweichungen aus deinen Partien werden erkannt.', gain: 'Du weißt, was du gegen die häufigsten Antworten spielst, und merkst, wo du davon abgewichen bist.' },
       { view: 'explorer', title: 'Explorer', what: 'Für jede Stellung: welche Züge Spieler deiner Stärke spielen und wie sie abschneiden, dazu deine eigenen Partien und Endspieltabellen.', gain: 'Du wählst Züge, die auf deinem Niveau wirklich funktionieren, nicht nur Großmeister-Theorie.' },
+      { view: 'studies', title: 'Studien', what: 'Eigene Studien mit Kapiteln, Varianten, Kommentaren, Zeichen und Pfeilen (Rechtsklick aufs Brett). Kapitel aus leerem Brett, FEN, PGN oder der aktuellen Analyse.', gain: 'Deine eigenen Erkenntnisse, Eröffnungsideen und Lieblingspartien an einem Ort, sauber kommentiert.' },
     ],
   },
   {
@@ -80,7 +81,7 @@ export const TOUR = [
   { target: 'trainers', title: 'Trainer', text: 'Gezielte Übungen aus deinen Partien: Vorteil verwerten, verteidigen, Patzer vermeiden, Intuition, Zeit.' },
   { target: 'play', title: 'Spielen', text: 'Bots, die wie Menschen deiner Stärke spielen. Danach direkt analysieren.' },
   { target: 'lessons', title: 'Lektionen und Lernpfad', text: 'Interaktive Lektionen und ein Taktik-Lernpfad in kleinen Schritten.' },
-  { target: 'repertoire', title: 'Eröffnungen', text: 'Eröffnungen, dein Repertoire mit Karteikarten und der Explorer mit Zügen von Spielern deiner Stärke.' },
+  { target: 'repertoire', title: 'Eröffnungen', text: 'Eröffnungen, dein Repertoire mit Karteikarten, der Explorer mit Zügen von Spielern deiner Stärke und eigene Studien.' },
   { target: 'insights', title: 'Du und dein Fortschritt', text: 'Profil, Insights im Vergleich mit Gleichstarken, Fortschritt und Statistik zeigen, wo du stehst.' },
   { target: 'rewards', title: 'Erfolge', text: 'Für alles, was du übst, gibt es XP, Abzeichen und Serien.' },
   { target: 'sources', title: 'Konten & Analyse', text: 'Verbinde chess.com und Lichess und lass viele Partien analysieren. Je mehr analysiert ist, desto persönlicher wird alles.' },

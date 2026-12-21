@@ -1,6 +1,7 @@
 // Gezeichnete Abzeichen (SVG), Fortschrittsringe und Kalender-Raster.
 import { esc } from '../ui.js';
 import { TIERS } from './logic.js';
+import { iconGroup } from './icons.js';
 
 let uid = 0;
 /** Medaille: Sechseck mit Farbverlauf je Stufe, Symbol in der Mitte, Sterne für die Stufe */
@@ -15,7 +16,7 @@ export function medal(glyph, tier, { size = 72, color = null } = {}) {
     <path d="M50 4 89 26.5v45L50 94 11 71.5v-45z" fill="url(#${id})" stroke="${c}" stroke-opacity="${lock ? .35 : 1}" stroke-width="3"/>
     <path d="M50 13 81 31v36L50 85 19 67V31z" fill="#0d1016" fill-opacity="${lock ? .55 : .35}"/>
     <path d="M50 4 89 26.5v20L50 30 11 46.5v-20z" fill="url(#${id}s)"/>
-    <text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="32" ${lock ? 'opacity=".35" filter="grayscale(1)"' : ''}>${esc(glyph)}</text>
+    <g opacity="${lock ? .35 : 1}">${iconGroup(glyph, 50, 50, 38, lock ? '#8b95a7' : '#fff', 2)}</g>
     ${stars}
   </svg>`;
 }

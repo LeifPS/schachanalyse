@@ -5,6 +5,7 @@ import { annotatedPgn } from './export.js';
 import { shareCanvas } from './card.js';
 import { pieceSet } from '../core/prefs.js';
 import * as rw from './index.js';
+import { drawIcon } from './icons.js';
 
 /** api: { game(), evals(), rv(), fen(), flipped() } */
 export function initExportButton(api) {
@@ -25,7 +26,7 @@ function open(api) {
   el.className = 'rw-modal';
   const name = `${g.white?.name || 'Weiss'}-${g.black?.name || 'Schwarz'}`.replace(/[^\wäöüÄÖÜß-]+/g, '_');
   el.innerHTML = `<div class="rw-exp-card card" role="dialog" aria-label="Teilen und Export">
-    <div class="chead"><h3>Teilen und Export</h3><button class="iconbtn" data-close aria-label="Schließen">✕</button></div>
+    <div class="chead"><h3>Teilen und Export</h3><button class="iconbtn" data-close aria-label="Schließen"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
     <p class="muted small">${esc(g.white?.name || 'Weiß')} gegen ${esc(g.black?.name || 'Schwarz')}${g.result ? ` · ${esc(g.result)}` : ''}</p>
     <div class="rw-exp-grid">
       <button class="btn" data-a="pgn">PGN mit Bewertungen herunterladen</button>
@@ -99,7 +100,7 @@ export async function boardImage(fen, { flipped = false, title = '' } = {}) {
       f++;
     }
   }
-  g.font = '700 24px Inter, system-ui, sans-serif'; g.fillStyle = '#f2b53a'; g.fillText('♞ AFTERCHESS', pad, c.height - 28);
+  g.font = '700 24px Inter, system-ui, sans-serif'; g.fillStyle = '#f2b53a'; drawIcon(g, 'knight', pad + 14, c.height - 36, 28, '#f2b53a', 2.2); g.fillText('AFTERCHESS', pad + 36, c.height - 28);
   return c;
 }
 

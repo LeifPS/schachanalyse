@@ -67,7 +67,7 @@ export function award(events, { seed = false, quiet = false } = {}) {
   const lvAfter = levelOf(s.xp).level;
   if (!quiet && !seed) {
     toast(`+${total} XP`, events.length === 1 ? events[0].label : `${events.length} Erfolge`);
-    if (goalHit) celebrate({ kind: 'goal', title: 'Tagesziel erreicht!', text: `${s.streak} ${s.streak === 1 ? 'Tag' : 'Tage'} in Serie${s.streak % 7 === 0 ? ' · Serien-Schutz verdient' : ''}`, icon: '🔥' });
+    if (goalHit) celebrate({ kind: 'goal', title: 'Tagesziel erreicht!', text: `${s.streak} ${s.streak === 1 ? 'Tag' : 'Tage'} in Serie${s.streak % 7 === 0 ? ' · Serien-Schutz verdient' : ''}`, icon: 'flame' });
     if (lvAfter > lvBefore) { const t = titleOf(lvAfter); celebrate({ kind: 'level', title: `Level ${lvAfter}!`, text: `Rang: ${t.name}`, icon: t.icon }); }
     for (const f of fresh) { const b = BADGES.find(x => x.id === f.id); celebrate({ kind: 'badge', title: `${b.name} · ${TIERS[f.tier - 1].name}`, text: `${b.t[f.tier - 1].toLocaleString('de-DE')} ${b.unit}`, icon: b.glyph, color: TIERS[f.tier - 1].color }); }
     for (const id of specials) { const b = SPECIALS.find(x => x.id === id); celebrate({ kind: 'badge', title: b.name, text: b.desc, icon: b.glyph, color: '#8b7cff' }); }
