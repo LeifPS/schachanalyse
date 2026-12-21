@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests und Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node --check src/worker.js
+      - name: Build
+        run: npm run build
+      - name: Ist public/ auf dem Stand des Quellcodes?
+        run: |
+          if ! git diff --quiet -- public src; then
+            echo "::warning::npm run build ändert Dateien. Bitte lokal bauen und public/app.js bzw. style.css mit committen."
+            git diff --stat -- public src
+          fi
+
+  reproducible:
+    name: Build aus den Quellen
+    runs-on: ubuntu-latest
+    # Eröffnungen und Figuren kommen vom aktuellen Stand bei Lichess; Abweichungen dort sollen den PR nicht blockieren
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run sources
+      - run: npm run build:all
+      - name: Unterschiede zum Repo
+        run: git diff --stat --exit-code -- public src

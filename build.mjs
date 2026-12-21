@@ -2,11 +2,13 @@
 // in < 25 MiB große Stücke (Cloudflare-Asset-Limit) und baut die Eröffnungsdatenbank.
 import { build } from 'esbuild';
 import fs from 'node:fs';
-import path from 'node:path';
 import { Chess } from 'chess.js';
+import { paths, PIECE_SETS } from './scripts/sources.mjs';
+import { readOpenings } from './scripts/opening-names.mjs';
 
 const OUT = 'public';
-const SF = process.env.SF_DIR || '/tmp/sfpkg/package/bin';
+// Externe Quellen kommen aus .sources/ (npm run sources), per Umgebungsvariable überschreibbar
+const SF = process.env.SF_DIR || paths.stockfish;
 const PART = 20 * 1024 * 1024;
 const args = new Set(process.argv.slice(2));
 
@@ -34,8 +36,7 @@ fs.writeFileSync(`${OUT}/style.css`, css);
 fs.copyFileSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2', `${OUT}/fonts/inter.woff2`);
 
 // 3b) Figurensets (frei lizenziert, aus lichess-org/lila) + CSS je Set
-const PIECE_SETS = ['staunty', 'gioco', 'maestro', 'cardinal', 'caliente', 'california', 'chessnut', 'cburnett'];
-const LILA = process.env.LILA_PIECES || '/tmp/ext/lila/public/piece';
+const LILA = process.env.LILA_PIECES || paths.pieces;
 if (args.has('--pieces') || !fs.existsSync(`${OUT}/pieces/staunty/wK.svg`)) {
   for (const set of PIECE_SETS) {
     fs.mkdirSync(`${OUT}/pieces/${set}`, { recursive: true });
@@ -78,31 +79,13 @@ if (args.has('--engine') || !fs.existsSync(`${OUT}/engine/full/manifest.json`)) 
 
 // 5) Eröffnungen (Lichess chess-openings, CC0) -> Stellung -> [ECO, Name]
 if (args.has('--openings') || !fs.existsSync(`${OUT}/openings.json`)) {
-  const dir = process.env.OPEN_DIR || '/tmp/ext/chess-openings';
-  const de = [
-    [/\bDefense\b/g, 'Verteidigung'], [/\bOpening\b/g, 'Eröffnung'], [/\bVariation\b/g, 'Variante'],
-    [/\bAttack\b/g, 'Angriff'], [/\bGame\b/g, 'Partie'], [/\bDeclined\b/g, 'abgelehnt'],
-    [/\bAccepted\b/g, 'angenommen'], [/\bSicilian\b/g, 'Sizilianische'], [/\bFrench\b/g, 'Französische'],
-    [/\bItalian\b/g, 'Italienische'], [/\bSpanish\b/g, 'Spanische'], [/\bRuy Lopez\b/g, 'Spanische Partie'],
-    [/\bQueen's Gambit\b/g, 'Damengambit'], [/\bKing's Gambit\b/g, 'Königsgambit'], [/\bKing's Indian\b/g, 'Königsindische'],
-    [/\bQueen's Indian\b/g, 'Damenindische'], [/\bQueen's Pawn\b/g, 'Damenbauern'], [/\bKing's Pawn\b/g, 'Königsbauern'],
-    [/\bScotch\b/g, 'Schottische'], [/\bEnglish\b/g, 'Englische'], [/\bDutch\b/g, 'Holländische'],
-    [/\bScandinavian\b/g, 'Skandinavische'], [/\bRussian\b/g, 'Russische'], [/\bVienna\b/g, 'Wiener'],
-    [/\bFour Knights\b/g, 'Vierspringer'], [/\bThree Knights\b/g, 'Dreispringer'], [/\bTwo Knights\b/g, 'Zweispringer'],
-    [/\bExchange\b/g, 'Abtausch'], [/\bMain Line\b/g, 'Hauptvariante'], [/\bSystem\b/g, 'System'],
-  ];
-  const tr = s => de.reduce((a, [r, t]) => a.replace(r, t), s);
   const map = {};
-  for (const f of ['a', 'b', 'c', 'd', 'e']) {
-    const lines = fs.readFileSync(path.join(dir, `${f}.tsv`), 'utf8').trim().split('\n').slice(1);
-    for (const line of lines) {
-      const [eco, name, pgn] = line.split('\t');
-      const c = new Chess();
-      try { c.loadPgn(pgn); } catch { continue; }
-      const key = c.fen().split(' ').slice(0, 3).join(' ');
-      // Längere (spezifischere) Namen gewinnen nicht automatisch; erster Eintrag je Stellung bleibt
-      if (!map[key]) map[key] = [eco, tr(name)];
-    }
+  for (const { eco, name, pgn } of readOpenings(process.env.OPEN_DIR || paths.openings)) {
+    const c = new Chess();
+    try { c.loadPgn(pgn); } catch { continue; }
+    const key = c.fen().split(' ').slice(0, 3).join(' ');
+    // Erster Eintrag je Stellung bleibt (längere Namen gewinnen nicht automatisch)
+    if (!map[key]) map[key] = [eco, name];
   }
   fs.writeFileSync(`${OUT}/openings.json`, JSON.stringify(map));
   console.log('Eröffnungen:', Object.keys(map).length);

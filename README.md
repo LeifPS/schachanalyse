@@ -23,6 +23,29 @@ Für die Zeit nach der Partie: Schachpartien analysieren, Fehler verstehen und b
 
 Deploy: `npx wrangler deploy` (bzw. automatisch über Cloudflare Workers Builds).
 
+## Entwicklung
+
+Node.js ab 22.15. Alle gebauten Dateien liegen in `public/` im Repo, für normale Änderungen am App-Code reicht:
+
+```sh
+npm ci
+npm run build     # bündelt src/app nach public/app.js und baut style.css
+npm test          # Tests (node:test), u. a. Zugbewertung und Prüfung der Daten in public/
+npm run dev       # lokal mit wrangler
+```
+
+Externe Quellen (Engine, Figuren, Eröffnungen, Aufgaben) neu holen und alles daraus bauen:
+
+```sh
+npm run sources                 # lädt nach .sources/: Stockfish 19.0.1 (npm), Figuren (lichess-org/lila), Eröffnungen (lichess-org/chess-openings)
+npm run build:all               # Engine teilen, Figuren, Flaggen, openings.json, lines.json
+npm run sources -- --puzzles    # zusätzlich Lichess-Aufgaben-Datenbank (ca. 300 MB)
+npm run gen:puzzles             # public/puzzles.json: 100 Aufgaben je Lernpfad-Thema
+```
+
+Die Pfade lassen sich mit `SOURCES_DIR`, `SF_DIR`, `LILA_PIECES` und `OPEN_DIR` überschreiben.
+GitHub Actions (`.github/workflows/ci.yml`) führt bei jedem Push und Pull Request Tests und Build aus.
+
 ## Lernfunktionen
 
 - **Training**: eigene Fehler als Aufgaben, Wiederholung nach 1, 3, 7, 21, 60 Tagen (lokal im Browser).

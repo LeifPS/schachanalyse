@@ -4,6 +4,11 @@
   "description": "",
   "scripts": {
     "build": "node build.mjs",
+    "build:all": "node build.mjs --engine --pieces --openings --flags && node scripts/gen-lines.mjs",
+    "sources": "node scripts/sources.mjs",
+    "gen:lines": "node scripts/gen-lines.mjs",
+    "gen:puzzles": "node scripts/gen-puzzles.mjs",
+    "test": "node --test test/*.test.js",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },
@@ -19,5 +24,8 @@
     "wrangler": "^4.173.0"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=22.15"
+  }
 }

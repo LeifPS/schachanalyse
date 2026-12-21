@@ -1,0 +1,217 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { Chess } from 'chess.js';
+import {
+  winProb, cpOf, flip, fmtScore, moveAccuracy, gameAccuracy, estimateElo,
+  phaseOf, classifyGame, summarize, CLASSES, ORDER,
+} from '../src/app/classify.js';
+import { makePlies, line, ev } from './helpers.js';
+
+const START = new Chess().fen();
+
+describe('Hilfsfunktionen', () => {
+  test('winProb: Ausgeglichen 50 %, Matt 0 oder 1, symmetrisch', () => {
+    assert.equal(winProb({ cp: 0 }), 0.5);
+    assert.equal(winProb({ mate: 3 }), 1);
+    assert.equal(winProb({ mate: -2 }), 0);
+    assert.equal(winProb({ mate: 0 }), 0);
+    for (const cp of [35, 150, 600]) {
+      assert.ok(Math.abs(winProb({ cp }) + winProb({ cp: -cp }) - 1) < 1e-12);
+      assert.ok(winProb({ cp }) > 0.5);
+    }
+    assert.ok(winProb({ cp: 100 }) < winProb({ cp: 300 }));
+  });
+
+  test('cpOf begrenzt auf ±1000, Matt zählt als ±1000', () => {
+    assert.equal(cpOf({ cp: 42 }), 42);
+    assert.equal(cpOf({ cp: 5000 }), 1000);
+    assert.equal(cpOf({ cp: -5000 }), -1000);
+    assert.equal(cpOf({ mate: 4 }), 1000);
+    assert.equal(cpOf({ mate: -1 }), -1000);
+  });
+
+  test('flip dreht die Sicht', () => {
+    assert.deepEqual(flip({ cp: 120 }), { cp: -120 });
+    assert.deepEqual(flip({ mate: 3 }), { mate: -3 });
+  });
+
+  test('fmtScore', () => {
+    assert.equal(fmtScore(null), '');
+    assert.equal(fmtScore({ cp: 34 }), '+0.3');
+    assert.equal(fmtScore({ cp: -150 }), '-1.5');
+    assert.equal(fmtScore({ cp: 1234 }), '+12');
+    assert.equal(fmtScore({ mate: 3 }), 'M3');
+    assert.equal(fmtScore({ mate: -2 }), '-M2');
+    assert.equal(fmtScore({ mate: 0 }), '#');
+  });
+
+  test('moveAccuracy: kein Verlust = 100, sinkt mit dem Verlust, bleibt in 0..100', () => {
+    assert.equal(moveAccuracy(60, 60), 100);
+    assert.equal(moveAccuracy(40, 70), 100); // Verbesserung zählt nicht negativ
+    let prev = 100;
+    for (const d of [5, 10, 20, 40, 80]) {
+      const a = moveAccuracy(90, 90 - d);
+      assert.ok(a < prev && a >= 0 && a <= 100);
+      prev = a;
+    }
+  });
+
+  test('CLASSES und ORDER passen zusammen', () => {
+    assert.deepEqual([...ORDER].sort(), Object.keys(CLASSES).sort());
+  });
+});
+
+describe('classifyGame', () => {
+  test('bester Zug ist S, Engine-Bewertung bleibt', () => {
+    const plies = makePlies(['e4']);
+    const evals = [ev(line('e2e4', 30), line('d2d4', 25)), ev(line('e7e5', -30))];
+    const [m] = classifyGame(plies, evals, null);
+    assert.equal(m.cls, 'S');
+    assert.equal(m.loss, 0);
+    assert.equal(m.best, 'e2e4');
+  });
+
+  test('Buchzug wird book und zählt 100 %', () => {
+    const plies = makePlies(['e4']);
+    const key = plies[0].fenAfter.split(' ').slice(0, 3).join(' ');
+    const evals = [ev(line('d2d4', 30), line('e2e4', 28)), ev(line('e7e5', -28))];
+    const [m] = classifyGame(plies, evals, { [key]: ['B00', 'Königsbauern'] });
+    assert.equal(m.cls, 'book');
+    assert.equal(m.acc, 100);
+    assert.deepEqual(m.book, ['B00', 'Königsbauern']);
+  });
+
+  test('nach dem ersten Nicht-Buchzug gibt es kein book mehr', () => {
+    const plies = makePlies(['e4', 'e5']);
+    const k1 = plies[0].fenAfter.split(' ').slice(0, 3).join(' ');
+    // Stellung nach 1...e5 steht nicht im Buch, also auch nicht weiter
+    const evals = [ev(line('e2e4', 30)), ev(line('e7e5', -30)), ev(line('g1f3', 30))];
+    const res = classifyGame(plies, evals, { [k1]: ['B00', 'x'] });
+    assert.equal(res[0].cls, 'book');
+    assert.notEqual(res[1].cls, 'book');
+  });
+
+  test('Patzer: Gewinnchance bricht ein', () => {
+    const plies = makePlies(['e4']);
+    // Best wäre d4 (+0.3), e4 verliert laut Folgestellung 8 Bauern
+    const evals = [ev(line('d2d4', 30), line('c2c4', 25)), ev(line('d8h4', 800))];
+    const [m] = classifyGame(plies, evals, null);
+    assert.equal(m.cls, 'F');
+    assert.ok(m.loss > 0.25);
+    assert.ok(m.cpLoss >= 800);
+  });
+
+  test('Grenzen A–D nach verlorener Gewinnchance', () => {
+    const cases = [[10, 'A'], [40, 'B'], [90, 'C'], [200, 'D'], [500, 'F']];
+    for (const [drop, want] of cases) {
+      const plies = makePlies(['e4']);
+      const evals = [ev(line('d2d4', 0), line('c2c4', -5)), ev(line('e7e5', drop))];
+      assert.equal(classifyGame(plies, evals, null)[0].cls, want, `Verlust ${drop} cp`);
+    }
+  });
+
+  test('einziger legaler Zug ist immer S', () => {
+    // Ungedeckte Dame auf g2 gibt Schach, einziger Zug ist Kxg2
+    const fen = '7k/8/8/8/8/8/6q1/7K w - - 0 1';
+    const c = new Chess(fen);
+    assert.equal(c.moves().length, 1);
+    const plies = makePlies([c.moves()[0]], fen);
+    const evals = [ev(line('h1g2', 0)), ev(line('h8g7', 0))];
+    assert.equal(classifyGame(plies, evals, null)[0].cls, 'S');
+  });
+
+  test('ausgelassenes Matt ist mindestens ungenau', () => {
+    const plies = makePlies(['e4']);
+    // Matt war möglich, gespielter Zug lässt nur +5 übrig: Gewinnchance kaum verändert, aber Matt verpasst
+    const evals = [ev(line('d2d4', null, 3), line('c2c4', 2000)), ev(line('e7e5', -2000))];
+    const [m] = classifyGame(plies, evals, null);
+    assert.ok(['C', 'D', 'F'].includes(m.cls), m.cls);
+  });
+
+  test('zugelassenes Matt ist mindestens ein Fehler', () => {
+    const plies = makePlies(['e4']);
+    const evals = [ev(line('d2d4', 0), line('c2c4', -5)), ev(line('d8h4', null, 2))];
+    const [m] = classifyGame(plies, evals, null);
+    assert.ok(['D', 'F'].includes(m.cls), m.cls);
+  });
+
+  test('Endstellung (terminal) bestimmt die Bewertung des letzten Zuges', () => {
+    // Schäfermatt: Qxf7# setzt matt
+    const plies = makePlies(['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#']);
+    const evals = [
+      ev(line('e2e4', 30)), ev(line('e7e5', -30)), ev(line('d1h5', 0)), ev(line('b8c6', 0)),
+      ev(line('f1c4', 0)), ev(line('d8e7', 0), line('g8f6', null, -1)), ev(line('h5f7', null, 1)),
+      { lines: [], terminal: { mate: 0 } },
+    ];
+    const res = classifyGame(plies, evals, null);
+    assert.equal(res[6].cls, 'S');
+    assert.ok(res[6].playedScore.mate === 0); // Gegner ist matt
+    // 5...Nf6?? lässt Matt zu
+    assert.ok(['D', 'F'].includes(res[5].cls), res[5].cls);
+  });
+
+  test('Verpasst: Fehler direkt nach einem Fehler des Gegners', () => {
+    const plies = makePlies(['e4', 'f6', 'd4']);
+    const evals = [
+      ev(line('e2e4', 30), line('d2d4', 28)),
+      ev(line('e7e5', -30), line('d7d5', -35)),
+      ev(line('d1h5', 600), line('g1f3', 150)), // nach 1...f6?? steht Weiß sehr gut
+      ev(line('e7e5', -150)),                    // gespielt d4: nur noch +1.5
+    ];
+    const res = classifyGame(plies, evals, null);
+    assert.ok(['D', 'F'].includes(res[1].cls), `f6 ist ${res[1].cls}`);
+    assert.equal(res[2].cls, 'V');
+  });
+
+  test('SS: einziger guter Zug mit großem Abstand zum zweitbesten', () => {
+    const plies = makePlies(['e4']);
+    const evals = [ev(line('e2e4', 50), line('d2d4', -300)), ev(line('e7e5', -50))];
+    assert.equal(classifyGame(plies, evals, null)[0].cls, 'SS');
+  });
+});
+
+describe('Genauigkeit, Elo, Phasen', () => {
+  test('gameAccuracy: alles perfekt = 100, schlechter = weniger', () => {
+    const plies = [{ color: 'w' }, { color: 'b' }, { color: 'w' }, { color: 'b' }];
+    const acc = gameAccuracy([{ acc: 100 }, { acc: 100 }, { acc: 100 }, { acc: 60 }], plies);
+    assert.equal(acc.w, 100);
+    assert.ok(acc.b < 100 && acc.b > 0);
+    assert.deepEqual(gameAccuracy([{ acc: 90 }], [{ color: 'w' }]).b, null);
+  });
+
+  test('estimateElo: zu kurze Partie null, Wertung als Anker, gerundet auf 50, Grenzen', () => {
+    assert.equal(estimateElo(90, 7, 1500), null);
+    assert.equal(estimateElo(null, 30, 1500), null);
+    // Genauigkeit genau wie üblich bei 1600 (80 %) und Remis -> 1600
+    assert.equal(estimateElo(80, 30, 1600, 0), 1600);
+    assert.equal(estimateElo(80, 30, 1600, 1), 2050);
+    assert.equal(estimateElo(80, 30, 1600, -1), 1150);
+    for (const e of [estimateElo(99, 30, 3400, 1), estimateElo(0, 30, 100, -1), estimateElo(70, 30)]) {
+      assert.ok(e >= 100 && e <= 3400 && e % 50 === 0, String(e));
+    }
+    assert.ok(estimateElo(90, 30) > estimateElo(70, 30));
+  });
+
+  test('phaseOf', () => {
+    assert.equal(phaseOf(START, 1, false), 'open');
+    assert.equal(phaseOf(START, 20, true), 'open');
+    assert.equal(phaseOf(START, 20, false), 'mid');
+    assert.equal(phaseOf('8/5k2/8/3p4/3P4/8/5K2/8 w - - 0 50', 50, false), 'end');
+  });
+
+  test('summarize zählt Klassen je Farbe', () => {
+    const plies = makePlies(['e4', 'e5']);
+    const classes = [
+      { cls: 'S', acc: 100, cpLoss: 0 },
+      { cls: 'F', acc: 20, cpLoss: 900 },
+    ];
+    const s = summarize(plies, classes, null, ['open', 'open'], { w: 1500, b: 1500 }, '1-0');
+    assert.equal(s.w.counts.S, 1);
+    assert.equal(s.b.counts.F, 1);
+    assert.equal(s.b.acpl, 600); // auf 600 begrenzt
+    assert.equal(s.w.moves, 1);
+    assert.equal(s.w.elo, null); // zu wenige Züge
+    assert.equal(s.w.phase.mid, null);
+    assert.ok(s.w.acc > s.b.acc);
+  });
+});
