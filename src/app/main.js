@@ -24,6 +24,9 @@ import { initProfile } from './profile/view.js';
 import { initToday } from './today.js';
 import { setProfileSource } from './training/profile.js';
 import { cachedProfile, toTrainingProfile } from './profile/index.js';
+import { initExplorerPage, initReviewTab } from './explorer/view.js';
+import { onUserMove } from './review/control.js';
+import { curFen } from './review/board.js';
 
 export { getEngine, settings };
 
@@ -61,6 +64,15 @@ onShow('path', () => pathApi.open());
 onShow('progress', () => progressApi.open());
 onShow('profile', () => profileApi.open());
 onShow('today', () => todayApi.open());
+// Explorer: eigene Seite und Reiter im Analysebrett
+const explorerApi = initExplorerPage({ openings: () => S.openings, show });
+onShow('explorer', () => explorerApi.open());
+initReviewTab({
+  curFen, setPtab, game: () => S.game,
+  play: uci => onUserMove(uci.slice(0, 2), uci.slice(2, 4)),
+  playedNext: () => (!S.vari && S.game?.plies[S.cur]?.uci) || null,
+  onPosition: fn => document.addEventListener('afterchess:position', () => fn()),
+});
 setReviewAvailable(() => !!S.game);
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben
