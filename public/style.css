@@ -637,6 +637,9 @@ cg-board square.fresh { animation: tintflash 1.6s ease-out; }
 
 .start-hero .tagline { margin: 0 0 10px; color: var(--green); font-weight: 700; font-size: 15px; }
 
+.motif{margin-top:4px;font-size:13px;color:#a9a59c}
+.motif b{color:#e9b42c;font-weight:600}
+
 /* Figurensets */
 body[data-pieces="staunty"] .cg-wrap piece.king.white, body[data-pieces="staunty"] .pc.king.white { background-image: url(/pieces/staunty/wK.svg); }
 body[data-pieces="staunty"] .cg-wrap piece.queen.white, body[data-pieces="staunty"] .pc.queen.white { background-image: url(/pieces/staunty/wQ.svg); }

@@ -361,3 +361,6 @@ cg-board square.fresh { animation: tintflash 1.6s ease-out; }
 .sname .flag { width: 24px; height: 18px; margin-left: 8px; vertical-align: -1px; }
 
 .start-hero .tagline { margin: 0 0 10px; color: var(--green); font-weight: 700; font-size: 15px; }
+
+.motif{margin-top:4px;font-size:13px;color:#a9a59c}
+.motif b{color:#e9b42c;font-weight:600}

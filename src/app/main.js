@@ -8,6 +8,7 @@ import * as cc from './chesscom.js';
 import { lsGet, lsSet, idbGet, idbSet, findAnalysis, migrate } from './store.js';
 import { initStats } from './stats.js';
 import { SAMPLE } from './sample.js';
+import { tagGame, mySide, MOTIVES } from './tags.js';
 
 const DEPTHS = [
   { d: 14, name: 'Schnell', note: 'max. 0,4 s pro Stellung' },
@@ -345,6 +346,14 @@ function renderCoach() {
   let extra = '';
   if (c.cls === 'book' && c.book) extra = `<div class="muted">${esc(c.book[1])}</div>`;
   else if (!['S', 'SS', 'SSS'].includes(c.cls)) extra = `<div class="muted">Bester Zug war <b>${fig(bestSan, p.color)}</b>${c.loss >= 0.005 ? ` · −${Math.round(c.loss * 100)} % Gewinnchance` : ''}</div>`;
+  const tg = S.tags?.get(S.cur - 1);
+  if (tg) {
+    const bits = [MOTIVES[tg.motif].name];
+    if (tg.spent != null) bits.push(`${Math.round(tg.spent)} s überlegt`);
+    if (tg.flags.includes('hastig')) bits.push('sehr schnell gezogen');
+    if (tg.flags.includes('zeitnot')) bits.push('Zeitnot');
+    extra += `<div class="motif" title="${esc(MOTIVES[tg.motif].hint)}">Motiv: <b>${esc(bits[0])}</b>${bits.length > 1 ? ' · ' + esc(bits.slice(1).join(' · ')) : ''}</div>`;
+  }
   el.innerHTML = `<div class="cmain cls-${c.cls}">${badge(c.cls, 'big')}<div><b>${fig(p.san, p.color)}</b> ${CLASSES[c.cls].text}${extra}</div>
     ${ws ? `<span class="score ${winProb(ws) >= 0.5 ? 'w' : 'b'}">${Math.abs(ws.cp) >= 10000 ? '#' : fmtScore(ws)}</span>` : ''}</div>`;
 }
@@ -535,7 +544,7 @@ function classifyVar() {
 async function loadGame(game) {
   S.gen++;
   S.game = game; S.cur = 0; S.vari = null; S.varEval.clear();
-  S.evals = []; S.rv = null;
+  S.evals = []; S.rv = null; S.tags = new Map();
   // Ansicht so drehen, dass der gesuchte Spieler unten ist
   const me = (game.meta.user || '').toLowerCase();
   S.orient = me && game.black.name.toLowerCase() === me ? 'black' : 'white';
@@ -566,13 +575,30 @@ function loadFlags(game) {
     });
   }
 }
+// Fehler-Tags (Motiv, Phase, Bedenkzeit) für die fertige Analyse berechnen und speichern
+function updateTags() {
+  const g = S.game;
+  S.tags = new Map();
+  if (!g || g.free || !S.rv?.classes) return;
+  try {
+    const side = mySide(g);
+    const tags = tagGame(g, S.evals, S.rv, side);
+    for (const t of tags || []) S.tags.set(t.i, t);
+    idbSet(`tags|${g.id}`, {
+      id: g.id, side, tags, ts: Date.now(), date: g.date, user: g.meta?.user || null,
+      white: g.white.name, black: g.black.name, result: g.result,
+      opening: S.rv.opening ? S.rv.opening[1] : null,
+      tc: g.headers?.TimeControl || null,
+    });
+  } catch (e) { console.warn('Tagging fehlgeschlagen', e); }
+}
 const cacheKey = g => `${g.id}|${S.engineKind}|${S.depth}`;
 
 async function runAnalysis() {
   const gen = S.gen, game = S.game;
   const total = fens(game).length;
   const missing = fens(game).some((_, i) => !S.evals[i]);
-  if (!missing) { S.rv = review(game, S.evals, S.openings); refresh(); renderSummary(); if (game.free) live(); return; }
+  if (!missing) { S.rv = review(game, S.evals, S.openings); updateTags(); refresh(); renderSummary(); if (game.free) live(); return; }
   if (S.analyzing) { S.pending = true; return; }
   S.analyzing = true;
   // Laufende Live-Analyse sofort abbrechen, statt auf sie zu warten
@@ -607,6 +633,7 @@ async function runAnalysis() {
     });
     if (gen !== S.gen) return;
     S.rv = review(game, S.evals, S.openings);
+    updateTags();
     if (!game.free) {
       idbSet(cacheKey(game), { evals: S.evals, ts: Date.now() });
       saveRecent(game, S.rv.summary);
