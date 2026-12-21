@@ -5,7 +5,6 @@
 // Wie bei Lichess ist der erste Zug der Zug des Gegners, danach folgt die Lösung.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import readline from 'node:readline';
 import { paths } from './sources.mjs';
 
 // Muss zu THEMES in src/app/path.js passen
@@ -43,13 +42,41 @@ export async function selectPuzzles(lineIter) {
   return out;
 }
 
-function openLines(file) {
-  let stream = fs.createReadStream(file);
-  if (file.endsWith('.zst')) {
-    if (!zlib.createZstdDecompress) throw new Error('Node mit zstd-Unterstützung nötig (ab 22.15) oder die Datei vorher entpacken');
-    stream = stream.pipe(zlib.createZstdDecompress());
+// Die Lichess-Datei besteht aus vielen zstd-Frames mit Sprung-Frames dazwischen (Seekable-Format).
+// Der zstd-Stream von Node kommt damit nicht klar, darum Frames selbst trennen und einzeln entpacken.
+export function* zstdFrames(buf) {
+  let o = 0;
+  while (o + 8 <= buf.length) {
+    const magic = buf.readUInt32LE(o);
+    if ((magic & 0xfffffff0) === 0x184d2a50) { o += 8 + buf.readUInt32LE(o + 4); continue; }
+    if (magic !== 0xfd2fb528) throw new Error(`Kein zstd-Frame an Byte ${o}`);
+    const start = o, d = buf[o + 4];
+    const single = (d >> 5) & 1, fcs = d >> 6;
+    o += 5 + (single ? 0 : 1) + [0, 1, 2, 4][d & 3] + [single, 2, 4, 8][fcs];
+    for (;;) {
+      const h = buf[o] | (buf[o + 1] << 8) | (buf[o + 2] << 16);
+      o += 3 + (((h >> 1) & 3) === 1 ? 1 : h >>> 3);
+      if (h & 1) break;
+    }
+    if ((d >> 2) & 1) o += 4;
+    yield buf.subarray(start, o);
   }
-  return readline.createInterface({ input: stream, crlfDelay: Infinity });
+}
+
+async function* openLines(file) {
+  let chunks;
+  if (file.endsWith('.zst')) {
+    if (!zlib.zstdDecompressSync) throw new Error('Node mit zstd-Unterstützung nötig (ab 22.15) oder die Datei vorher entpacken');
+    chunks = (function* () { for (const f of zstdFrames(fs.readFileSync(file))) yield zlib.zstdDecompressSync(f); })();
+  } else chunks = fs.createReadStream(file);
+  let rest = '';
+  const dec = new TextDecoder();
+  for await (const c of chunks) {
+    const parts = (rest + dec.decode(c, { stream: true })).split('\n');
+    rest = parts.pop();
+    yield* parts;
+  }
+  if (rest) yield rest;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

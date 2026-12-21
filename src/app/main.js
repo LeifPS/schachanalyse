@@ -11,7 +11,7 @@ import { initProgress } from './progress.js';
 import { S } from './core/state.js';
 import { getEngine, setChip, settings } from './core/engine-ctl.js';
 import { applyPrefs } from './core/prefs.js';
-import { initRouter, onShow, show, setReviewAvailable } from './core/router.js';
+import { initRouter, onShow, show, setReviewAvailable, currentView } from './core/router.js';
 import { initBoard, cg } from './review/board.js';
 import { initPanel, renderGraph, renderSummary, setPtab } from './review/panel.js';
 import { initControls, refresh, goTo } from './review/control.js';
@@ -22,10 +22,12 @@ import { initHome } from './pages/home.js';
 import { initAccount } from './sync.js';
 import { initProfile } from './profile/view.js';
 import { initToday } from './today.js';
+import { initTrainers } from './trainers/view.js';
 import { setProfileSource } from './training/profile.js';
-import { cachedProfile, toTrainingProfile } from './profile/index.js';
+import { cachedProfile, toTrainingProfile, loadProfile, setExtraRecords } from './profile/index.js';
+import { initSources, extraProfileRecords } from './sources/index.js';
 import { initPuzzles } from './puzzles/view.js';
-import { loadProfile } from './training/profile.js';
+import { loadProfile as loadTrainingProfile } from './training/profile.js';
 import { rankThemes } from './training/plan.js';
 
 export { getEngine, settings };
@@ -64,7 +66,23 @@ onShow('path', () => pathApi.open());
 onShow('progress', () => progressApi.open());
 onShow('profile', () => profileApi.open());
 onShow('today', () => todayApi.open());
-const puzzlesApi = initPuzzles({ profile: () => loadProfile(), ranking: async () => rankThemes(await loadProfile()) });
+const trainersApi = initTrainers({
+  openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); },
+});
+onShow('trainers', () => trainersApi.open());
+
+// Konten & Massenanalyse: Lichess als zweite Quelle, bis 1000 Partien im Hintergrund
+const sourcesApi = initSources({
+  getEngine, settings, openings: () => S.openings, show,
+  // Die Massenanalyse wartet, solange eine einzelne Partie analysiert oder angesehen wird
+  isBusy: () => S.analyzing || currentView() === 'review',
+  openGame: (pgn, meta) => loadGame(gameFromPgn(pgn, meta)),
+  openTraining: () => show('train'),
+  rebuildProfile: () => { show('profile'); loadProfile(undefined, { openings: S.openings }).catch(() => {}); },
+});
+onShow('sources', () => sourcesApi.open());
+setExtraRecords(extraProfileRecords);
+const puzzlesApi = initPuzzles({ profile: () => loadTrainingProfile(), ranking: async () => rankThemes(await loadTrainingProfile()) });
 onShow('puzzles', () => puzzlesApi.open());
 setReviewAvailable(() => !!S.game);
 
