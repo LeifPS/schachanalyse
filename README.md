@@ -13,6 +13,7 @@ Für die Zeit nach der Partie: Schachpartien analysieren, Fehler verstehen und b
 - Cloudflare Worker (`src/worker.js`) liefert `public/` aus, setzt COOP/COEP für Multi-Thread-Stockfish,
   setzt den ~99 MB großen Stockfish aus 20-MB-Teilen zusammen und leitet die chess.com-API weiter.
 - App-Quellcode in `src/app/`, gebaut mit `npm run build` nach `public/app.js`.
+  - `main.js` setzt nur zusammen. `core/` enthält Zustand, Engine-Steuerung, Navigation (`#/start`, `#/training` …), Darstellung und den eigenen chess.com-Namen; `review/` die Analyse-Ansicht (Brett, Panel, Steuerung, Analyse); `pages/` Startseite (persönliches Cockpit), „Partie analysieren“ und Einstellungen.
 - Engine: [Stockfish.js 19](https://github.com/nmrugg/stockfish.js) (GPL-3.0), Brett: chessground (GPL-3.0),
   Regeln: chess.js (BSD-2), Eröffnungen: lichess-org/chess-openings (CC0).
 - Figurensets aus lichess-org/lila (`public/pieces/`): Staunty, Gioco, Maestro, Cardinal (sadsnake1, CC BY-NC-SA 4.0),
