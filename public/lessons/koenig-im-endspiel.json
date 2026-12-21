@@ -1,0 +1,56 @@
+{
+ "id": "koenig-im-endspiel",
+ "title": "Der König im Endspiel",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Wenn die Damen getauscht sind, droht kaum noch Matt. Dann wird der König zu einer **starken Kampffigur**. Bring ihn ins Zentrum, so schnell es geht.",
+   "arrows": [
+    "e1e2",
+    "e2d3"
+   ],
+   "fen": "4k3/pp3ppp/8/8/8/8/PP3PPP/4K3 w - - 0 1",
+   "title": "Ab in die Mitte"
+  },
+  {
+   "type": "move",
+   "text": "Beide Seiten haben nur Bauern. Weiß am Zug: Was ist der wichtigste Zug?",
+   "line": [
+    [
+     "Ke2",
+     "Kd2"
+    ]
+   ],
+   "fen": "4k3/pp3ppp/8/8/8/8/PP3PPP/4K3 w - - 0 1",
+   "done": "Richtig. Der König geht in die Mitte. Wer zuerst mit dem König aktiv ist, gewinnt solche Endspiele oft.",
+   "hint": "Welche Figur ist noch nicht im Spiel?"
+  },
+  {
+   "type": "quiz",
+   "text": "Schwarz ist am Zug. Welcher Plan ist am besten?",
+   "options": [
+    {
+     "t": "Mit dem König nach d6 und dann nach c5 oder e5.",
+     "ok": true,
+     "why": "Genau. Der König greift Bauern an und unterstützt die eigenen."
+    },
+    {
+     "t": "Abwarten mit h6.",
+     "ok": false,
+     "why": "Jeder Tempo-Verlust lässt den weißen König zuerst ins Zentrum."
+    },
+    {
+     "t": "Den König auf e8 lassen, damit er sicher ist.",
+     "ok": false,
+     "why": "Ohne Damen gibt es kein Matt zu fürchten."
+    }
+   ],
+   "orient": "black",
+   "fen": "4k3/pp3ppp/8/8/8/3K4/PP3PPP/8 b - - 0 1"
+  }
+ ],
+ "takeaways": [
+  "Ohne Damen: König in die Mitte.",
+  "Der aktivere König entscheidet viele Bauernendspiele."
+ ]
+}

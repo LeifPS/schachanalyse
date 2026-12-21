@@ -1,0 +1,30 @@
+{
+ "id": "dame-gegen-bauer",
+ "title": "Dame gegen Bauer",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Steht ein Bauer kurz vor der Umwandlung, gewinnt die Dame trotzdem meist, mit **Schach und Annäherung**: Mit Schachs oder Fesselungen zwingt sie den König **vor** den Bauern. In diesem Moment hat dein König einen Zug Zeit, sich zu nähern.",
+   "fen": "8/8/8/Q7/8/8/3pk3/K7 w - - 0 1",
+   "title": "Der Plan"
+  },
+  {
+   "type": "info",
+   "text": "Bei **Läufer- und Randbauern** (c/f und a/h) geht das oft nicht: Der König verteidigt mit einem **Pattrick**: Statt vor den Bauern zu gehen, flieht er in die Ecke (hier nach b1 und a1). Schlägt die Dame dann den Bauern, ist Schwarz patt.",
+   "fen": "8/8/8/8/8/8/2pk4/Q6K w - - 0 1",
+   "title": "Die Ausnahme"
+  },
+  {
+   "type": "drill",
+   "text": "Gewinne gegen den d-Bauern: Zwinge den König vor den Bauern und nähere dich, bis du den Bauern schlägst.",
+   "fen": "8/8/8/Q7/8/8/3pk3/K7 w - - 0 1",
+   "goal": "win",
+   "max": 25,
+   "title": "Drill: Dame gegen d-Bauer"
+  }
+ ],
+ "takeaways": [
+  "Mit Schachs den König vor den Bauern zwingen, dann König heranholen.",
+  "Läufer- und Randbauern auf der 7. Reihe halten oft Remis (Patt)."
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "id": "dame-matt",
+ "title": "Matt mit der Dame",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Mit König und Dame gegen den nackten König gewinnst du immer. Das Ziel: den gegnerischen König an den **Rand** drängen und dort mattsetzen.\n\nDie Dame allein kann nicht mattsetzen. Dein **König muss mithelfen**.",
+   "fen": "8/8/8/3k4/8/8/8/4K2Q w - - 0 1",
+   "title": "Das Ziel"
+  },
+  {
+   "type": "info",
+   "text": "Die **Kastenmethode**: Stell die Dame einen Springerzug vom gegnerischen König entfernt auf. So sperrt sie ihn in einen Kasten, ohne Schach zu geben. Mit jedem Zug wird der Kasten kleiner.\n\nHier sperrt die Dame auf **e6** den König in die Ecke unten links ein.",
+   "marks": [
+    "a1",
+    "a2",
+    "a3",
+    "a4",
+    "a5",
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "d1",
+    "d2",
+    "d3",
+    "d4",
+    "d5"
+   ],
+   "fen": "8/8/4Q3/8/2k5/8/8/6K1 b - - 0 1",
+   "title": "Der Kasten"
+  },
+  {
+   "type": "quiz",
+   "text": "Schwarz ist am Zug. Was ist hier los?",
+   "options": [
+    {
+     "t": "Schwarz ist matt.",
+     "ok": false,
+     "why": "Matt wäre es nur mit Schach. Der König auf a8 steht aber nicht im Schach."
+    },
+    {
+     "t": "Patt, also Remis!",
+     "ok": true,
+     "why": "Genau. Der König steht nicht im Schach, hat aber kein freies Feld. Das ist **Patt** und damit Remis. Lass dem König immer ein Feld, solange du ihn noch nicht mattsetzen kannst."
+    },
+    {
+     "t": "Schwarz kann Ka7 spielen.",
+     "ok": false,
+     "why": "Auf a7 greift die Dame den König an. Kein freies Feld."
+    }
+   ],
+   "fen": "k7/2Q5/8/8/8/8/8/4K3 b - - 0 1",
+   "title": "Vorsicht, Patt!"
+  },
+  {
+   "type": "move",
+   "text": "Der König hilft mit. Finde das **Matt** in einem Zug.",
+   "line": [
+    "#"
+   ],
+   "fen": "k7/2Q5/1K6/8/8/8/8/8 w - - 0 1",
+   "done": "Matt! Es gibt hier sogar drei Mattzüge: Qb7, Qa7 und Qc8. Immer steht die Dame geschützt oder weit genug weg, und dein König nimmt die letzten Felder.",
+   "hint": "Der König auf b6 deckt a7, b7 und c7.",
+   "title": "Das Mattbild"
+  },
+  {
+   "type": "drill",
+   "text": "Jetzt du: Drück den König mit der Kastenmethode an den Rand, hol deinen König heran und setz matt. Pass auf das Patt auf!",
+   "fen": "8/8/8/3k4/8/8/8/4K2Q w - - 0 1",
+   "goal": "mate",
+   "par": 9,
+   "max": 30,
+   "title": "Drill: Dame gegen König"
+  }
+ ],
+ "takeaways": [
+  "Den König an den Rand drängen, die Dame einen Springerzug entfernt.",
+  "Der eigene König muss mithelfen.",
+  "Kein Schach und kein Feld frei = Patt. Immer ein Feld lassen."
+ ]
+}

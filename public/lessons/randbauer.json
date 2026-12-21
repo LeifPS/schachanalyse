@@ -1,0 +1,53 @@
+{
+ "id": "randbauer",
+ "title": "Der Randbauer",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Mit dem **Randbauern** (a- oder h-Linie) ist fast alles Remis, wenn der verteidigende König die **Ecke vor dem Bauern** erreicht. Es gibt keinen Platz, um ihn seitlich zu umgehen, und schnell droht Patt.",
+   "marks": [
+    "a8"
+   ],
+   "fen": "k7/8/1K6/P7/8/8/8/8 w - - 0 1",
+   "title": "Die Ecke reicht"
+  },
+  {
+   "type": "quiz",
+   "text": "Weiß ist am Zug. Kann Weiß gewinnen?",
+   "options": [
+    {
+     "t": "Ja, mit a6 und a7.",
+     "ok": false,
+     "why": "Nach a6 Kb8 a7+ Ka8 steht Schwarz patt, sobald Weiß den König nicht mehr freilässt. Remis."
+    },
+    {
+     "t": "Nein, es ist Remis.",
+     "ok": true,
+     "why": "Richtig. Der König sitzt in der Ecke. Weiß kann ihn nicht vertreiben, ohne Patt zu setzen."
+    }
+   ],
+   "fen": "k7/8/1K6/P7/8/8/8/8 w - - 0 1"
+  },
+  {
+   "type": "info",
+   "text": "Auch ein zusätzlicher Läufer hilft oft nicht: Hat der Läufer die **falsche Farbe** (er kann das Umwandlungsfeld nicht decken), bleibt es Remis. Hier: a8 ist ein weißes Feld, der Läufer auf c1 ist schwarzfeldrig.",
+   "marks": [
+    "a8"
+   ],
+   "fen": "k7/8/8/P7/8/8/8/2B1K3 b - - 0 1",
+   "title": "Der falsche Läufer"
+  },
+  {
+   "type": "drill",
+   "text": "Du spielst **Schwarz**: Bleib in der Ecke und halte das Remis gegen Bauer und falschen Läufer.",
+   "fen": "k7/8/8/P7/8/8/8/2B1K3 b - - 0 1",
+   "goal": "draw",
+   "moves": 12,
+   "title": "Drill: In der Ecke halten"
+  }
+ ],
+ "takeaways": [
+  "Randbauer + Verteidiger in der Ecke = Remis.",
+  "Falscher Läufer (deckt das Umwandlungsfeld nicht) ändert daran nichts."
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "id": "opposition",
+ "title": "Die Opposition",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Stehen sich die Könige mit **einem Feld dazwischen** gegenüber, spricht man von **Opposition**. Wer am Zug ist, muss zur Seite weichen und lässt den anderen König vorbei.\n\nDie Seite, die **nicht** am Zug ist, „hat die Opposition“.",
+   "marks": [
+    "d4"
+   ],
+   "fen": "8/8/8/3k4/8/3K4/8/8 w - - 0 1",
+   "title": "Was ist Opposition?"
+  },
+  {
+   "type": "quiz",
+   "text": "Schwarz ist am Zug. Wie geht das aus?",
+   "options": [
+    {
+     "t": "Remis.",
+     "ok": false,
+     "why": "Schwarz muss weichen. Danach geht der weiße König vor und führt den Bauern zur Dame."
+    },
+    {
+     "t": "Weiß gewinnt.",
+     "ok": true,
+     "why": "Richtig. Weiß hat die Opposition. Weicht Schwarz z. B. nach d6, geht Weiß nach f4 und dann f5/e5 voran."
+    }
+   ],
+   "fen": "8/8/8/4k3/8/4K3/4P3/8 b - - 0 1"
+  },
+  {
+   "type": "quiz",
+   "text": "Gleiche Stellung, aber **Weiß** ist am Zug. Und jetzt?",
+   "options": [
+    {
+     "t": "Weiß gewinnt trotzdem.",
+     "ok": false,
+     "why": "Weiß muss weichen, und Schwarz hält die Opposition. Der Bauer kann keinen Wartezug machen, weil der König vor ihm steht."
+    },
+    {
+     "t": "Remis.",
+     "ok": true,
+     "why": "Genau. Jetzt muss Weiß weichen, und Schwarz bleibt mit der Opposition immer vor dem König."
+    }
+   ],
+   "fen": "8/8/8/4k3/8/4K3/4P3/8 w - - 0 1"
+  },
+  {
+   "type": "drill",
+   "text": "Du spielst **Schwarz** und verteidigst. Halte die Opposition! Weiß hat gerade Kd3 gespielt.",
+   "fen": "8/8/8/4k3/8/3K4/4P3/8 b - - 0 1",
+   "goal": "draw",
+   "moves": 12,
+   "title": "Drill: Verteidigen"
+  },
+  {
+   "type": "drill",
+   "text": "Jetzt bist du **Weiß**. Schwarz muss zuerst ziehen und die Opposition abgeben. Nutze das und mach eine Dame.",
+   "fen": "8/8/4k3/8/4K3/4P3/8/8 b - - 0 1",
+   "goal": "promote",
+   "oppFirst": true,
+   "max": 20,
+   "title": "Drill: Gewinnen"
+  }
+ ],
+ "takeaways": [
+  "Opposition: Könige gegenüber, ein Feld dazwischen.",
+  "Wer nicht am Zug ist, hat die Opposition.",
+  "Mit dem König vor dem Bauern kämpfen, nicht hinter ihm."
+ ]
+}

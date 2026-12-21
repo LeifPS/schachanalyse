@@ -29,6 +29,7 @@ import { cachedProfile, toTrainingProfile, loadProfile, setExtraRecords } from '
 import { initSources, extraProfileRecords } from './sources/index.js';
 import { initPlay, botReply } from './play/index.js';
 import { setOpponent } from './trainers/opponent.js';
+import { initLessons } from './lessons/view.js';
 import { initPuzzles } from './puzzles/view.js';
 import { loadProfile as loadTrainingProfile } from './training/profile.js';
 import { rankThemes } from './training/plan.js';
@@ -72,6 +73,8 @@ onShow('stats', () => statsApi.open());
 onShow('train', () => trainApi.open());
 onShow('openings', () => openApi.show());
 onShow('path', () => pathApi.open());
+const lessonsApi = initLessons();
+onShow('lessons', () => lessonsApi.open());
 onShow('progress', () => progressApi.open());
 onShow('profile', () => profileApi.open());
 onShow('today', () => todayApi.open());

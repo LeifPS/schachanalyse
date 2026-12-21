@@ -1,0 +1,49 @@
+{
+ "id": "entfernter-freibauer",
+ "title": "Der entfernte Freibauer",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Ein **entfernter Freibauer** steht weit von den anderen Bauern weg. Er zwingt den gegnerischen König, ihn aufzuhalten. Währenddessen frisst dein König die Bauern auf der anderen Seite.",
+   "marks": [
+    "a4"
+   ],
+   "fen": "8/5kpp/8/8/P7/8/5KPP/8 w - - 0 1",
+   "title": "Die Idee"
+  },
+  {
+   "type": "quiz",
+   "text": "Was ist der Plan für Weiß?",
+   "options": [
+    {
+     "t": "Den a-Bauern sofort bis a8 laufen lassen.",
+     "ok": false,
+     "why": "Der schwarze König holt ihn ein. Der Bauer soll ablenken, nicht allein gewinnen."
+    },
+    {
+     "t": "Den a-Bauern vorschieben, um den König abzulenken, und dann mit dem eigenen König die Königsseite stürmen.",
+     "ok": true,
+     "why": "Genau. Der König muss zum a-Bauern, deiner geht nach g5 oder f5 und frisst dort."
+    },
+    {
+     "t": "Den König nach a-Seite bringen.",
+     "ok": false,
+     "why": "Der König gehört dorthin, wo er Bauern erobern kann: auf die Königsseite."
+    }
+   ],
+   "fen": "8/5kpp/8/8/P7/8/5KPP/8 w - - 0 1"
+  },
+  {
+   "type": "drill",
+   "text": "Gewinne gegen Stockfish: Ablenken und dann zuschlagen, bis du eine Dame hast.",
+   "fen": "8/5kpp/8/8/P7/8/5KPP/8 w - - 0 1",
+   "goal": "promote",
+   "max": 30,
+   "title": "Drill: Ablenken und gewinnen"
+  }
+ ],
+ "takeaways": [
+  "Der entfernte Freibauer lenkt den König ab.",
+  "Dein König holt sich währenddessen die anderen Bauern."
+ ]
+}

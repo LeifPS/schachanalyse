@@ -1,0 +1,46 @@
+{
+ "id": "vorposten",
+ "title": "Vorposten für den Springer",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Ein **Vorposten** ist ein Feld in der gegnerischen Hälfte, das **kein gegnerischer Bauer mehr angreifen kann**. Ein Springer dort ist oft stärker als ein Turm.\n\nIn dieser Sizilianisch-Stellung ist **d5** so ein Feld: Die schwarzen Bauern c und e sind weg oder vorbeigezogen.",
+   "marks": [
+    "d5"
+   ],
+   "setup": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5 Bxf6 gxf6",
+   "title": "Das Loch auf d5"
+  },
+  {
+   "type": "move",
+   "text": "Weiß am Zug. Bring einen Springer auf den Vorposten.",
+   "line": [
+    "Nd5"
+   ],
+   "setup": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5 Bxf6 gxf6",
+   "done": "Nd5! Der Springer steht im Zentrum, kein Bauer kann ihn vertreiben. Das ist die Hauptvariante der Sweschnikow-Variante.",
+   "hint": "Welches Feld kann kein schwarzer Bauer angreifen?"
+  },
+  {
+   "type": "quiz",
+   "text": "Warum ist ein Springer auf einem Vorposten so stark?",
+   "options": [
+    {
+     "t": "Weil er dort nicht mehr vertrieben werden kann und viele Felder kontrolliert.",
+     "ok": true,
+     "why": "Genau. Nur eine Figur kann ihn tauschen, und das kostet den Gegner oft seinen guten Läufer."
+    },
+    {
+     "t": "Weil er dort den gegnerischen König angreift.",
+     "ok": false,
+     "why": "Manchmal, aber der Grund ist, dass ihn kein Bauer vertreiben kann."
+    }
+   ],
+   "setup": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5 Bxf6 gxf6 Nd5"
+  }
+ ],
+ "takeaways": [
+  "Vorposten = Feld, das kein Bauer angreifen kann.",
+  "Springer lieben Vorposten im Zentrum."
+ ]
+}
