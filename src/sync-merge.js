@@ -4,7 +4,7 @@
 // Alles andere gilt „der neueste Stand gewinnt“.
 
 // Welche Daten abgeglichen werden. localStorage-Schlüssel (ohne Präfix):
-export const SYNC_LS = ['train', 'oplearn', 'path', 'recent', 'ccUser', 'statsUser', 'statsN', 'statsTc', 'statsDepth', 'engine', 'depth', 'pieces', 'arrow', 'sources'];
+export const SYNC_LS = ['train', 'oplearn', 'path', 'recent', 'ccUser', 'statsUser', 'statsN', 'statsTc', 'statsDepth', 'trainerCards', 'trainerHist', 'engine', 'depth', 'pieces', 'arrow', 'sources'];
 // IndexedDB-Präfixe: Fehler-Merkmale je Partie (füllen Training und Fortschritt)
 // und bereits bezahlte Haiku-Erklärungen. Engine-Bewertungen bleiben lokal
 // (groß, lassen sich jederzeit neu berechnen).
@@ -54,10 +54,10 @@ export function mergeValue(key, a, b) {
   if (a === undefined || a === null) return b;
   if (b === undefined || b === null) return a;
   switch (key) {
-    case 'ls:train': case 'ls:oplearn': return obj(a) && obj(b) ? mergeCards(a, b) : b;
+    case 'ls:train': case 'ls:oplearn': case 'ls:trainerCards': return obj(a) && obj(b) ? mergeCards(a, b) : b;
     case 'ls:path': return obj(a) && obj(b) ? mergePath(a, b) : b;
     case 'ls:recent': return Array.isArray(a) && Array.isArray(b) ? mergeRecent(a, b) : b;
     default: return b;
   }
 }
-export const MERGEABLE = new Set(['ls:train', 'ls:oplearn', 'ls:path', 'ls:recent']);
+export const MERGEABLE = new Set(['ls:trainerCards', 'ls:train', 'ls:oplearn', 'ls:path', 'ls:recent']);
