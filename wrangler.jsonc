@@ -16,5 +16,9 @@
   // Ohne Binding läuft die App im Gastmodus weiter. Tabellen entstehen automatisch.
   // "d1_databases": [{ "binding": "DB", "database_name": "afterchess", "database_id": "HIER-DIE-ID" }],
   "vars": { "BUDGET_USD": "0.05" },
+  // Push-Erinnerungen (braucht auch die D1-Datenbank oben): Schlüssel mit
+  // `node scripts/gen-vapid.mjs` erzeugen, VAPID_PUBLIC oben in "vars" eintragen,
+  // `npx wrangler secret put VAPID_PRIVATE`, dann den Cron einkommentieren.
+  // "triggers": { "crons": ["0 * * * *"] },
   "observability": { "enabled": true }
 }

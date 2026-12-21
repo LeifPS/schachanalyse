@@ -44,6 +44,8 @@ import { initRewardsPage } from './rewards/view.js';
 import { initChip } from './rewards/chip.js';
 import { openYear } from './rewards/year.js';
 import { shareCard } from './rewards/share.js';
+import { pushPanel, initPushSync } from './rewards/push.js';
+import { initExportButton } from './rewards/export-ui.js';
 
 export { getEngine, settings };
 
@@ -129,9 +131,10 @@ initReviewTab({
 setReviewAvailable(() => !!S.game);
 
 // Erfolge: XP, Level, Tagesziel, Serie, Abzeichen (beobachtet den Speicher, vergibt XP für alles)
-const rewardsApi = initRewardsPage({ show, openYear, shareCard });
+const rewardsApi = initRewardsPage({ show, openYear, shareCard, pushPanel });
 onShow('rewards', () => rewardsApi.open());
-initRewards().then(() => initChip(show));
+initRewards().then(() => { initChip(show); initPushSync(); });
+initExportButton({ game: () => S.game, evals: () => S.evals, rv: () => S.rv, fen: curFen, flipped: () => S.orient === 'black' });
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben
 new MutationObserver(() => {

@@ -1,6 +1,8 @@
 // Stile der Motivation. Liegen hier statt in src/styles.css, damit parallele
 // Arbeiten an anderen Bereichen nicht in dieselbe Datei schreiben.
 import { YEAR_CSS } from './year.js';
+import { PUSH_CSS } from './push.js';
+import { EXPORT_CSS } from './export-ui.js';
 
 const CSS = `
 .rw-page { max-width: 1100px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 16px; padding: 4px 0 40px; }
@@ -111,6 +113,6 @@ export function injectStyles(extra = '') {
   done = true;
   const s = document.createElement('style');
   s.dataset.rewards = '';
-  s.textContent = CSS + YEAR_CSS + extra;
+  s.textContent = CSS + YEAR_CSS + PUSH_CSS + EXPORT_CSS + extra;
   document.head.appendChild(s);
 }
