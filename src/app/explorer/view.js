@@ -42,7 +42,7 @@ function wdlBar(w, d, l) {
   const a = pct(w, t), b = pct(d, t), c = Math.max(0, 100 - a - b);
   return `<div class="xwdl" title="Weiß ${a} % · Remis ${b} % · Schwarz ${c} %"><i class="xw" style="width:${a}%">${a >= 12 ? a + '%' : ''}</i><i class="xd" style="width:${b}%">${b >= 12 ? b + '%' : ''}</i><i class="xb" style="width:${c}%">${c >= 12 ? c + '%' : ''}</i></div>`;
 }
-const fmtN = n => (n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + 'k' : String(n));
+const fmtN = n => (n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' Mio.' : n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + 'k' : String(n));
 
 function movesTable(data, { turn, played, mine } = {}) {
   if (!data) return '<p class="muted small xpad">Diese Stellung ist nicht im Buch. Hier beginnt eigenes Denken.</p>';
