@@ -207,12 +207,33 @@ export function mySide(game) {
   return null;
 }
 
-// Tags samt Partie-Infos speichern (Grundlage für das Training)
+// Kennzahlen einer Partie aus meiner Sicht (für Fortschritt und Eröffnungs-Bericht)
+export function gameSummary(game, rv, side) {
+  if (!side || !rv?.classes) return null;
+  const me = side === 'white' ? 'w' : 'b';
+  const mine = i => game.plies[i].color === me;
+  const sum = rv.summary?.[me] || {};
+  let openLoss = 0, openMoves = 0;
+  game.plies.forEach((p, i) => { if (mine(i) && rv.phases[i] === 'open' && rv.classes[i].cls !== 'book') { openLoss += rv.classes[i].loss; openMoves++; } });
+  const j = rv.phases.findIndex(ph => ph !== 'open');
+  const wj = rv.winsWhite[j < 0 ? rv.winsWhite.length - 1 : j];
+  const wOpen = wj == null ? null : +(side === 'white' ? wj : 1 - wj).toFixed(3);
+  const r = game.result;
+  let score = null;
+  if (r === '1/2-1/2') score = 0.5; else if (r === '1-0') score = side === 'white' ? 1 : 0; else if (r === '0-1') score = side === 'black' ? 1 : 0;
+  const elo = side === 'white' ? game.white.elo : game.black.elo;
+  const errs = rv.classes.filter((c, i) => mine(i) && ['C', 'D', 'F', 'V'].includes(c.cls)).length;
+  const n = game.plies.filter((_, i) => mine(i)).length;
+  return { acc: sum.acc ?? null, est: sum.elo ?? null, elo: elo ? +elo : null, openLoss: +openLoss.toFixed(3), openMoves, wOpen, score, errs, n };
+}
+
+// Tags samt Partie-Infos speichern (Grundlage für Training, Fortschritt und Eröffnungs-Bericht)
 export async function saveGameTags(game, rv, tags, side) {
   await idbSet(`tags|${game.id}`, {
     id: game.id, side, tags, ts: Date.now(), date: game.date, user: game.meta?.user || null,
     white: game.white.name, black: game.black.name, result: game.result,
     opening: rv.opening ? rv.opening[1] : null, tc: game.headers?.TimeControl || null,
+    sum: gameSummary(game, rv, side),
     pgn: game.pgn, meta: { user: game.meta?.user || null, id: game.id },
   });
 }

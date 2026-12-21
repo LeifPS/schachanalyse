@@ -431,3 +431,17 @@ cg-board square.fresh { animation: tintflash 1.6s ease-out; }
 .hearts { display: flex; gap: 3px; }
 .heart { font-style: normal; color: #ff5a6a; font-size: 20px; transition: transform .3s, color .3s; }
 .heart.lost { color: #ffffff25; transform: scale(.8); }
+
+/* Fortschritt */
+.pchart { width: 100%; height: auto; display: block; }
+.pax { fill: var(--ink3); font-size: 10px; }
+.pline { stroke-dasharray-offset: 0; }
+.wrow { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.wrow:last-of-type { border-bottom: 0; }
+.dl { font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: #ffffff12; margin-left: 4px; }
+.dl.up { color: var(--green); } .dl.down { color: var(--c-V); }
+.optable { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.optable th { text-align: left; font-weight: 600; color: var(--ink3); padding: 6px 8px; font-size: 12px; }
+.optable td { padding: 8px; border-top: 1px solid var(--line); }
+.optable .num { text-align: right; font-variant-numeric: tabular-nums; }
+.avatar.sq { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }

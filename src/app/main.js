@@ -11,6 +11,7 @@ import { SAMPLE } from './sample.js';
 import { tagGame, mySide, MOTIVES, saveGameTags } from './tags.js';
 import { initTrain } from './train.js';
 import { initPath } from './path.js';
+import { initProgress } from './progress.js';
 import { explainBox } from './explain.js';
 
 const DEPTHS = [
@@ -66,12 +67,13 @@ export const settings = () => ({ depth: S.depth, kind: S.engineKind });
 
 // ---------- Ansichten ----------
 function show(view) {
-  for (const v of ['start', 'review', 'stats', 'train', 'path']) $(`#view-${v}`).hidden = v !== view;
+  for (const v of ['start', 'review', 'stats', 'train', 'path', 'progress']) $(`#view-${v}`).hidden = v !== view;
   $$('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   if (view === 'review') requestAnimationFrame(() => { cg?.redrawAll(); renderGraph(); });
   if (view === 'stats') statsApi.open();
   if (view === 'train') trainApi.open();
   if (view === 'path') pathApi.open();
+  if (view === 'progress') progressApi.open();
   document.body.dataset.view = view;
 }
 $$('.navbtn').forEach(b => b.onclick = () => show(b.dataset.view));
@@ -807,3 +809,4 @@ const trainApi = initTrain({
 });
 
 const pathApi = initPath({});
+const progressApi = initProgress();
