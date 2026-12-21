@@ -11,12 +11,14 @@ import { show } from '../core/router.js';
 import { renderPlayers, renderEval } from './board.js';
 import { renderSummary, renderGraph, renderLines, renderCoach, setPtab } from './panel.js';
 import { refresh, live } from './control.js';
+import { resetReview2, computeReview2 } from './review2.js';
 
 // ---------- Partie laden & analysieren ----------
 export async function loadGame(game) {
   S.gen++;
   S.game = game; S.cur = 0; S.vari = null; S.varEval.clear();
   S.evals = []; S.rv = null; S.tags = new Map();
+  resetReview2();
   // Ansicht so drehen, dass der gesuchte Spieler unten ist
   const me = (game.meta.user || '').toLowerCase();
   S.orient = me && game.black.name.toLowerCase() === me ? 'black' : 'white';
@@ -51,6 +53,9 @@ function updateTags() {
   const g = S.game;
   S.tags = new Map();
   if (!g || g.free || !S.rv?.classes) return;
+  try { _updateTags(g); } finally { computeReview2(); }
+}
+function _updateTags(g) {
   try {
     const side = mySide(g);
     const tags = tagGame(g, S.evals, S.rv, side);

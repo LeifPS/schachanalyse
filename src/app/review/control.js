@@ -9,6 +9,7 @@ import { getEngine } from '../core/engine-ctl.js';
 import { updateBoard, renderPlayers, renderOverlay, renderEval, setShapes, curFen } from './board.js';
 import { renderMoves, renderCoach, renderLines, renderVariation, renderGraph, setPtab, toSan } from './panel.js';
 import { runAnalysis } from './analysis.js';
+import { retryMove, retryActive } from './review2.js';
 
 export function refresh() {
   if (!S.game) return;
@@ -17,13 +18,14 @@ export function refresh() {
 
 // ---------- Navigation ----------
 export function goTo(i) {
-  if (!S.game) return;
+  if (!S.game || retryActive()) return;
   if (S.vari) exitVariation(false);
   S.cur = Math.max(0, Math.min(S.game.plies.length, i));
   refresh();
   if (S.game.free) live();
 }
 export function step(d) {
+  if (retryActive()) return;
   if (S.vari) {
     const ni = S.vari.idx + d;
     if (ni < 0) return;
@@ -43,6 +45,7 @@ export function exitVariation(doRefresh = true) {
 }
 // ---------- Eigene Züge auf dem Brett ----------
 export function onUserMove(from, to) {
+  if (retryMove(from, to)) return;
   const fen = curFen();
   const c = new Chess(fen);
   const piece = c.get(from);
