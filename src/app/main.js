@@ -25,6 +25,7 @@ import { initToday } from './today.js';
 import { setProfileSource } from './training/profile.js';
 import { cachedProfile, toTrainingProfile, loadProfile, setExtraRecords } from './profile/index.js';
 import { initSources, extraProfileRecords } from './sources/index.js';
+import { initPlay } from './play/index.js';
 
 export { getEngine, settings };
 
@@ -73,6 +74,10 @@ const sourcesApi = initSources({
   rebuildProfile: () => { show('profile'); loadProfile(undefined, { openings: S.openings }).catch(() => {}); },
 });
 onShow('sources', () => sourcesApi.open());
+
+// Spielen gegen menschenähnliche Bots (playFrom für andere Bereiche in play/index.js)
+const playApi = initPlay({ openGame: (pgn, meta) => loadGame(gameFromPgn(pgn, meta)) });
+onShow('play', () => playApi.open());
 setExtraRecords(extraProfileRecords);
 setReviewAvailable(() => !!S.game);
 

@@ -15,6 +15,7 @@ export const ROUTES = [
   { id: 'progress', slug: 'fortschritt', title: 'Fortschritt' },
   { id: 'stats', slug: 'statistik', title: 'Statistik' },
   { id: 'sources', slug: 'konten', title: 'Konten & Massenanalyse' },
+  { id: 'play', slug: 'spielen', title: 'Spielen' },
 ];
 
 const hooks = {};
@@ -37,7 +38,7 @@ export function show(id, { push = true } = {}) {
     b.classList.toggle('active', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  const more = ['path', 'openings', 'profile', 'progress', 'stats', 'sources'].includes(navId);
+  const more = ['path', 'openings', 'profile', 'progress', 'stats', 'sources', 'play'].includes(navId);
   $('#tabMore')?.classList.toggle('active', more);
   $('#pageTitle') && ($('#pageTitle').textContent = r.title);
   document.title = r.id === 'home' ? 'Afterchess' : `${r.title} · Afterchess`;
