@@ -1,0 +1,47 @@
+{
+ "id": "offene-linien",
+ "title": "Türme auf offene Linien",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Eine **offene Linie** hat keine Bauern. Ein Turm darauf kann bis zur 7. oder 8. Reihe vordringen. Auf einer geschlossenen Linie schaut er nur gegen die eigenen Bauern.\n\nHier sind die c-, d- und e-Linie offen.",
+   "marks": [
+    "c4",
+    "d4",
+    "e4"
+   ],
+   "fen": "r4rk1/pp3ppp/2n1b3/8/8/2N1B3/PP3PPP/R4RK1 w - - 0 1",
+   "title": "Offene Linien"
+  },
+  {
+   "type": "move",
+   "text": "Weiß am Zug. Besetze eine offene Linie mit einem Turm.",
+   "line": [
+    [
+     "Rfd1",
+     "Rad1",
+     "Rac1",
+     "Rfe1",
+     "Rfc1"
+    ]
+   ],
+   "fen": "r4rk1/pp3ppp/2n1b3/8/8/2N1B3/PP3PPP/R4RK1 w - - 0 1",
+   "done": "Richtig. Stockfish mag hier Rfd1 am liebsten: Die d-Linie führt zur 7. Reihe, und der andere Turm folgt.",
+   "hint": "Die d-Linie ist die wichtigste."
+  },
+  {
+   "type": "info",
+   "text": "Auf der **7. Reihe** ist ein Turm oft am stärksten: Er greift Bauern an und hält den König auf der 8. Reihe fest. Zwei Türme auf der 7. Reihe nennt man **„Schweine“**.",
+   "arrows": [
+    "b7f7"
+   ],
+   "fen": "6k1/1R3ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
+   "title": "Die 7. Reihe"
+  }
+ ],
+ "takeaways": [
+  "Türme gehören auf offene Linien.",
+  "Ziel ist die 7. Reihe.",
+  "Mit zwei Türmen eine Linie verdoppeln."
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "id": "turm-matt",
+ "title": "Matt mit dem Turm",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Mit dem Turm dauert es länger als mit der Dame, aber die Idee ist gleich: Der Turm **schneidet den König ab**, und dein König drückt ihn zurück, Reihe um Reihe.\n\nHier sperrt der Turm auf der **d-Linie** den schwarzen König auf die rechte Seite.",
+   "arrows": [
+    "d1d8"
+   ],
+   "fen": "8/8/8/4k3/8/8/8/3RK3 b - - 0 1",
+   "title": "Abschneiden"
+  },
+  {
+   "type": "info",
+   "text": "Matt setzt du, wenn die Könige sich **gegenüberstehen** (Opposition) und der Turm auf der Randlinie Schach gibt. Dein König deckt die Fluchtfelder davor.",
+   "arrows": [
+    "h1h8"
+   ],
+   "fen": "3k4/8/3K4/8/8/8/8/7R w - - 0 1",
+   "title": "Das Mattbild"
+  },
+  {
+   "type": "move",
+   "text": "Setz matt!",
+   "line": [
+    "#"
+   ],
+   "fen": "3k4/8/3K4/8/8/8/8/7R w - - 0 1",
+   "done": "Matt. Der König auf d6 nimmt c7, d7 und e7, der Turm die ganze 8. Reihe."
+  },
+  {
+   "type": "quiz",
+   "text": "Weiß ist am Zug. Der schwarze König steht dem weißen **nicht** gegenüber. Was ist der Plan?",
+   "options": [
+    {
+     "t": "Sofort Rh8+ geben.",
+     "ok": false,
+     "why": "Nach Rh8+ läuft der König einfach nach e7 oder c7 weg."
+    },
+    {
+     "t": "Einen Wartezug mit dem Turm, z. B. Rh7 oder Rg1.",
+     "ok": true,
+     "why": "Richtig! Ein Wartezug zwingt Schwarz, sich zu entscheiden. Geht der König vor deinen König (Kd8), folgt Matt; geht er weg, rückt dein König nach."
+    },
+    {
+     "t": "Mit dem König nach e6.",
+     "ok": false,
+     "why": "Dann geht Schwarz nach c8 zurück und du hast nichts erreicht."
+    }
+   ],
+   "fen": "3k4/8/2K5/8/8/8/8/7R w - - 0 1",
+   "title": "Der Wartezug"
+  },
+  {
+   "type": "drill",
+   "text": "Spiel es ganz durch. Halte den König mit dem Turm abgeschnitten, bring deinen König heran und nutze Wartezüge. Ziel: Matt in höchstens 40 Zügen.",
+   "fen": "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
+   "goal": "mate",
+   "par": 18,
+   "max": 40,
+   "title": "Drill: Turm gegen König"
+  }
+ ],
+ "takeaways": [
+  "Der Turm schneidet ab, der König drückt zurück.",
+  "Matt am Rand mit Opposition der Könige.",
+  "Ein Wartezug mit dem Turm löst die meisten Stellungen."
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "id": "schluesselfelder",
+ "title": "Schlüsselfelder",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Jeder Bauer hat **Schlüsselfelder**. Erreicht dein König eins davon, gewinnst du, egal wer am Zug ist.\n\nFür einen Bauern auf der 4. Reihe (hier e4) sind es die drei Felder **zwei Reihen davor**: d6, e6 und f6.",
+   "marks": [
+    "d6",
+    "e6",
+    "f6"
+   ],
+   "fen": "8/8/8/8/4P3/8/8/4K1k1 w - - 0 1",
+   "title": "Die Schlüsselfelder"
+  },
+  {
+   "type": "info",
+   "text": "Hat der Bauer die 5. Reihe erreicht, kommen weitere dazu: Für e5 sind es d6, e6, f6 **und** d7, e7, f7. Ab der 6. Reihe sind es alle Felder vor und neben dem Umwandlungsfeld (außer beim Randbauern).",
+   "marks": [
+    "d6",
+    "e6",
+    "f6",
+    "d7",
+    "e7",
+    "f7"
+   ],
+   "fen": "8/8/8/4P3/8/8/8/4K1k1 w - - 0 1",
+   "title": "Je weiter, desto mehr"
+  },
+  {
+   "type": "quiz",
+   "text": "Weiß ist am Zug. Der weiße König steht auf e6, einem Schlüsselfeld. Gewinnt Weiß?",
+   "options": [
+    {
+     "t": "Ja, König auf dem Schlüsselfeld gewinnt.",
+     "ok": true,
+     "why": "Richtig! König auf der 6. Reihe vor dem Bauern gewinnt immer (außer beim Randbauern)."
+    },
+    {
+     "t": "Nein, Schwarz hat die Opposition.",
+     "ok": false,
+     "why": "Die Opposition hilft Schwarz hier nicht mehr. Der König steht schon auf einem Schlüsselfeld."
+    }
+   ],
+   "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1"
+  },
+  {
+   "type": "drill",
+   "text": "Mach die Dame! Achte darauf, dass dein König vor dem Bauern bleibt.",
+   "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+   "goal": "promote",
+   "max": 15,
+   "title": "Drill: Umwandeln"
+  }
+ ],
+ "takeaways": [
+  "Bauer auf der 4. Reihe: Schlüsselfelder zwei Reihen davor.",
+  "König auf der 6. Reihe vor dem Bauern gewinnt.",
+  "Erst der König, dann der Bauer."
+ ]
+}
