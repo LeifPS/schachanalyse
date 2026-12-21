@@ -132,3 +132,40 @@ test('Abgleich der Erfolge zwischen Geräten', () => {
   assert.ok(m.specials.owl && m.specials.comeback);
   assert.equal(m.streak, 4); assert.equal(m.best, 4); assert.equal(m.log.length, 2);
 });
+
+import { yearSummary, persona, gameMinutes, PERSONAS } from '../src/app/rewards/year-logic.js';
+
+function fakeYear(n = 120, year = 2026) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const end = Date.UTC(year, Math.floor(i / n * 12), 1 + (i % 27), 20) / 1000;
+    const res = i % 3 === 0 ? 'loss' : i % 7 === 0 ? 'draw' : 'win';
+    out.push({ id: 'g' + i, end, tc: i % 4 ? 'blitz' : 'rapid', timeControl: '180+2', rated: true, color: i % 2 ? 'white' : 'black', rating: 1200 + i, oppName: 'opp' + (i % 10), oppRating: 1150 + i * 2, res, how: res === 'win' && i % 5 === 0 ? 'matt' : 'aufgabe', acc: 70 + (i % 20), opening: { family: i % 2 ? 'Italian Game' : 'Sicilian Defense' }, plies: 60 + (i % 30), clock: { avg: 3 } });
+  }
+  return out;
+}
+
+test('Jahresrückblick: Kennzahlen', () => {
+  const recs = [...fakeYear(), { end: Date.UTC(2025, 5, 1) / 1000, res: 'win', tc: 'blitz' }];
+  const y = yearSummary(recs, { year: 2026, train: { days: { '2026-01-01': { xp: 80 }, '2026-01-02': { xp: 90 }, '2026-01-05': { xp: 10 }, '2025-12-31': { xp: 500 } }, goal: 60, puzDays: { '2026-02-01': 12 } } });
+  assert.equal(y.games, 120);
+  assert.equal(y.w + y.d + y.l, 120);
+  assert.equal(y.mainTc, 'blitz');
+  assert.ok(y.rating.delta > 0 && y.rating.peak >= y.rating.end);
+  assert.equal(y.bestWin.rating, Math.max(...fakeYear().filter(r => r.res === 'win').map(r => r.oppRating)));
+  assert.equal(y.openings.white[0].name, 'Italian Game');
+  assert.equal(y.months.reduce((a, b) => a + b, 0), 120);
+  assert.ok(y.minutes > 0 && y.acc > 70);
+  assert.deepEqual(y.train, { xp: 180, days: 3, goalDays: 2, streak: 2, puzzles: 12 });
+  assert.equal(y.rival.n, 12);
+  assert.ok(y.persona.name);
+});
+
+test('Jahresrückblick: leeres Jahr und Schach-Typen', () => {
+  const y = yearSummary([], { year: 2026 });
+  assert.equal(y.games, 0); assert.equal(y.rating, null); assert.equal(y.persona, PERSONAS.allround);
+  assert.equal(persona({ games: 2000, tcs: [{ tc: 'blitz', n: 2000 }], w: 1000, winsByMate: 10, night: 0, train: {} }), PERSONAS.marathon);
+  assert.equal(persona({ games: 100, tcs: [{ tc: 'blitz', n: 100 }], w: 50, winsByMate: 30, night: 0, train: {} }), PERSONAS.attacker);
+  assert.equal(persona({ games: 100, tcs: [{ tc: 'rapid', n: 100 }], w: 50, winsByMate: 0, night: 0, rating: { delta: 250 }, train: {} }), PERSONAS.climber);
+  assert.ok(gameMinutes({ plies: 80, clock: { avg: 3 } }) === 4);
+});

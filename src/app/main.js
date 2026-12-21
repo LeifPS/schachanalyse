@@ -42,6 +42,8 @@ import { curFen } from './review/board.js';
 import { initRewards } from './rewards/index.js';
 import { initRewardsPage } from './rewards/view.js';
 import { initChip } from './rewards/chip.js';
+import { openYear } from './rewards/year.js';
+import { shareCard } from './rewards/share.js';
 
 export { getEngine, settings };
 
@@ -127,7 +129,7 @@ initReviewTab({
 setReviewAvailable(() => !!S.game);
 
 // Erfolge: XP, Level, Tagesziel, Serie, Abzeichen (beobachtet den Speicher, vergibt XP für alles)
-const rewardsApi = initRewardsPage({ show });
+const rewardsApi = initRewardsPage({ show, openYear, shareCard });
 onShow('rewards', () => rewardsApi.open());
 initRewards().then(() => initChip(show));
 
