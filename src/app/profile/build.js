@@ -203,11 +203,13 @@ function mistakes(tagRecs, ids, user) {
   const u = String(user || '').toLowerCase();
   const recs = (tagRecs || []).filter(t => t?.side && Array.isArray(t.tags) && (ids.has(t.id) || (u && String(t.user || '').toLowerCase() === u)));
   if (!recs.length) return { games: 0 };
-  const motifs = {}, phases = { open: 0, mid: 0, end: 0 }, flags = {}, cls = {};
-  let n = 0;
+  const motifs = {}, motifLoss = {}, phases = { open: 0, mid: 0, end: 0 }, flags = {}, cls = {};
+  let n = 0, timed = 0;
   for (const r of recs) for (const t of r.tags) {
     n++;
+    if (t.spent != null) timed++;
     motifs[t.motif] = (motifs[t.motif] || 0) + 1;
+    motifLoss[t.motif] = (motifLoss[t.motif] || 0) + (t.loss || 0);
     if (t.phase in phases) phases[t.phase]++;
     for (const f of t.flags || []) flags[f] = (flags[f] || 0) + 1;
     cls[t.cls] = (cls[t.cls] || 0) + 1;
@@ -216,15 +218,28 @@ function mistakes(tagRecs, ids, user) {
   const half = Math.floor(sorted.length / 2);
   const rate = l => (l.length ? l.reduce((s, r) => s + r.tags.length, 0) / l.length : null);
   return {
-    games: recs.length, total: n, perGame: round(n / recs.length, 2),
-    motifs: Object.entries(motifs).map(([key, count]) => ({ key, name: MOTIF_NAMES[key] || key, count, perGame: round(count / recs.length, 2) }))
+    games: recs.length, total: n, timed, perGame: round(n / recs.length, 2),
+    motifs: Object.entries(motifs).map(([key, count]) => ({ key, name: MOTIF_NAMES[key] || key, count, loss: round(motifLoss[key]), perGame: round(count / recs.length, 2) }))
       .sort((a, b) => b.count - a.count),
     phases, flags, cls,
     blundersPerGame: round(((cls.F || 0) + (cls.V || 0)) / recs.length, 2),
     acc: round(avg(recs.map(r => r.sum?.acc).filter(v => v != null)), 1),
     est: round(avg(recs.map(r => r.sum?.est).filter(v => v != null)), 0),
+    openLoss: openLossByFamily(recs),
     trend: sorted.length >= 6 ? { before: round(rate(sorted.slice(0, half)), 2), after: round(rate(sorted.slice(half)), 2) } : null,
   };
+}
+
+// Ø Verlust je Eröffnungszug pro Familie und Farbe (aus den eigenen Analysen)
+function openLossByFamily(recs) {
+  const m = {};
+  for (const r of recs) {
+    if (!r.opening || !r.sum?.openMoves) continue;
+    const k = `${r.side}|${String(r.opening).split(':')[0].trim()}`;
+    const e = m[k] || (m[k] = [0, 0]);
+    e[0] += r.sum.openLoss || 0; e[1] += r.sum.openMoves;
+  }
+  return Object.fromEntries(Object.entries(m).map(([k, [l, n]]) => [k, round(l / n, 4)]));
 }
 
 function monthly(records) {
@@ -371,4 +386,34 @@ export function trainingFocus(p, n = 5) {
   const trainable = { motif: 1.2, opening: 1.1, phase: 1, time: 0.8, habit: 0.6, color: 0.7, opponents: 0.5, trend: 0.3 };
   return items.map(i => ({ ...i, weight: round(i.weight * (trainable[i.kind] ?? 0.5), 3) }))
     .sort((a, b) => b.weight - a.weight).slice(0, n);
+}
+
+// ---------- Adapter für das Training (TrainingProfile aus src/app/training/profile.js) ----------
+// Einhängen: setProfileSource(async () => toTrainingProfile(await cachedProfile()))
+export function toTrainingProfile(p) {
+  if (!p) return null;
+  const ratings = {};
+  for (const tc of TCS) if (p.ratings?.[tc]?.current != null) ratings[tc] = p.ratings[tc].current;
+  if (p.puzzles?.highest) ratings.puzzle = p.puzzles.highest;
+  const m = p.mistakes || {};
+  const total = m.total || 0;
+  const motifs = Object.fromEntries((m.motifs || []).map(x => [x.key, { n: x.count, loss: x.loss ?? 0 }]));
+  const phases = { open: 0, mid: 0, end: 0 };
+  if (total) for (const k of Object.keys(phases)) phases[k] = round((m.phases?.[k] || 0) / total);
+  const repertoire = [];
+  for (const color of ['white', 'black']) for (const o of p.openings?.[color] || []) {
+    if (o.family === 'Unbekannt') continue;
+    repertoire.push({ fam: o.family, side: color[0], n: o.games, score: o.score, openLoss: m.openLoss?.[`${color}|${o.family}`] ?? 0 });
+  }
+  repertoire.sort((a, b) => b.n - a.n);
+  return {
+    username: p.account?.username || p.user || null,
+    rating: ratings.rapid ?? ratings.blitz ?? ratings.bullet ?? ratings.daily ?? null,
+    ratings, games: m.games || 0, motifs, phases,
+    hasty: (m.timed || 0) >= 8 ? round((m.flags?.hastig || 0) / m.timed) : null,
+    timeTrouble: total >= 8 ? round((m.flags?.zeitnot || 0) / total) : null,
+    repertoire,
+    // Zusätzlich (nicht Teil der Mindest-Schnittstelle): sortierte Schwerpunkte aus dem ganzen Profil
+    focus: trainingFocus(p, 8),
+  };
 }

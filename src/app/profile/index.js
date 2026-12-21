@@ -10,7 +10,7 @@ import { syncGames } from './sync.js';
 import { buildProfile } from './build.js';
 import { idbGet, idbSet, idbList, lsGet, lsSet } from '../store.js';
 
-export { buildProfile, trainingFocus, repertoireTree, strengthsAndWeaknesses, TC_NAMES, HOW_NAMES, MOTIF_NAMES, PHASE_NAMES } from './build.js';
+export { buildProfile, trainingFocus, toTrainingProfile, repertoireTree, strengthsAndWeaknesses, TC_NAMES, HOW_NAMES, MOTIF_NAMES, PHASE_NAMES } from './build.js';
 export { normalizeGame } from './parse.js';
 export { syncGames } from './sync.js';
 

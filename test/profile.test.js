@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseMoves, normalizeGame, openingFromUrl, openingFromMoves, parseTimeControl, resultOf } from '../src/app/profile/parse.js';
-import { buildProfile, trainingFocus, performance, repertoireTree, tally } from '../src/app/profile/build.js';
+import { buildProfile, trainingFocus, toTrainingProfile, performance, repertoireTree, tally } from '../src/app/profile/build.js';
 import { syncGames } from '../src/app/profile/sync.js';
 import { game, PGN_SICILIAN, PGN_LONDON } from './fixtures.js';
 
@@ -115,6 +115,18 @@ test('Profil: Eröffnungen, Stärken, Schwächen, Trends', () => {
   for (let i = 1; i < focus.length; i++) assert.ok(focus[i - 1].weight >= focus[i].weight);
   assert.ok(focus.some(f => f.kind === 'motif' && f.motif === 'gabel_erlaubt'));
   assert.ok(focus.some(f => f.kind === 'opening' && f.color === 'black' && f.line.length));
+
+  // Adapter fürs Training
+  const tp = toTrainingProfile(p);
+  assert.equal(tp.username, 'tester');
+  assert.equal(tp.rating, 1580);
+  assert.equal(tp.ratings.blitz, 1580);
+  assert.equal(tp.games, 3);
+  assert.deepEqual(Object.keys(tp.motifs).sort(), ['gabel_erlaubt', 'haengend']);
+  assert.equal(tp.motifs.gabel_erlaubt.n, 3);
+  assert.ok(Math.abs(tp.phases.mid + tp.phases.end + tp.phases.open - 1) < 0.01);
+  assert.ok(tp.repertoire.some(r => r.side === 'b' && r.fam === 'Queens Pawn Opening'));
+  assert.equal(toTrainingProfile(null), null);
 
   // Muss als JSON speicherbar sein (IndexedDB / Konto-Abgleich)
   assert.deepEqual(JSON.parse(JSON.stringify(p)), p);
