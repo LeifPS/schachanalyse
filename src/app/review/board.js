@@ -6,6 +6,7 @@ import { fens, whiteScore } from '../game.js';
 import { badge, esc, $, avatar, isCCGame, flag } from '../ui.js';
 import { S } from '../core/state.js';
 import { onUserMove } from './control.js';
+import { extraShapes, retryActive, SHAPE_BRUSHES } from './review2.js';
 
 // ---------- Brett ----------
 export let cg = null;
@@ -21,6 +22,7 @@ export function initBoard() {
       brushes: {
         best: { key: 'best', color: '#3d8bfd', opacity: 0.85, lineWidth: 11 },
         alt: { key: 'alt', color: '#81b64c', opacity: 0.7, lineWidth: 9 },
+        ...SHAPE_BRUSHES,
       },
     },
   });
@@ -67,6 +69,7 @@ export function updateBoard() {
 
 export function setShapes() {
   const shapes = [];
+  if (retryActive()) { cg.setAutoShapes(extraShapes()); return; }
   if (S.arrow && !S.vari && S.rv?.classes && S.cur > 0) {
     const c = S.rv.classes[S.cur - 1];
     if (c && !['S', 'SS', 'SSS', 'book'].includes(c.cls) && c.best) shapes.push({ orig: c.best.slice(0, 2), dest: c.best.slice(2, 4), brush: 'best' });
@@ -75,6 +78,7 @@ export function setShapes() {
     const u = S.live.lines[0].pv[0];
     if (u) shapes.push({ orig: u.slice(0, 2), dest: u.slice(2, 4), brush: 'alt' });
   }
+  shapes.push(...extraShapes());
   cg.setAutoShapes(shapes);
 }
 
