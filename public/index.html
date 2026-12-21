@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Afterchess</title>
 <meta name="description" content="Afterchess – für die Zeit nach der Partie: Schachpartien mit Stockfish 19 analysieren, Fehler verstehen und besser werden. Zugbewertung, Genauigkeit, Spielwertung und Statistiken, auch direkt von chess.com.">
-<meta name="theme-color" content="#21201d">
+<meta name="theme-color" content="#0d1016">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,33 +14,56 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="#" id="homeLink" aria-label="Startseite">
-    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><use href="#logo"/></svg>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<div class="app">
+<!-- Seitenleiste (Desktop) -->
+<aside class="side" aria-label="Hauptnavigation">
+  <a class="brand" href="#/start" data-view="home" aria-label="Afterchess Startseite">
+    <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><use href="#logo"/></svg>
     <span>Afterchess</span>
   </a>
-  <nav class="nav">
-    <button class="navbtn" data-view="start" id="navStart">Laden</button>
-    <button class="navbtn" data-view="review" id="navReview" disabled>Analyse</button>
-    <button class="navbtn" data-view="path" id="navPath">Lernpfad</button>
-    <button class="navbtn" data-view="openings" id="navOpenings">Eröffnung</button>
-    <button class="navbtn" data-view="train" id="navTrain">Training</button>
-    <button class="navbtn" data-view="progress" id="navProgress">Fortschritt</button>
-    <button class="navbtn" data-view="stats" id="navStats">Statistik</button>
+  <nav class="snav">
+    <a href="#/start" class="sitem" data-view="home"><svg class="ic"><use href="#i-home"/></svg><span>Start</span></a>
+    <a href="#/analyse" class="sitem" data-view="start"><svg class="ic"><use href="#i-analyse"/></svg><span>Analysieren</span></a>
+    <p class="sgroup">Lernen</p>
+    <a href="#/training" class="sitem" data-view="train"><svg class="ic"><use href="#i-train"/></svg><span>Training</span></a>
+    <a href="#/lernpfad" class="sitem" data-view="path"><svg class="ic"><use href="#i-path"/></svg><span>Lernpfad</span></a>
+    <a href="#/eroeffnungen" class="sitem" data-view="openings"><svg class="ic"><use href="#i-book"/></svg><span>Eröffnungen</span></a>
+    <p class="sgroup">Du</p>
+    <a href="#/fortschritt" class="sitem" data-view="progress"><svg class="ic"><use href="#i-trend"/></svg><span>Fortschritt</span></a>
+    <a href="#/statistik" class="sitem" data-view="stats"><svg class="ic"><use href="#i-stats"/></svg><span>Statistik</span></a>
   </nav>
-  <button class="engine-chip" id="engineChip" title="Engine-Einstellungen">
-    <i class="dot"></i><span id="engineName">Stockfish 19</span>
-  </button>
+  <div class="sfoot">
+    <button class="sitem" data-open="settings"><svg class="ic"><use href="#i-gear"/></svg><span>Einstellungen</span></button>
+    <button class="engine-chip" id="engineChip" data-open="settings" title="Engine-Einstellungen">
+      <i class="dot"></i><span id="engineName">Stockfish 19</span>
+    </button>
+  </div>
+</aside>
+
+<div class="shell">
+<!-- Kopfzeile (Handy) -->
+<header class="mtop">
+  <a class="brand" href="#/start" data-view="home" aria-label="Afterchess Startseite">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><use href="#logo"/></svg>
+    <span id="pageTitle">Afterchess</span>
+  </a>
+  <button class="iconbtn" data-open="settings" aria-label="Einstellungen"><svg class="ic"><use href="#i-gear"/></svg></button>
 </header>
 
-<main>
-  <!-- START -->
-  <section class="view" id="view-start">
+<main id="main">
+  <!-- START (persönliches Cockpit) -->
+  <section class="view" id="view-home">
+    <div id="home"></div>
+  </section>
+
+  <!-- PARTIE ANALYSIEREN -->
+  <section class="view" id="view-start" hidden>
     <div class="start">
       <div class="start-hero">
-        <p class="tagline">Afterchess · nach der Partie ist vor der nächsten</p>
+        <p class="eyebrow">Partie analysieren</p>
         <h1>Was ist in deiner Partie passiert?</h1>
-        <p>Lade eine Partie von chess.com oder füge eine PGN ein. Stockfish 19 bewertet jeden Zug, zeigt dir deine Fehler und was besser gewesen wäre, und schätzt deine Spielstärke in dieser Partie.</p>
+        <p class="lead">Lade eine Partie von chess.com oder füge eine PGN ein. Stockfish 19 bewertet jeden Zug, zeigt dir deine Fehler und was besser gewesen wäre, und schätzt deine Spielstärke in dieser Partie.</p>
         <div class="legend" id="legend"></div>
       </div>
       <div class="card import">
@@ -145,14 +168,38 @@
     <div class="stats" id="stats"></div>
   </section>
 </main>
+</div>
+</div>
+
+<!-- Untere Leiste (Handy) -->
+<nav class="tabbar" aria-label="Hauptnavigation">
+  <a href="#/start" class="titem" data-view="home"><svg class="ic"><use href="#i-home"/></svg><span>Start</span></a>
+  <a href="#/analyse" class="titem" data-view="start"><svg class="ic"><use href="#i-analyse"/></svg><span>Analyse</span></a>
+  <a href="#/training" class="titem" data-view="train"><svg class="ic"><use href="#i-train"/></svg><span>Training</span></a>
+  <a href="#/lernpfad" class="titem" data-view="path"><svg class="ic"><use href="#i-path"/></svg><span>Lernpfad</span></a>
+  <button class="titem" id="tabMore" aria-haspopup="true"><svg class="ic"><use href="#i-more"/></svg><span>Mehr</span></button>
+</nav>
+<div class="sheet" id="moreSheet" hidden>
+  <div class="sheet-in" role="menu">
+    <a href="#/eroeffnungen" class="sitem" data-view="openings"><svg class="ic"><use href="#i-book"/></svg><span>Eröffnungen</span></a>
+    <a href="#/fortschritt" class="sitem" data-view="progress"><svg class="ic"><use href="#i-trend"/></svg><span>Fortschritt</span></a>
+    <a href="#/statistik" class="sitem" data-view="stats"><svg class="ic"><use href="#i-stats"/></svg><span>Statistik</span></a>
+    <button class="sitem" data-open="settings"><svg class="ic"><use href="#i-gear"/></svg><span>Einstellungen</span></button>
+  </div>
+</div>
 
 <dialog id="settings" class="dialog">
   <form method="dialog">
-    <h2>Engine</h2>
-    <div id="engineOptions" class="optlist"></div>
+    <div class="dhead"><h2 class="dtitle">Einstellungen</h2><button class="iconbtn" value="close" aria-label="Schließen"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <h2>Dein chess.com-Name</h2>
+    <div id="meOptions"></div>
+    <h2>Brett</h2>
+    <div id="boardOptions" class="boardgrid"></div>
     <h2>Figuren</h2>
     <div id="pieceOptions" class="piecegrid"></div>
     <p class="muted small" id="pieceCredit"></p>
+    <h2>Engine</h2>
+    <div id="engineOptions" class="optlist"></div>
     <h2>Analysetiefe</h2>
     <div id="depthOptions" class="optlist"></div>
     <p class="muted small" id="engineInfo"></p>
@@ -160,13 +207,32 @@
   </form>
 </dialog>
 
+<!-- Symbole (eigene, schlicht, 24er-Raster, Strich) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-analyse" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 12.5 9.5 10l2 1.5 2-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-path" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.2 2.6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17 9 11.5l3.5 3.5 8-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h5.5v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bullet" viewBox="0 0 24 24"><path d="M4 15.5 13.5 6c2.2-2.2 5.3-2.6 6.3-1.8.8 1 .4 4.1-1.8 6.3L8.5 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m6.5 13 4.5 4.5" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-blitz" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-rapid" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v4l2.5 2.5M9.5 2.8h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-daily" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+</svg>
 <svg width="0" height="0" style="position:absolute">
   <symbol id="logo" viewBox="0 0 64 64">
     <defs><linearGradient id="goldL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#e9b42c"/><stop offset="1" stop-color="#b9820f"/></linearGradient></defs>
-    <rect width="64" height="64" rx="14" fill="#3a3733"/>
+    <rect width="64" height="64" rx="14" fill="#1b2130"/>
     <g transform="translate(4.5 3.2) scale(1.1)"><path fill="url(#goldL)" stroke="#5c3d05" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M24.959 5.094a2.958 3.316 90 0 0-3.316 2.958 2.958 3.316 90 0 0 3.316 2.959 2.958 3.316 90 0 0 3.316-2.959 2.958 3.316 90 0 0-3.316-2.958"/><path fill="#fff6cf" d="M24.836 5.732c-.376-.21-3.724.806-2.185 3.576-.235-1.545.438-3.203 2.185-3.576"/><path fill="url(#goldL)" stroke="#5c3d05" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M24.959 11.011c-6.507 0-9.595 5.884-9.595 10.358h19.263c0-4.474-3.16-10.358-9.668-10.358"/><path fill="#fff6cf" d="M18.161 14.977c1.042-1.478 2.92-3.22 6.84-3.38-.31.277-4.788 1.138-6.84 3.38"/><path d="M24.836 5.007s.046.238 0 0c2.48 1.129 2.05 3.847.817 5.547 7.354 3.803 2.213 8.669 2.212 8.668h2.701c1.762 1.287 7.209-2.741-3.835-8.67 3.528-3.115.097-5.606-1.895-5.546z" opacity=".15"/><path fill="url(#goldL)" stroke="#5c3d05" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M25 15.225c-1.971 0-2.348 2.65-4.137 2.86-1.82.213-3.381-2.312-5.25-1.737-1.495.46-.778 2.6-1.805 3.175-1.402.785-3.185-1.832-5.29-.298 6.838 8.829 8.085 12.377 7.983 18.819h16.998c-.103-6.443 1.144-9.99 7.983-18.82-2.106-1.533-3.889 1.084-5.29.3-1.027-.576-.311-2.716-1.806-3.176-1.868-.575-3.429 1.95-5.25 1.736-1.789-.21-2.166-2.86-4.137-2.86z"/><path fill="#fff6cf" d="M9.895 19.34c-.136-.01-.331.056-.458.085 3.081 4.1 6.575 9.537 7.099 12.417-1.407-4.933-3.267-9.562-6.14-12.472z"/><path d="M39.974 18.735c-9.485 10.003-9.924 17.985-16.941 19.31h10.476c-.103-6.443 1.145-9.99 7.983-18.819 0 0-.688-.756-1.518-.491" opacity=".15"/><path fill="#fff6cf" d="M14.912 18.945c.203-.088 1.184-1.808 1.98-1.95-1.42-.346-1.618-.046-1.98 1.95m7.599-1.069c.953-.847 1.633-2.655 3.238-1.845-.798-.23-2.215 1.04-3.238 1.845m8.609.257c.21.07 2.176-1.642 2.862-1.218 0 0-1.43 1.12-2.862 1.218"/><path fill="url(#goldL)" stroke="#5c3d05" stroke-linejoin="round" stroke-width="1.2" d="M25 36.457s-9.13.048-11.691 1.62c-1.727 1.06-2.135 3.65-1.9 6.323h27.182c.235-2.672-.172-5.264-1.9-6.324-2.56-1.571-11.69-1.62-11.69-1.62z"/><path fill="#fff6cf" d="M25 37.147s-8.712-.137-11.624 1.666c-.37.229-.7.84-.954 1.39.261-.331.502-.613.887-.849C15.869 37.783 25 37.734 25 37.734s9.132.049 11.692 1.62c.391.24.593.532.856.87.026-.076-.409-1.158-1.144-1.596C33.648 37.136 25 37.147 25 37.147"/></g>
   </symbol>
 </svg>
 <script type="module" src="/app.js"></script>
 </body>
 </html>
+
