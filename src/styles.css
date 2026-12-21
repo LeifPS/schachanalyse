@@ -132,7 +132,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--green); }
 .evaltxt.onwhite { color: #403d39; } .evaltxt.onblack { color: #fff; }
 .evalbar.flipped .evaltxt.onwhite { color: #403d39; }
 .boardbox { position: relative; width: var(--bs); height: var(--bs); flex: none; }
-#board, #tboard, #pboard { width: 100%; height: 100%; }
+#board, #tboard, #pboard, #obd { width: 100%; height: 100%; }
 .overlay { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .sqbadge { position: absolute; transform: translate(-70%, -30%); animation: pop .25s ease-out; }
 .sqbadge .bd.big { width: calc(var(--sq, calc(var(--bs) / 8)) * .42); height: calc(var(--sq, calc(var(--bs) / 8)) * .42); }
@@ -481,3 +481,23 @@ cg-board square.fresh { animation: tintflash 1.6s ease-out; }
 @keyframes nodein { from { opacity: 0; transform: scale(.5) translateY(14px); } }
 @keyframes ringpulse { 50% { box-shadow: 0 7px 0 #0005, 0 0 0 13px #ffffff10; } }
 @keyframes bob { 50% { transform: translateX(-50%) translateY(-5px); } }
+
+/* Eröffnungen */
+.opad { max-width: 760px; margin: 0 auto; }
+.opad h3 { margin: 22px 0 10px; }
+.ogrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.ocard { text-align: left; background: var(--bg2); border: 0; color: inherit; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; transition: transform .15s, background .15s; animation: fadeUp .35s both; }
+.ocard:hover { transform: translateY(-2px); background: var(--bg3); }
+.ocard span { font-size: 13px; opacity: .7; }
+.ocard .bad { color: #ff7769; opacity: 1; } .ocard .ok { color: #81b64c; opacity: 1; }
+.osearch { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #ffffff22; background: var(--bg2); color: inherit; font-size: 16px; margin-bottom: 12px; }
+.btn.big { width: 100%; padding: 16px; font-size: 17px; margin: 14px 0 0; }
+.seg { display: flex; gap: 6px; margin: 12px 0; } .seg button { flex: 1; padding: 10px; border-radius: 10px; border: 0; background: var(--bg2); color: inherit; cursor: pointer; transition: background .15s; } .seg button.on { background: #81b64c; color: #1b1b1b; font-weight: 700; }
+.olist { display: flex; flex-direction: column; gap: 6px; }
+.orow { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--bg2); border: 0; color: inherit; padding: 10px 14px; border-radius: 10px; cursor: pointer; transition: background .15s; }
+.orow:hover { background: var(--bg3); }
+.orow .eco { font-weight: 800; opacity: .6; min-width: 34px; }
+.orow .on { flex: 1; display: flex; flex-direction: column; } .orow small { opacity: .55; font-size: 12px; word-break: break-word; }
+.orow .obox { font-size: 12px; color: #81b64c; white-space: nowrap; }
+.omoves { min-height: 3em; font-size: 15px; line-height: 1.5; }
+.tdots { display: flex; flex-wrap: wrap; gap: 3px; margin: 8px 0; } .tdots i { width: 14px; height: 5px; border-radius: 3px; background: #ffffff1f; transition: background .25s; } .tdots i.on { background: #81b64c; }

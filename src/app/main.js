@@ -10,6 +10,7 @@ import { initStats } from './stats.js';
 import { SAMPLE } from './sample.js';
 import { tagGame, mySide, MOTIVES, saveGameTags } from './tags.js';
 import { initTrain } from './train.js';
+import { initOpenings } from './openings.js';
 import { initPath } from './path.js';
 import { initProgress } from './progress.js';
 import { explainBox } from './explain.js';
@@ -67,11 +68,12 @@ export const settings = () => ({ depth: S.depth, kind: S.engineKind });
 
 // ---------- Ansichten ----------
 function show(view) {
-  for (const v of ['start', 'review', 'stats', 'train', 'path', 'progress']) $(`#view-${v}`).hidden = v !== view;
+  for (const v of ['start', 'review', 'stats', 'train', 'path', 'progress', 'openings']) $(`#view-${v}`).hidden = v !== view;
   $$('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   if (view === 'review') requestAnimationFrame(() => { cg?.redrawAll(); renderGraph(); });
   if (view === 'stats') statsApi.open();
   if (view === 'train') trainApi.open();
+  if (view === 'openings') openApi.show();
   if (view === 'path') pathApi.open();
   if (view === 'progress') progressApi.open();
   document.body.dataset.view = view;
@@ -804,6 +806,7 @@ show('start');
 // Engine schon im Hintergrund starten, damit sie bereit ist, wenn eine Partie geladen wird
 (window.requestIdleCallback || setTimeout)(() => getEngine().catch(() => {}), { timeout: 1500 });
 
+const openApi = initOpenings();
 const trainApi = initTrain({
   openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); },
 });
