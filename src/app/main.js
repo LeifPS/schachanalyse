@@ -46,6 +46,7 @@ import { openYear } from './rewards/year.js';
 import { shareCard } from './rewards/share.js';
 import { pushPanel, initPushSync } from './rewards/push.js';
 import { initExportButton } from './rewards/export-ui.js';
+import { initGuide } from './guide/index.js';
 
 export { getEngine, settings };
 
@@ -148,6 +149,8 @@ new MutationObserver(() => {
 fetch('/openings.json').then(r => r.json()).then(o => { S.openings = o; if (S.game) { S.rv = review(S.game, S.evals, o); refresh(); renderSummary(); } }).catch(() => {});
 setChip('idle');
 migrate().then(renderRecent);
+const guideApi = initGuide({ show });
+onShow('guide', () => guideApi.open());
 initRouter();
 // Engine schon im Hintergrund starten, damit sie bereit ist, wenn eine Partie geladen wird
 (window.requestIdleCallback || setTimeout)(() => getEngine().catch(() => {}), { timeout: 1500 });

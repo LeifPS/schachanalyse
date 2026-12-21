@@ -45,6 +45,7 @@
     <a href="#/konten" class="sitem" data-view="sources"><svg class="ic"><use href="#i-sources"/></svg><span>Konten &amp; Analyse</span></a>
   </nav>
   <div class="sfoot">
+    <a href="#/hilfe" class="sitem" data-view="guide"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.05" fill="currentColor"/></svg><span>Hilfe</span></a>
     <button class="sitem" data-open="settings"><svg class="ic"><use href="#i-gear"/></svg><span>Einstellungen</span></button>
     <button class="engine-chip" id="engineChip" data-open="settings" title="Engine-Einstellungen">
       <i class="dot"></i><span id="engineName">Stockfish 19</span>
@@ -166,6 +167,11 @@
     <div class="train" id="today"></div>
   </section>
 
+  <!-- HILFE: Was kann Afterchess? -->
+  <section class="view" id="view-guide" hidden>
+    <div class="train" id="guide"></div>
+  </section>
+
   <!-- ERFOLGE: XP, Abzeichen, Jahresrückblick -->
   <section class="view" id="view-rewards" hidden>
     <div class="train" id="rewards"></div>
@@ -262,6 +268,7 @@
     <a href="#/fortschritt" class="sitem" data-view="progress"><svg class="ic"><use href="#i-trend"/></svg><span>Fortschritt</span></a>
     <a href="#/statistik" class="sitem" data-view="stats"><svg class="ic"><use href="#i-stats"/></svg><span>Statistik</span></a>
     <a href="#/konten" class="sitem" data-view="sources"><svg class="ic"><use href="#i-sources"/></svg><span>Konten &amp; Analyse</span></a>
+    <a href="#/hilfe" class="sitem" data-view="guide"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.05" fill="currentColor"/></svg><span>Hilfe</span></a>
     <button class="sitem" data-open="settings"><svg class="ic"><use href="#i-gear"/></svg><span>Einstellungen</span></button>
   </div>
 </div>
@@ -281,6 +288,8 @@
     <h2>Analysetiefe</h2>
     <div id="depthOptions" class="optlist"></div>
     <p class="muted small" id="engineInfo"></p>
+    <h2>Hilfe</h2>
+    <div class="row"><button class="btn ghost" type="button" data-tour-start>Tour starten</button><button class="btn ghost" type="button" data-help-open>Was kann Afterchess?</button></div>
     <div class="row end"><button class="btn primary" value="ok">Fertig</button></div>
   </form>
 </dialog>
