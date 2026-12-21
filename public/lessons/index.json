@@ -55,11 +55,13 @@
    "desc": "Die Ideen hinter guten Zügen: Entwicklung, offene Linien, Läufer, Vorposten, Isolani, König im Endspiel.",
    "lessons": [
     "eroeffnungsprinzipien",
+    "grundreihe",
     "offene-linien",
     "guter-schlechter-laeufer",
     "vorposten",
     "isolani",
-    "koenig-im-endspiel"
+    "koenig-im-endspiel",
+    "bauernmehrheit"
    ]
   }
  ],
@@ -239,6 +241,22 @@
    "minutes": 5,
    "summary": "Im Mittelspiel versteckt, im Endspiel eine starke Figur.",
    "drills": 0
+  },
+  "grundreihe": {
+   "title": "Die Grundreihe",
+   "icon": "▭",
+   "level": 1,
+   "minutes": 5,
+   "summary": "Das Luftloch rettet Partien: Grundreihenmatt erkennen und vermeiden.",
+   "drills": 1
+  },
+  "bauernmehrheit": {
+   "title": "Die Bauernmehrheit",
+   "icon": "⇑",
+   "level": 2,
+   "minutes": 6,
+   "summary": "Mehr Bauern auf einem Flügel bedeuten einen Freibauern.",
+   "drills": 1
   }
  }
 }

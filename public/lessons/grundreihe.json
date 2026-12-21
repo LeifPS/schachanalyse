@@ -1,0 +1,45 @@
+{
+ "id": "grundreihe",
+ "title": "Die Grundreihe",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Steht der König hinter seinen drei Bauern, hat er **kein Fluchtfeld**. Ein Turm oder eine Dame auf der Grundreihe setzt dann matt.",
+   "arrows": [
+    "d1d8"
+   ],
+   "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "title": "Die Gefahr"
+  },
+  {
+   "type": "move",
+   "text": "Weiß am Zug. Nutze die Schwäche!",
+   "line": [
+    "#"
+   ],
+   "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "done": "Matt auf d8. Der schwarze König ist von den eigenen Bauern eingesperrt."
+  },
+  {
+   "type": "info",
+   "text": "Die Abhilfe heißt **Luftloch**: Ein Bauernzug wie h3 oder h6 gibt dem König ein Feld. Mach das rechtzeitig, wenn die Türme ins Spiel kommen.",
+   "marks": [
+    "h7"
+   ],
+   "fen": "6k1/5pp1/7p/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "title": "Das Luftloch"
+  },
+  {
+   "type": "drill",
+   "text": "Schwarz hat jetzt ein Luftloch, aber du hast einen Turm mehr. Mach eine Dame! Tipp: Turm auf die 7. Reihe, Bauern holen, eigene Bauern vorschieben.",
+   "fen": "6k1/5pp1/7p/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "goal": "promote",
+   "max": 40,
+   "title": "Drill: Mehrturm verwerten"
+  }
+ ],
+ "takeaways": [
+  "Ohne Luftloch droht das Grundreihenmatt.",
+  "Mit Materialvorsprung: Turm aktiv, Bauern vor."
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "id": "bauernmehrheit",
+ "title": "Die Bauernmehrheit",
+ "steps": [
+  {
+   "type": "info",
+   "text": "Hat eine Seite auf einem Flügel **mehr Bauern**, kann sie dort einen **Freibauern** erzwingen. Weiß hat hier drei gegen zwei am Damenflügel.\n\nRegel: Der Bauer **ohne Gegenüber** geht voran (hier der c-Bauer).",
+   "marks": [
+    "a2",
+    "b2",
+    "c2"
+   ],
+   "fen": "6k1/pp3ppp/8/8/8/8/PPP2PPP/6K1 w - - 0 1",
+   "title": "Drei gegen zwei"
+  },
+  {
+   "type": "quiz",
+   "text": "Wer sollte im Endspiel zuerst in die Mitte?",
+   "options": [
+    {
+     "t": "Der weiße König, um den Freibauern zu unterstützen und die Königsseite zu halten.",
+     "ok": true,
+     "why": "Richtig. Erst den König zentralisieren, dann die Mehrheit in Bewegung setzen."
+    },
+    {
+     "t": "Niemand, zuerst alle Bauern ziehen.",
+     "ok": false,
+     "why": "Ohne König gehen Bauern leicht verloren."
+    }
+   ],
+   "fen": "6k1/pp3ppp/8/8/8/8/PPP2PPP/6K1 w - - 0 1"
+  },
+  {
+   "type": "drill",
+   "text": "Spiel gegen Stockfish: König in die Mitte, Freibauer schaffen, umwandeln.",
+   "fen": "6k1/pp3ppp/8/8/8/8/PPP2PPP/6K1 w - - 0 1",
+   "goal": "promote",
+   "max": 45,
+   "title": "Drill: Mehrheit verwandeln"
+  }
+ ],
+ "takeaways": [
+  "Mehrheit auf einem Flügel = Freibauer.",
+  "Der Bauer ohne Gegenüber geht zuerst.",
+  "König zuerst in die Mitte."
+ ]
+}
