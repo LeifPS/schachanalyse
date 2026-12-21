@@ -10,6 +10,7 @@ export const ROUTES = [
   { id: 'today', slug: 'heute', title: 'Heute' },
   { id: 'train', slug: 'training', title: 'Training' },
   { id: 'trainers', slug: 'trainer', title: 'Trainer' },
+  { id: 'puzzles', slug: 'aufgaben', title: 'Aufgaben' },
   { id: 'path', slug: 'lernpfad', title: 'Lernpfad' },
   { id: 'openings', slug: 'eroeffnungen', title: 'Eröffnungen' },
   { id: 'explorer', slug: 'explorer', title: 'Explorer' },
@@ -17,6 +18,7 @@ export const ROUTES = [
   { id: 'progress', slug: 'fortschritt', title: 'Fortschritt' },
   { id: 'stats', slug: 'statistik', title: 'Statistik' },
   { id: 'sources', slug: 'konten', title: 'Konten & Massenanalyse' },
+  { id: 'play', slug: 'spielen', title: 'Spielen' },
 ];
 
 const hooks = {};
@@ -39,7 +41,7 @@ export function show(id, { push = true } = {}) {
     b.classList.toggle('active', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  const more = ['trainers', 'path', 'openings', 'explorer', 'profile', 'progress', 'stats', 'sources'].includes(navId);
+  const more = ['trainers', 'puzzles', 'path', 'openings', 'explorer', 'profile', 'progress', 'stats', 'sources', 'play'].includes(navId);
   $('#tabMore')?.classList.toggle('active', more);
   $('#pageTitle') && ($('#pageTitle').textContent = r.title);
   document.title = r.id === 'home' ? 'Afterchess' : `${r.title} · Afterchess`;

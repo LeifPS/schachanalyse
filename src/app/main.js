@@ -26,6 +26,10 @@ import { initTrainers } from './trainers/view.js';
 import { setProfileSource } from './training/profile.js';
 import { cachedProfile, toTrainingProfile, loadProfile, setExtraRecords } from './profile/index.js';
 import { initSources, extraProfileRecords } from './sources/index.js';
+import { initPlay } from './play/index.js';
+import { initPuzzles } from './puzzles/view.js';
+import { loadProfile as loadTrainingProfile } from './training/profile.js';
+import { rankThemes } from './training/plan.js';
 import { initExplorerPage, initReviewTab } from './explorer/view.js';
 import { onUserMove } from './review/control.js';
 import { curFen } from './review/board.js';
@@ -81,7 +85,13 @@ const sourcesApi = initSources({
   rebuildProfile: () => { show('profile'); loadProfile(undefined, { openings: S.openings }).catch(() => {}); },
 });
 onShow('sources', () => sourcesApi.open());
+
+// Spielen gegen menschenähnliche Bots (playFrom für andere Bereiche in play/index.js)
+const playApi = initPlay({ openGame: (pgn, meta) => loadGame(gameFromPgn(pgn, meta)) });
+onShow('play', () => playApi.open());
 setExtraRecords(extraProfileRecords);
+const puzzlesApi = initPuzzles({ profile: () => loadTrainingProfile(), ranking: async () => rankThemes(await loadTrainingProfile()) });
+onShow('puzzles', () => puzzlesApi.open());
 // Explorer: eigene Seite und Reiter im Analysebrett
 const explorerApi = initExplorerPage({ openings: () => S.openings, show });
 onShow('explorer', () => explorerApi.open());
