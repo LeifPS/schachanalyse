@@ -24,6 +24,9 @@ import { initProfile } from './profile/view.js';
 import { initToday } from './today.js';
 import { setProfileSource } from './training/profile.js';
 import { cachedProfile, toTrainingProfile } from './profile/index.js';
+import { initPuzzles } from './puzzles/view.js';
+import { loadProfile } from './training/profile.js';
+import { rankThemes } from './training/plan.js';
 
 export { getEngine, settings };
 
@@ -61,6 +64,8 @@ onShow('path', () => pathApi.open());
 onShow('progress', () => progressApi.open());
 onShow('profile', () => profileApi.open());
 onShow('today', () => todayApi.open());
+const puzzlesApi = initPuzzles({ profile: () => loadProfile(), ranking: async () => rankThemes(await loadProfile()) });
+onShow('puzzles', () => puzzlesApi.open());
 setReviewAvailable(() => !!S.game);
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben
