@@ -75,7 +75,8 @@ export function initTrainers(api = {}) {
   // ---------- Übersicht ----------
   function ring(score) {
     const v = score ?? 0, r = 22, c = 2 * Math.PI * r;
-    return `<svg class="trring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="${r}" class="trr-bg"/>${score == null ? '' : `<circle cx="28" cy="28" r="${r}" class="trr-fg" style=`}"stroke-dasharray:${(c * v / 100).toFixed(1)} ${c.toFixed(1)}"/>`}<text x="28" y="33" text-anchor="middle">${score == null ? '–' : score}</text></svg>`;
+    const fg = score == null ? '' : `<circle cx="28" cy="28" r="${r}" class="trr-fg" style="stroke-dasharray:${(c * v / 100).toFixed(1)} ${c.toFixed(1)}"/>`;
+    return `<svg class="trring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="${r}" class="trr-bg"/>${fg}<text x="28" y="33" text-anchor="middle">${score == null ? '–' : score}</text></svg>`;
   }
 
   function overview() {
