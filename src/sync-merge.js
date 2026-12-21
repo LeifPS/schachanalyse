@@ -4,7 +4,7 @@
 // Alles andere gilt „der neueste Stand gewinnt“.
 
 // Welche Daten abgeglichen werden. localStorage-Schlüssel (ohne Präfix):
-export const SYNC_LS = ['train', 'oplearn', 'path', 'lessons', 'recent', 'ccUser', 'statsUser', 'statsN', 'statsTc', 'statsDepth', 'trainerCards', 'trainerHist', 'engine', 'depth', 'pieces', 'arrow', 'sources', 'puz', 'rep', 'repcards', 'repSide'];
+export const SYNC_LS = ['train', 'oplearn', 'path', 'lessons', 'recent', 'ccUser', 'statsUser', 'statsN', 'statsTc', 'statsDepth', 'trainerCards', 'trainerHist', 'engine', 'depth', 'pieces', 'arrow', 'sources', 'puz', 'rep', 'repcards', 'repSide', 'rewards'];
 // IndexedDB-Präfixe: Fehler-Merkmale je Partie (füllen Training und Fortschritt)
 // und bereits bezahlte Haiku-Erklärungen. Engine-Bewertungen bleiben lokal
 // (groß, lassen sich jederzeit neu berechnen).
@@ -49,6 +49,29 @@ function mergeRecent(a, b) {
   return [...m.values()].sort((x, y) => (y.ts || 0) - (x.ts || 0)).slice(0, 20);
 }
 
+// Erfolge (XP, Abzeichen): Tage je Datum mit dem höheren Wert, Summen neu gebildet,
+// Abzeichen und Sonder-Abzeichen vereinigt, Serie vom zuletzt aktiven Gerät.
+function mergeRewards(a, b) {
+  const days = { ...(a.days || {}) };
+  for (const [k, v] of Object.entries(b.days || {})) if (!obj(days[k]) || (v?.xp || 0) > (days[k].xp || 0)) days[k] = v;
+  const skills = {};
+  for (const k of new Set([...Object.keys(a.skills || {}), ...Object.keys(b.skills || {})])) skills[k] = Math.max(a.skills?.[k] || 0, b.skills?.[k] || 0);
+  const badges = { ...(a.badges || {}) };
+  for (const [k, v] of Object.entries(b.badges || {})) if ((v?.t || 0) > (badges[k]?.t || 0)) badges[k] = v;
+  const newer = (b.last || '') > (a.last || '') || (b.last || '') === (a.last || '') && (b.lastActive || '') >= (a.lastActive || '') ? b : a;
+  const log = [...(a.log || []), ...(b.log || [])].sort((x, y) => (y.ts || 0) - (x.ts || 0))
+    .filter((e, i, arr) => !i || e.ts !== arr[i - 1].ts || e.label !== arr[i - 1].label).slice(0, 60);
+  return {
+    ...a, ...b, days, skills, badges, log,
+    xp: Math.max(a.xp || 0, b.xp || 0),
+    specials: { ...(b.specials || {}), ...(a.specials || {}) },
+    streak: newer.streak || 0, last: newer.last || '', freeze: newer.freeze || 0, frozen: newer.frozen || [],
+    best: Math.max(a.best || 0, b.best || 0),
+    lastActive: (a.lastActive || '') > (b.lastActive || '') ? a.lastActive : b.lastActive,
+    seeded: !!(a.seeded || b.seeded),
+  };
+}
+
 // a = bisheriger Stand, b = neuer Stand. Ergebnis: zusammengeführter Wert.
 export function mergeValue(key, a, b) {
   if (a === undefined || a === null) return b;
@@ -57,7 +80,8 @@ export function mergeValue(key, a, b) {
     case 'ls:train': case 'ls:oplearn': case 'ls:trainerCards': case 'ls:repcards': return obj(a) && obj(b) ? mergeCards(a, b) : b;
     case 'ls:path': return obj(a) && obj(b) ? mergePath(a, b) : b;
     case 'ls:recent': return Array.isArray(a) && Array.isArray(b) ? mergeRecent(a, b) : b;
+    case 'ls:rewards': return obj(a) && obj(b) ? mergeRewards(a, b) : b;
     default: return b;
   }
 }
-export const MERGEABLE = new Set(['ls:trainerCards', 'ls:train', 'ls:oplearn', 'ls:path', 'ls:recent']);
+export const MERGEABLE = new Set(['ls:trainerCards', 'ls:train', 'ls:oplearn', 'ls:path', 'ls:recent', 'ls:rewards']);

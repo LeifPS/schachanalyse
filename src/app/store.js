@@ -1,7 +1,12 @@
 // Speicher: kleine Metadaten in localStorage, Analysen in IndexedDB
 const LS = 'schachanalyse:';
 export function lsGet(k, def) { try { const v = localStorage.getItem(LS + k); return v == null ? def : JSON.parse(v); } catch { return def; } }
-export function lsSet(k, v, quiet) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch {} if (!quiet) syncHook?.('ls:' + k); }
+export function lsSet(k, v, quiet) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch {} if (!quiet) syncHook?.('ls:' + k); emit('ls:' + k, quiet); }
+
+// Weitere Zuhörer (z. B. rewards/ für XP): fn(schlüssel, quiet)
+const listeners = [];
+export function onStoreChange(fn) { listeners.push(fn); }
+function emit(k, quiet) { for (const fn of listeners) try { fn(k, !!quiet); } catch {} }
 
 // Geräte-Abgleich (sync.js) erfährt hier von jeder Änderung; `quiet` = vom Abgleich selbst geschrieben
 let syncHook = null;
@@ -29,6 +34,7 @@ export async function idbSet(key, val, quiet) {
     await new Promise((res, rej) => { const t = d.transaction('analyses', 'readwrite'); t.objectStore('analyses').put(val, key); t.oncomplete = res; t.onerror = () => rej(t.error); });
   } catch { return; }
   if (!quiet) syncHook?.('idb:' + key);
+  emit('idb:' + key, quiet);
 }
 
 // Alle Einträge, deren Schlüssel mit `prefix` beginnt: [[key, value], …]
