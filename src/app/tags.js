@@ -2,6 +2,8 @@
 // die Partiephase und die Bedenkzeit. Reine Logik auf Basis von chess.js und den
 // Engine-Linien, die schon in der Analyse stehen. Keine zusätzliche Engine-Arbeit.
 import { Chess } from 'chess.js';
+import { winProb } from './classify.js';
+import { idbSet } from './store.js';
 
 export const MOTIVES = {
   matt_verpasst: { name: 'Matt verpasst', hint: 'Es gab ein Matt, du hast es nicht gespielt.' },
@@ -175,6 +177,9 @@ export function tagGame(game, evals, rv, side = null) {
     const bestPv = evals[i].lines[0]?.pv || [];
     let motif;
     try { motif = motifOf(ply, { ...c, bestPv }, evals[i + 1]); } catch { motif = 'sonst'; }
+    // Zweite Lösung: gleichwertiger Alternativzug (für Trainingsaufgaben)
+    const l0 = evals[i].lines[0], l1 = evals[i].lines[1];
+    const alt = l1 && l0 && l1.pv[0] !== l0.pv[0] && Math.abs(winProb(l0) - winProb(l1)) <= 0.03 ? l1.pv[0] : null;
     const t = times[i];
     const flags = [];
     if (t.spent != null) {
@@ -185,7 +190,7 @@ export function tagGame(game, evals, rv, side = null) {
     tags.push({
       i, move: ply.san, color: col, cls: c.cls, motif, phase: rv.phases[i],
       loss: +c.loss.toFixed(3), spent: t.spent, left: t.left, flags,
-      fen: ply.fen, uci: ply.uci, best: c.best, bestPv: bestPv.slice(0, 6),
+      fen: ply.fen, uci: ply.uci, best: c.best, alt, bestPv: bestPv.slice(0, 6),
     });
   });
   return tags;
@@ -198,4 +203,14 @@ export function mySide(game) {
   if (game.white.name.toLowerCase() === me) return 'white';
   if (game.black.name.toLowerCase() === me) return 'black';
   return null;
+}
+
+// Tags samt Partie-Infos speichern (Grundlage für das Training)
+export async function saveGameTags(game, rv, tags, side) {
+  await idbSet(`tags|${game.id}`, {
+    id: game.id, side, tags, ts: Date.now(), date: game.date, user: game.meta?.user || null,
+    white: game.white.name, black: game.black.name, result: game.result,
+    opening: rv.opening ? rv.opening[1] : null, tc: game.headers?.TimeControl || null,
+    pgn: game.pgn, meta: { user: game.meta?.user || null, id: game.id },
+  });
 }

@@ -26,6 +26,19 @@ export async function idbSet(key, val) {
   } catch {}
 }
 
+// Alle Einträge, deren Schlüssel mit `prefix` beginnt: [[key, value], …]
+export async function idbList(prefix) {
+  try {
+    const d = await db();
+    return await new Promise((res, rej) => {
+      const out = [];
+      const q = d.transaction('analyses').objectStore('analyses').openCursor(IDBKeyRange.bound(prefix, prefix + '\uffff'));
+      q.onsuccess = () => { const c = q.result; if (c) { out.push([c.key, c.value]); c.continue(); } else res(out); };
+      q.onerror = () => rej(q.error);
+    });
+  } catch { return []; }
+}
+
 // Kurzer Hash für Partie-IDs
 export function hash(s) {
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;

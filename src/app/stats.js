@@ -5,6 +5,7 @@ import { gameFromPgn, analyzeGame, review, fens } from './game.js';
 import { ORDER, CLASSES } from './classify.js';
 import { badge, esc, $, $$, avatar, flag } from './ui.js';
 import { lsGet, lsSet, idbSet, findAnalysis } from './store.js';
+import { tagGame, saveGameTags } from './tags.js';
 
 const TC = [['all', 'Alle'], ['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Schnellschach'], ['daily', 'Täglich']];
 const COUNTS = [10, 25, 50, 100];
@@ -74,6 +75,7 @@ export function initStats(api) {
       const rv = review(game, evals, api.openings());
       if (!rv.summary) return;
       const me = g.meWhite ? 'w' : 'b';
+      if (rv.classes) { const side = g.meWhite ? 'white' : 'black'; saveGameTags(game, rv, tagGame(game, evals, rv, side), side); }
       st.results.set(g.key, { s: rv.summary[me], opp: rv.summary[me === 'w' ? 'b' : 'w'], opening: rv.opening, classes: rv.classes, plies: game.plies, me });
     } catch {}
   }

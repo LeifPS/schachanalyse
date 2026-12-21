@@ -8,7 +8,8 @@ import * as cc from './chesscom.js';
 import { lsGet, lsSet, idbGet, idbSet, findAnalysis, migrate } from './store.js';
 import { initStats } from './stats.js';
 import { SAMPLE } from './sample.js';
-import { tagGame, mySide, MOTIVES } from './tags.js';
+import { tagGame, mySide, MOTIVES, saveGameTags } from './tags.js';
+import { initTrain } from './train.js';
 
 const DEPTHS = [
   { d: 14, name: 'Schnell', note: 'max. 0,4 s pro Stellung' },
@@ -63,10 +64,11 @@ export const settings = () => ({ depth: S.depth, kind: S.engineKind });
 
 // ---------- Ansichten ----------
 function show(view) {
-  for (const v of ['start', 'review', 'stats']) $(`#view-${v}`).hidden = v !== view;
+  for (const v of ['start', 'review', 'stats', 'train']) $(`#view-${v}`).hidden = v !== view;
   $$('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   if (view === 'review') requestAnimationFrame(() => { cg?.redrawAll(); renderGraph(); });
   if (view === 'stats') statsApi.open();
+  if (view === 'train') trainApi.open();
   document.body.dataset.view = view;
 }
 $$('.navbtn').forEach(b => b.onclick = () => show(b.dataset.view));
@@ -584,12 +586,7 @@ function updateTags() {
     const side = mySide(g);
     const tags = tagGame(g, S.evals, S.rv, side);
     for (const t of tags || []) S.tags.set(t.i, t);
-    idbSet(`tags|${g.id}`, {
-      id: g.id, side, tags, ts: Date.now(), date: g.date, user: g.meta?.user || null,
-      white: g.white.name, black: g.black.name, result: g.result,
-      opening: S.rv.opening ? S.rv.opening[1] : null,
-      tc: g.headers?.TimeControl || null,
-    });
+    saveGameTags(g, S.rv, tags, side);
   } catch (e) { console.warn('Tagging fehlgeschlagen', e); }
 }
 const cacheKey = g => `${g.id}|${S.engineKind}|${S.depth}`;
@@ -798,3 +795,7 @@ const statsApi = initStats({ getEngine, settings, loadPgn: (pgn, meta) => loadGa
 show('start');
 // Engine schon im Hintergrund starten, damit sie bereit ist, wenn eine Partie geladen wird
 (window.requestIdleCallback || setTimeout)(() => getEngine().catch(() => {}), { timeout: 1500 });
+
+const trainApi = initTrain({
+  openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); },
+});
