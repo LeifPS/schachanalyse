@@ -26,13 +26,21 @@ export async function cachedProfile(user = profileUser()) {
   return (await idbGet(`profile|${user.toLowerCase()}`)) || null;
 }
 
+// Weitere Partien (z. B. Lichess-Konten aus sources/), die ins Profil einfließen sollen
+let extraRecords = async () => [];
+export function setExtraRecords(fn) { extraRecords = fn || (async () => []); }
+
 let running = null;
 export async function loadProfile(user = profileUser(), { months = 12, openings = null, onProgress } = {}) {
   if (!user) throw new Error('Kein chess.com-Name');
   const u = user.toLowerCase();
   if (running?.u === u && running.months === months) return running.p;
   const p = (async () => {
-    const { records, stats, player } = await syncGames(u, { cache: idbCache, months, openings, onProgress });
+    const { records: own, stats, player } = await syncGames(u, { cache: idbCache, months, openings, onProgress });
+    const minEnd = Number.isFinite(months) ? Date.now() / 1000 - months * 31 * 86400 : 0;
+    const extra = (await extraRecords(u).catch(() => [])).filter(r => r && (r.end || 0) >= minEnd);
+    const ids = new Set(own.map(r => r.id));
+    const records = own.concat(extra.filter(r => !ids.has(r.id)));
     const tags = (await idbList('tags|')).map(([, v]) => v);
     const account = player ? {
       username: player.username, name: player.name || null, title: player.title || null, country: player.country || null,
