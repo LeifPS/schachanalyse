@@ -22,6 +22,7 @@ import { initHome } from './pages/home.js';
 import { initAccount } from './sync.js';
 import { initProfile } from './profile/view.js';
 import { initToday } from './today.js';
+import { initTrainers } from './trainers/view.js';
 import { setProfileSource } from './training/profile.js';
 import { cachedProfile, toTrainingProfile } from './profile/index.js';
 
@@ -61,6 +62,10 @@ onShow('path', () => pathApi.open());
 onShow('progress', () => progressApi.open());
 onShow('profile', () => profileApi.open());
 onShow('today', () => todayApi.open());
+const trainersApi = initTrainers({
+  openGame: async (pgn, meta, ply) => { await loadGame(gameFromPgn(pgn, meta)); goTo(ply); setPtab('moves'); },
+});
+onShow('trainers', () => trainersApi.open());
 setReviewAvailable(() => !!S.game);
 
 // Tabellen auf dem Handy: Spaltennamen an die Zellen schreiben

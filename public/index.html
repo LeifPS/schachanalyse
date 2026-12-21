@@ -28,6 +28,7 @@
     <p class="sgroup">Lernen</p>
     <a href="#/heute" class="sitem" data-view="today"><svg class="ic"><use href="#i-today"/></svg><span>Heute</span></a>
     <a href="#/training" class="sitem" data-view="train"><svg class="ic"><use href="#i-train"/></svg><span>Training</span></a>
+    <a href="#/trainer" class="sitem" data-view="trainers"><svg class="ic" viewBox="0 0 24 24"><path d="M4 18 10 12l3.5 3.5L20 9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 9h5v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trainer</span></a>
     <a href="#/lernpfad" class="sitem" data-view="path"><svg class="ic"><use href="#i-path"/></svg><span>Lernpfad</span></a>
     <a href="#/eroeffnungen" class="sitem" data-view="openings"><svg class="ic"><use href="#i-book"/></svg><span>Eröffnungen</span></a>
     <p class="sgroup">Du</p>
@@ -177,6 +178,11 @@
     <div class="train" id="progressView"></div>
   </section>
 
+  <!-- TRAINER AUS EIGENEN PARTIEN -->
+  <section class="view" id="view-trainers" hidden>
+    <div class="train" id="trainers"></div>
+  </section>
+
   <!-- PROFIL -->
   <section class="view" id="view-profile" hidden>
     <div class="stats" id="profileView"></div>
@@ -200,6 +206,7 @@
 </nav>
 <div class="sheet" id="moreSheet" hidden>
   <div class="sheet-in" role="menu">
+    <a href="#/trainer" class="sitem" data-view="trainers"><svg class="ic" viewBox="0 0 24 24"><path d="M4 18 10 12l3.5 3.5L20 9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 9h5v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trainer</span></a>
     <a href="#/lernpfad" class="sitem" data-view="path"><svg class="ic"><use href="#i-path"/></svg><span>Lernpfad</span></a>
     <a href="#/profil" class="sitem" data-view="profile"><svg class="ic"><use href="#i-user"/></svg><span>Profil</span></a>
     <a href="#/eroeffnungen" class="sitem" data-view="openings"><svg class="ic"><use href="#i-book"/></svg><span>Eröffnungen</span></a>
